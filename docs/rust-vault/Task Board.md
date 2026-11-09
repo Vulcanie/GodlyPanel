@@ -10,13 +10,13 @@ Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage de
 - ☑ Inventory pass: services, routes/util/config, electron/scripts/packaging, tests/harness → [[Inventory Index]]
 - ☑ Wave 2 research: game Linux matrix (provisional, needs S10 verification) → [[Linux Game Matrix]]
 - ☑ Decide [[Open Decisions]] D-01..D-07 (all accepted 2026-11-09)
-- ☐ Commit the vault under `docs/` (D-07) — waiting for the user's go-ahead
+- ☑ Commit the vault under `docs/` (D-07) — `5d33946` on `docs/rust-migration-vault`, not pushed
 
 ## S0 Foundations
 - ☐ `GP_TARGET` in test harness · ☐ test classification · ☐ golden fixtures · ☐ contract docs · ☐ `rust/` workspace + CI
 
 ## S1 Game packs
-- ☐ Game-def survey (Haiku) · ☐ schema v1 · ☐ converter · ☐ Node loader + argv launcher · ☐ parity suite · ☐ UI metadata decision
+- ☑ Game-def survey (Haiku; [[game-defs-survey-a]], [[game-defs-survey-b]]) · ☐ schema v1 · ☐ converter · ☐ Node loader + argv launcher · ☐ parity suite · ☐ UI metadata decision
 
 ## S2 Platform + Linux on Node
 - ☐ platform module · ☐ replace ~20 service call sites · ☐ SteamCMD Linux · ☐ systemd + packaging · ☐ Linux CI

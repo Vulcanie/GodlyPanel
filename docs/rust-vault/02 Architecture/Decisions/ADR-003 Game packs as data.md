@@ -17,3 +17,6 @@ A pack declares: id/name/type, Steam app ids, install layout, fields + `fieldMet
 **Process:** a converter script evaluates each JS definition with sample inputs and emits TOML; a parity test asserts the new argv equals the old script's command line for a matrix of inputs. The Node server loads TOML packs too (flag), so S1 is shippable before any Rust.
 
 **Also:** the React UI has its own copy of game metadata (`ui/src/catalog/games/*`, 90 files). S1 decides whether the UI fetches pack metadata from the API instead of duplicating it.
+
+## Schema requirements from the game-def survey (2026-11-09)
+All 88 surveyed defs contain logic ([[game-defs-survey-a]], [[game-defs-survey-b]]). The schema must cover declaratively: typed fields with min/max/pattern/required, conditional args, and config-file templates (ini/cfg/json/xml/properties). It also needs built-in step types for the ~15 games with real procedures: `steamcmd_workshop`, `web_install` (pinned SHA-256), `copy_if_missing`, `ini_set`, `random_secret`. Lua is the last resort. See S1 survey results in [[S1 Game packs as data]].
