@@ -16,7 +16,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage de
 - ☐ `GP_TARGET` in test harness · ☐ test classification · ☐ golden fixtures · ☐ contract docs · ☐ `rust/` workspace + CI
 
 ## S1 Game packs
-- ☑ Game-def survey (Haiku; [[game-defs-survey-a]], [[game-defs-survey-b]]) · ☐ schema v1 · ☐ converter · ☐ Node loader + argv launcher · ☐ parity suite · ☐ UI metadata decision
+- ☑ Schema draft: [[Game Pack Schema Draft]] (abiotic worked example) · ☑ Game-def survey (Haiku; [[game-defs-survey-a]], [[game-defs-survey-b]]) · ☐ schema v1 · ☐ converter · ☐ Node loader + argv launcher · ☐ parity suite · ☐ UI metadata decision
 
 ## S2 Platform + Linux on Node
 - ☐ platform module · ☐ replace ~20 service call sites · ☐ SteamCMD Linux · ☐ systemd + packaging · ☐ Linux CI
