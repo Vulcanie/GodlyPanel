@@ -1,0 +1,25 @@
+---
+tags: [tasks]
+---
+# Task Board
+
+Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage detail lives in each stage note; plan in [[Roadmap]].
+
+## Now
+- ☑ Vault skeleton, roadmap, ADRs, stage notes, risk register
+- ☑ Inventory pass: services, routes/util/config, electron/scripts/packaging, tests/harness → [[Inventory Index]]
+- ☑ Wave 2 research: game Linux matrix (provisional, needs S10 verification) → [[Linux Game Matrix]]
+- ☑ Decide [[Open Decisions]] D-01..D-07 (all accepted 2026-11-09)
+- ☐ Commit the vault under `docs/` (D-07) — waiting for the user's go-ahead
+
+## S0 Foundations
+- ☐ `GP_TARGET` in test harness · ☐ test classification · ☐ golden fixtures · ☐ contract docs · ☐ `rust/` workspace + CI
+
+## S1 Game packs
+- ☐ Game-def survey (Haiku) · ☐ schema v1 · ☐ converter · ☐ Node loader + argv launcher · ☐ parity suite · ☐ UI metadata decision
+
+## S2 Platform + Linux on Node
+- ☐ platform module · ☐ replace ~20 service call sites · ☐ SteamCMD Linux · ☐ systemd + packaging · ☐ Linux CI
+
+## S3–S10
+See stage notes: [[S3 Rust daemon skeleton]] · [[S4 Process engine]] · [[S5 Install and content]] · [[S6 Backups scheduler and ops]] · [[S7 Integrations]] · [[S8 Desktop shell and packaging]] · [[S9 Cutover and hardening]] · [[S10 Linux maturity]]
