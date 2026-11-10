@@ -1,6 +1,6 @@
 ---
 tags: [linux, matrix]
-status: first-pass-unverified
+status: cross-checked-with-linuxgsm (no install verified)
 ---
 # Linux Game Matrix
 
@@ -100,3 +100,16 @@ Populated by the wave-2 research pass (88 rows, 2026-11-09). **Every `native`/`w
 | css | 232330 (game 240) | yes | native | C:\GodlyPanel\docs\research\games\css\00-overview.md:9, 12, 29, 42 | | srcds_run on Linux. Valve's libstdc++.so.6 rename workaround is described but not verified; do not run it blind. |
 | hl2dm | 232370 (game 320) | yes | native | C:\GodlyPanel\docs\research\games\hl2dm\00-overview.md:9, 21, 29, 38 | | srcds_run on Linux. Sources conflict on max players; the stop method comes from a hosting guide only. |
 | svencoop | 276060 (game 225840) | yes | native | C:\GodlyPanel\docs\research\games\svencoop\00-overview.md:9, 12, 29, 38 | | svends_run on Linux. Name conflict: SvenDS.exe vs svends.exe on Windows. |
+
+## LinuxGSM cross-check (2026-11-09)
+Source: LinuxGSM `lgsm/data/serverlist.csv` (148 games, fetched 2026-11-09). A game listed there has a maintained Linux server path, which is stronger evidence than a def-file header, but it is still **not** a verified install+start, so no tier moves to "verified". 67 of the 88 game defs map to a LinuxGSM entry.
+
+**Upgrade `unknown` to "Linux server exists (LinuxGSM)", tier native (provisional):**
+armareforger, dst, necesse, soulmask, squad, unturned, terraria, garrysmod, l4d2, l4d, dayofinfamy, doubleaction, empires, ns2, warfork, thefront.
+Check `thefront` first: its matrix row said unknown, and the LinuxGSM `tf` mapping is from memory of the short name.
+
+**Matrix says native but LinuxGSM has no entry (needs another source):** bannerlord, battalionlegacy.
+
+**Not in LinuxGSM, consistent with the matrix (wine, unsupported or unknown):** acc, astroneer, empyrion, pixark, stormworks, theforest (wine); scum, spaceengineers, risingstorm2 (unsupported); abiotic, icarus, starrupture, vein, ageofchivalry, atlas, medievalengineers, miscreated, motortown, wreckfest (unknown, likely Windows-only, so wine tier or unsupported).
+
+**Remaining work, which needs a Linux machine (S10):** actually install and start each game with SteamCMD on Ubuntu 24.04 / Debian 12 (D-05), record the executable name and `ldd` result, and move the tier to verified.
