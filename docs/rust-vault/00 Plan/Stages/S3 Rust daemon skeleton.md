@@ -27,6 +27,6 @@ status: not-started
 Dual-writer file conflicts, SSE ordering, JWT claim compatibility. [[Risk Register]] R-02.
 
 ## Inventory findings (from [[http-surface-util-config]])
-- 199 endpoints in total (195 panel, 4 on the separate community listener). Port order follows the route table.
+- 220 routes in total (195 panel, 25 on the separate community listener; see docs/contract/routes.md). Port order follows the route table.
 - Middleware mount order lives in `app.js`, not `index.js`; reproduce it exactly (see the Middleware section).
 - Five route-guard permission names are absent from the permission catalog, making those routes admin-only; keep that behaviour at first and flag it for a decision.

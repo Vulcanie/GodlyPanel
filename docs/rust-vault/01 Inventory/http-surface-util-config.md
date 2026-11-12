@@ -6,7 +6,7 @@ Note on mounting: index.js does not mount routes or middleware. It calls createA
 
 ## Key findings (from this pass)
 
-- 199 Express route registrations were found by grep, and every one is listed below: 195 on the panel's own port (app.js) and 4 on the community listener (routes/communityPack.js). The panel count treats `windows/:action(hide|show)` as one registration.
+- 199 Express route registrations were found by grep (the generated docs/contract/routes.md later found 220: the community listener mounts 21 more itself), and every one is listed below: 195 on the panel's own port (app.js) and 4 on the community listener (routes/communityPack.js). The panel count treats `windows/:action(hide|show)` as one registration.
 - Five permission names used in guards are NOT in the permission catalog (data/permissionCatalog.js): `backup.restore`, `backup.delete`, `backup.settings`, `schedules.manage`, `server.options`. `can()` checks a role's permission Set, which can only hold catalog names, so every non-admin role is refused on these routes. In effect they are admin-only. The Rust port must decide whether to keep that or fix the catalog. The table records what the code does today.
 - `index.js` mounts no middleware or routes. The mount order comes from `app.js`. That file was read for this inventory even though it sits outside the listed scope, and the order is in the Middleware section.
 - The community listener's mount prefix (`/api/pack`) is taken from the pack link that routes/mods.js builds (`/api/pack/${token}/`). The mount call itself lives in communityListener.js, which was not read: UNKNOWN.
