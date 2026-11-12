@@ -150,6 +150,38 @@ export class Api {
 }
 
 /**
+ * Which program the API test harness starts. By default it's the panel itself: node running src/server/index.js.
+ *
+ * Environment variables (for running the same API tests against another server, e.g. a future Rust daemon):
+ *   GP_TEST_BINARY       path of an executable to start instead of node + index.js
+ *   GP_TEST_BINARY_ARGS  JSON array of strings, the arguments for GP_TEST_BINARY (default [])
+ * ipc: true is not supported together with GP_TEST_BINARY.
+ *
+ * @param {Record<string, string|undefined>} [env]
+ * @returns {{ command: string, args: string[] }}
+ */
+export function resolveTarget(env = process.env) {
+	const binary = env.GP_TEST_BINARY;
+	if (!binary) return { command: process.execPath, args: [path.join(ROOT, "src", "server", "index.js")] };
+
+	let args = [];
+	const raw = env.GP_TEST_BINARY_ARGS;
+	if (raw !== undefined && raw.trim() !== "") {
+		let parsed;
+		try {
+			parsed = JSON.parse(raw);
+		} catch {
+			throw new Error(`GP_TEST_BINARY_ARGS must be a JSON array of strings, e.g. ["--port","0"]; got: ${raw}`);
+		}
+		if (!Array.isArray(parsed) || !parsed.every((a) => typeof a === "string")) {
+			throw new Error(`GP_TEST_BINARY_ARGS must be a JSON array of strings, e.g. ["--port","0"]; got: ${raw}`);
+		}
+		args = parsed;
+	}
+	return { command: binary, args };
+}
+
+/**
  * @param {object} [options]
  * @param {object[]|((dir: string) => object[])} [options.servers]  entries written to
  *   servers.json; a function gets the instance's folder, for entries that point into it
@@ -161,6 +193,8 @@ export class Api {
  *   collected in `messages`, and `send(message)` replies to it
  */
 export async function startInstance({ servers = [], config = {}, admin = true, prepare, env = {}, ipc = false } = {}) {
+	const target = resolveTarget();
+	if (ipc && process.env.GP_TEST_BINARY) throw new Error("ipc is not supported with an external binary (GP_TEST_BINARY)");
 	const dir = tempDir("api");
 	const port = await freePort();
 	prepare?.(dir);
@@ -178,7 +212,7 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 
 	const logPath = path.join(dir, "api-test.log");
 	const logFd = fs.openSync(logPath, "w");
-	const child = spawn(process.execPath, [path.join(ROOT, "src", "server", "index.js")], {
+	const child = spawn(target.command, target.args, {
 		env: {
 			...process.env,
 			GHP_DATA_DIR: dir,
