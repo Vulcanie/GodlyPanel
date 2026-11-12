@@ -13,7 +13,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage de
 - ☑ Commit the vault under `docs/` (D-07) — `5d33946` on `docs/rust-migration-vault`, not pushed
 
 ## S0 Foundations
-- ☑ `GP_TEST_BINARY` in test harness (`1314867`) · ☑ route contract, generated + tested (`8feb134`) · ☑ data-folder contract (`6ec97b8`) · ☐ SSE events contract · ☐ test classification · ☐ golden fixtures · ☐ convert in-process API tests to HTTP · ☐ `rust/` workspace + CI (needs Rust installed)
+- ☑ `GP_TEST_BINARY` in test harness (`1314867`) · ☑ route contract, generated + tested (`8feb134`) · ☑ data-folder contract (`6ec97b8`) · ☑ SSE events contract (`55ccfc7`) · ☑ test classification (`docs/contract/test-classification.md`) · ☐ golden fixtures · ☐ convert in-process API tests to HTTP · ☐ `rust/` workspace + CI (needs Rust installed)
 
 ## S1 Game packs
 - ☑ Schema draft: [[Game Pack Schema Draft]] (abiotic worked example) · ☑ Game-def survey (Haiku; [[game-defs-survey-a]], [[game-defs-survey-b]]) · ☐ schema v1 · ☐ converter · ☐ Node loader + argv launcher · ☐ parity suite · ☐ UI metadata decision
