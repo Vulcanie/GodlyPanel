@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = ["crates/gp-core", "crates/godlyd"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+gp-core = { path = "crates/gp-core" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "deny"
+todo = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

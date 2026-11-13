@@ -1,0 +1,14 @@
+[package]
+name = "godlyd"
+description = "The GodlyPanel daemon (skeleton; real work starts in stage S3)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gp-core.workspace = true
+
+[lints]
+workspace = true
