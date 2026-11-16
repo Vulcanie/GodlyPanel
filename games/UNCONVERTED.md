@@ -1,6 +1,6 @@
 # Games still on JS definitions
 
-71 of 89 games have packs. The 18 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are already expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
+71 of 88 games have packs. The 17 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are already expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
 
 ## Install-time steps (pack data validated, executor not built)
 
