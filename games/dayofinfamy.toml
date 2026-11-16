@@ -1,0 +1,60 @@
+schema = 1
+
+[game]
+id = "dayofinfamy"
+name = "Day of Infamy"
+type = "dayofinfamy"
+method = "process"
+
+[install]
+steam_app_id = "462310"
+store_app_id = "447820"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "sicily"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$'
+choices = ["sicily"]
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 27715
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "doi", "-port", "{port}", "+map", "{mapCode}", "+mp_gamemode", "frontline", "+servercfgfile", "server.cfg"]
+
+[launch.windows]
+exe = "srcds_x64.exe"
+
+[[config_file]]
+path = "doi/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "doi/cfg"
+label = "Server settings (cfg folder)"

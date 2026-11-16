@@ -1,0 +1,51 @@
+schema = 1
+
+[game]
+id = "tf2classified"
+name = "Team Fortress 2 Classified"
+type = "tf2classified"
+method = "process"
+
+[install]
+steam_app_id = "3557020"
+store_app_id = "3545060"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25930
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-steam", "-game", "tf2classified", "-console", "-port", "{port}", "+exec", "server.cfg"]
+
+[launch.windows]
+exe = "srcds_win64.exe"
+
+[[config_file]]
+path = "tf2classified/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+]
+
+[[backup]]
+path = "tf2classified/cfg"
+label = "Server settings"

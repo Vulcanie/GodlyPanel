@@ -62,6 +62,10 @@ const VARIANTS = [
 	{ maxPlayers: 0 },
 	{ maxPlayers: "abc" },
 	{ maxPlayers: 8.9 },
+	{ gslt: "ABCDEF0123456789ABCDEF0123456789" },
+	{ sessionName: "back\\slash" },
+	{ sessionName: "semi;colon" },
+	{ sessionName: "a//b" },
 ];
 
 function extrasFor(id) {

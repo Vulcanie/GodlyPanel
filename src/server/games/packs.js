@@ -75,6 +75,13 @@ export function validatePack(pack) {
 		if (f.choices !== undefined && !(Array.isArray(f.choices) && f.choices.every((c) => typeof c === 'string'))) bad.push(`field ${f.key}: choices must be a list of strings`);
 		if (f.required !== undefined && typeof f.required !== "boolean") bad.push(`field ${f.key}: required must be true or false`);
 		if (f.max_len !== undefined && !(Number.isInteger(f.max_len) && f.max_len > 0)) bad.push(`field ${f.key}: max_len must be a positive integer`);
+		if (f.strip !== undefined) {
+			try {
+				new RegExp(f.strip);
+			} catch {
+				bad.push(`field ${f.key}: strip is not a valid regular expression`);
+			}
+		}
 		if (f.pattern !== undefined) {
 			try {
 				new RegExp(f.pattern);
@@ -133,11 +140,18 @@ export function validatePack(pack) {
 				for (const a of launch[os].args ?? []) checkTemplate(`launch.${os}.args`, a);
 			}
 		}
-		for (const a of launch.args ?? []) checkTemplate("launch.args", a);
+		for (const [i, a] of (launch.args ?? []).entries()) {
+			if (typeof a === "string") checkTemplate("launch.args", a);
+			else {
+				const cond = a?.when ?? a?.unless;
+				if (!isObj(a) || (a.when !== undefined && a.unless !== undefined) || typeof cond !== "string" || !known.has(cond)) bad.push(`launch.args[${i}] must be a string or { when|unless, arg }`);
+				for (const t of Array.isArray(a?.arg) ? a.arg : [a?.arg]) checkTemplate(`launch.args[${i}].arg`, t);
+			}
+		}
 		for (const [i, c] of (launch.args_if ?? []).entries()) {
 			const cond = c?.when ?? c?.unless;
 			if (!isObj(c) || (c.when !== undefined && c.unless !== undefined) || typeof cond !== "string" || !known.has(cond)) bad.push(`launch.args_if[${i}] needs exactly one of when or unless, naming a key`);
-			checkTemplate(`launch.args_if[${i}].arg`, c?.arg);
+			for (const a of Array.isArray(c?.arg) ? c.arg : [c?.arg]) checkTemplate(`launch.args_if[${i}].arg`, a);
 		}
 		for (const [k, v] of Object.entries(launch.env ?? {})) checkTemplate(`launch.env.${k}`, v);
 	}
@@ -215,7 +229,8 @@ function resolveField(f, raw, values) {
 		case "enum":
 			return f.values.includes(String(v)) ? String(v) : (f.default ?? f.values[0]);
 		default: {
-			const trimmed = v === undefined || v === null ? "" : String(v).trim();
+			let trimmed = v === undefined || v === null ? "" : String(v).trim();
+				if (f.strip) trimmed = trimmed.replace(new RegExp(f.strip, "g"), "").replace(/\s+/g, " ").trim();
 			if (f.pattern && trimmed !== "" && !new RegExp(f.pattern).test(trimmed)) throw new Error(`${f.label ?? f.key} has a character or form this game's config cannot hold.`);
 			if (f.max_len && trimmed.length > f.max_len) throw new Error(`${f.label ?? f.key} is longer than ${f.max_len} characters.`);
 			let s = trimmed.replace(CONTROL_CHARS, "");
@@ -263,8 +278,12 @@ export function buildLaunch(pack, values, os = "windows") {
 	if (!exe) throw new Error(`Game ${pack.game.id} has no launch for ${os}.`);
 	const templates = [...(o.args ?? l.args ?? [])];
 	const conditional = [...(l.args_if ?? []), ...(o.args_if ?? [])];
-	const args = templates.map((t) => fill(t, values));
-	for (const c of conditional) if (c.when !== undefined ? truthy(values[c.when]) : !truthy(values[c.unless])) args.push(fill(c.arg, values));
+	const args = [];
+	for (const t of templates) {
+		if (typeof t === "string") args.push(fill(t, values));
+		else if (t.when !== undefined ? truthy(values[t.when]) : !truthy(values[t.unless])) for (const a of Array.isArray(t.arg) ? t.arg : [t.arg]) args.push(fill(a, values));
+	}
+	for (const c of conditional) if (c.when !== undefined ? truthy(values[c.when]) : !truthy(values[c.unless])) for (const a of Array.isArray(c.arg) ? c.arg : [c.arg]) args.push(fill(a, values));
 	const env = {};
 	for (const [k, v] of Object.entries({ ...(l.env ?? {}), ...(o.env ?? {}) })) env[k] = fill(v, values);
 	return { exe, cwd: l.cwd ?? "", args, env };

@@ -1,0 +1,78 @@
+schema = 1
+
+[game]
+id = "dods"
+name = "Day of Defeat: Source"
+type = "dods"
+method = "process"
+
+[install]
+steam_app_id = "232290"
+store_app_id = "300"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "dod_anzio"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["dod_anzio"]
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 32
+default = 32
+overflow = "default"
+
+[[field]]
+key = "gslt"
+label = "Steam login token (for the public server list, from steamcommunity.com/dev/managegameservers, game id 232290)"
+type = "text"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25965
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "dod", "-secure", "-port", "{port}", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "+exec", "server.cfg"]
+args_if = [
+  { when = "gslt", arg = ["+sv_setsteamaccount", "{gslt}"] },
+]
+
+[launch.windows]
+exe = "srcds.exe"
+
+[[config_file]]
+path = "dod/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "dod/cfg"
+label = "Server settings"

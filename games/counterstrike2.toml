@@ -1,0 +1,78 @@
+schema = 1
+
+[game]
+id = "counterstrike2"
+name = "Counter-Strike 2"
+type = "counterstrike2"
+method = "process"
+
+[install]
+steam_app_id = "730"
+store_app_id = "730"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "de_dust2"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["de_dust2", "de_inferno"]
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 64
+default = 10
+overflow = "default"
+
+[[field]]
+key = "gslt"
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 730). Without one the server is LAN-only and is not listed publicly."
+type = "text"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27065
+proto = "udp"
+
+[launch]
+cwd = "game/bin/win64"
+args = ["-dedicated", "-port", "{port}", "-maxplayers", "{maxPlayers}", { when = "gslt", arg = ["+sv_setsteamaccount", "{gslt}"] }, "+map", "{mapCode}", "+exec", "server.cfg"]
+
+[launch.windows]
+exe = "cs2.exe"
+
+[[config_file]]
+path = "game/csgo/cfg/server.cfg"
+kind = "lines"
+lines = [
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "game/csgo/cfg"
+label = "Server settings and mode settings"
+
+[[backup]]
+path = "game/csgo/addons"
+label = "Plugins and their settings (if any are installed)"

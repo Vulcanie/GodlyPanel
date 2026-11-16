@@ -17,6 +17,7 @@ key = "sessionName"
 label = "Server Name (shown in the server browser, 60 characters at most)"
 type = "text"
 default_from = "name"
+strip = '[\u0000-\u001f"%&|<>^!\\]'
 
 [[field]]
 key = "adminPassword"

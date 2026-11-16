@@ -1,0 +1,47 @@
+schema = 1
+
+[game]
+id = "ageofchivalry"
+name = "Age of Chivalry"
+type = "ageofchivalry"
+method = "process"
+
+[install]
+steam_app_id = "17515"
+store_app_id = "17510"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+strip = '[\u0000-\u001f"\\;/]'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27030
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "ageofchivalry", "-secure", "+map", "aoc_siege", "+log", "on", "+maxplayers", "32", "-port", "{port}", "+ip", "0.0.0.0", "+exec", "server.cfg"]
+
+[launch.windows]
+exe = "srcds.exe"
+
+[[config_file]]
+path = "ageofchivalry/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Age of Chivalry server settings, written by GodlyPanel when the server was created.",
+  'hostname "{sessionName}"',
+  "sv_lan 0",
+  "log on",
+]
+
+[[backup]]
+path = "ageofchivalry/cfg"
+label = "Server settings"

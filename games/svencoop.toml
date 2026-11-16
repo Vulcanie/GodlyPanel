@@ -1,0 +1,111 @@
+schema = 1
+
+[game]
+id = "svencoop"
+name = "Sven Co-op"
+type = "svencoop"
+method = "process"
+
+[install]
+steam_app_id = "276060"
+store_app_id = "225840"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser; about 40 characters is the most the wiki suggests)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "stadium4"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["stadium4"]
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 2
+max = 32
+default = 12
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 27355
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-port", "{port}", "+maxplayers", "{maxPlayers}", "+servercfgfile", "server.cfg", "+map", "{mapCode}", "+log", "on"]
+
+[launch.windows]
+exe = "SvenDS.exe"
+
+[[config_file]]
+path = "svencoop/server.cfg"
+kind = "lines"
+lines = [
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+]
+
+[[backup]]
+path = "svencoop/server.cfg"
+label = "Server settings"
+
+[[backup]]
+path = "svencoop/admins.txt"
+label = "Admin list"
+
+[[backup]]
+path = "svencoop/banned.cfg"
+label = "Banned Steam IDs"
+
+[[backup]]
+path = "svencoop/listip.cfg"
+label = "Banned IP addresses"
+
+[[backup]]
+path = "svencoop/mapcycle.txt"
+label = "Map cycle"
+
+[[backup]]
+path = "svencoop/mapvote.cfg"
+label = "Map vote list"
+
+[[backup]]
+path = "svencoop/motd.txt"
+label = "Welcome message"
+
+[[backup]]
+path = "svencoop/skill.cfg"
+label = "Skill settings"
+
+[[backup]]
+path = "svencoop/default_plugins.txt"
+label = "Plugin list"
+
+[[backup]]
+path = "svencoop/servers"
+label = "Server profiles"
+
+[[backup]]
+path = "svencoop_addons"
+label = "Custom maps and content added by hand"
+
+[[log]]
+kind = "dir"
+path = "svencoop/logs"
+label = "Server log"

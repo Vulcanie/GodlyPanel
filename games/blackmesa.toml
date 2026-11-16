@@ -17,12 +17,12 @@ key = "sessionName"
 label = "Server Name (shown in the server browser)"
 type = "text"
 default_from = "name"
-pattern = '^(?!.*//)[^\u0000-\u001f"\;]*$'
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
 
 [[field]]
 key = "serverPassword"
 type = "password"
-pattern = '^(?!.*//)[^\u0000-\u001f"\;]*$'
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
 
 [[field]]
 key = "mapCode"

@@ -1,0 +1,68 @@
+schema = 1
+
+[game]
+id = "pvkii"
+name = "Pirates, Vikings, and Knights II"
+type = "pvkii"
+method = "process"
+
+[install]
+steam_app_id = "17575"
+store_app_id = "17570"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "bt_island"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["bt_island"]
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 32
+default = 24
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25922
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "pvkii", "-strictportbind", "-port", "{port}", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "+exec", "server.cfg"]
+
+[launch.windows]
+exe = "srcds_win64.exe"
+
+[[config_file]]
+path = "pvkii/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "pvkii/cfg"
+label = "Server settings"

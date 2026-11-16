@@ -1,0 +1,82 @@
+schema = 1
+
+[game]
+id = "brainbread2"
+name = "BrainBread 2"
+type = "brainbread2"
+method = "process"
+
+[install]
+steam_app_id = "475370"
+store_app_id = "346330"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "bbc_termoil"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["bbc_termoil"]
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 64
+default = 12
+overflow = "default"
+
+[[field]]
+key = "gslt"
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 346330)"
+type = "text"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)"
+default = 25954
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "BrainBread2", "-secure", "+map", "{mapCode}", "+maxplayers", "{maxPlayers}", "-port", "{port}", "+ip", "0.0.0.0", "+exec", "server.cfg"]
+args_if = [
+  { when = "gslt", arg = ["+sv_setsteamaccount", "{gslt}"] },
+]
+
+[launch.windows]
+exe = "srcds.exe"
+
+[[config_file]]
+path = "brainbread2/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "brainbread2/cfg"
+label = "Server settings and ban lists"
+
+[[backup]]
+path = "brainbread2/custom"
+label = "Custom maps and content"

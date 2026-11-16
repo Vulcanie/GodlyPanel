@@ -1,0 +1,81 @@
+schema = 1
+
+[game]
+id = "teamfortress2"
+name = "Team Fortress 2"
+type = "teamfortress2"
+method = "process"
+
+[install]
+steam_app_id = "232250"
+store_app_id = "440"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "ctf_2fort"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["ctf_2fort"]
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 32
+default = 24
+overflow = "default"
+
+[[field]]
+key = "gslt"
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 440). Without it the server may not show in the public browser."
+type = "text"
+pattern = '^([A-Za-z0-9_-]{1,64})?$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)"
+default = 27615
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "tf", "-port", "{port}", "-strictportbind", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "+exec", "server.cfg", "-condebug"]
+args_if = [
+  { when = "gslt", arg = ["+sv_setsteamaccount", "{gslt}"] },
+]
+
+[launch.windows]
+exe = "srcds.exe"
+
+[[config_file]]
+path = "tf/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+]
+
+[[backup]]
+path = "tf/cfg"
+label = "Server settings, map rotation and custom-content lists"
+
+[[log]]
+kind = "file"
+path = "tf/console.log"
+label = "Console log"

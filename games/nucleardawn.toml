@@ -1,0 +1,68 @@
+schema = 1
+
+[game]
+id = "nucleardawn"
+name = "Nuclear Dawn"
+type = "nucleardawn"
+method = "process"
+
+[install]
+steam_app_id = "111710"
+store_app_id = "17710"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "downtown"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["downtown"]
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 32
+default = 32
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25961
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "nucleardawn", "-port", "{port}", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "+exec", "server.cfg"]
+
+[launch.windows]
+exe = "ndsrv.exe"
+
+[[config_file]]
+path = "nucleardawn/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "nucleardawn/cfg"
+label = "Server settings"

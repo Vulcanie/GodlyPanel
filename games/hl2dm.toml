@@ -1,0 +1,87 @@
+schema = 1
+
+[game]
+id = "hl2dm"
+name = "Half-Life 2: Deathmatch"
+type = "hl2dm"
+method = "process"
+
+[install]
+steam_app_id = "232370"
+store_app_id = "320"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "dm_lockdown"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["dm_lockdown", "dm_overwatch", "dm_powerhouse", "dm_resistance", "dm_runoff", "dm_steamlab", "dm_underpass", "halls3"]
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 24
+default = 16
+overflow = "default"
+
+[[field]]
+key = "gslt"
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 320). Valve says one is only needed if the server stops with error 18 or 106."
+type = "text"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)"
+default = 27435
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "hl2mp", "-port", "{port}", "-strictportbind", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "-condebug"]
+args_if = [
+  { when = "gslt", arg = "+sv_setsteamaccount" },
+  { when = "gslt", arg = "{gslt}" },
+]
+
+[launch.windows]
+exe = "srcds.exe"
+
+[[config_file]]
+path = "hl2mp/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "hl2mp/cfg"
+label = "Server settings, map rotation and ban lists"
+
+[[backup]]
+path = "hl2mp/custom"
+label = "Custom maps added by hand"
+
+[[log]]
+kind = "file"
+path = "hl2mp/console.log"
+label = "Console log"

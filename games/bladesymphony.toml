@@ -1,0 +1,62 @@
+schema = 1
+
+[game]
+id = "bladesymphony"
+name = "Blade Symphony"
+type = "bladesymphony"
+method = "process"
+
+[install]
+steam_app_id = "228780"
+store_app_id = "225600"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "duel_winter"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$'
+choices = ["duel_winter"]
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27034
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-port", "{port}", "+maxplayers", "16", "+map", "{mapCode}"]
+
+[launch.windows]
+exe = "srcds.exe"
+
+[[config_file]]
+path = "berimbau/cfg/server.cfg"
+kind = "lines"
+lines = [
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+]
+
+[[backup]]
+path = "berimbau/cfg"
+label = "Server settings"
+
+[[backup]]
+path = "berimbau/maps"
+label = "Custom maps added by hand"

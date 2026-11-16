@@ -1,0 +1,68 @@
+schema = 1
+
+[game]
+id = "iosoccer"
+name = "IOSoccer"
+type = "iosoccer"
+method = "process"
+
+[install]
+steam_app_id = "673990"
+store_app_id = "673560"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "8v8_vienna"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["8v8_vienna"]
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 2
+max = 33
+default = 32
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25948
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "iosoccer", "-port", "{port}", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "+exec", "server.cfg"]
+
+[launch.windows]
+exe = "srcds_win64.exe"
+
+[[config_file]]
+path = "iosoccer/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One command per line, the name and then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "iosoccer/cfg"
+label = "Server settings"
