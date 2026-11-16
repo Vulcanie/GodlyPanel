@@ -55,3 +55,16 @@ Source: [[game-defs-survey-a]] (44 games) and [[game-defs-survey-b]] (44 games);
   - Priority: no JS def sets a process priority in its `.bat`, so nothing is lost in the direct path (priority stays a windowless-mode setting). Window titles are not carried.
   - Sanitiser removal (item 7) and deleting the JS defs wait until real-game smoke passes.
   - 5-game real smoke (Minecraft, Valheim, ARK, Palworld, Abiotic Factor) needs a real install.
+
+## Real-game smoke (2026-11-16)
+Real installs in `C:\GodlyScratch` (SteamCMD, web installs), created through `createServer`, started and stopped through `serverControl` with the pack-derived launch. No `.bat` ran in any of them.
+- **Substitution:** Valheim, Palworld and ARK have no pack and no JS definition, so the five were minecraft-vanilla, terraria-vanilla, unturned, avorion and abiotic.
+- **Results:**
+  - minecraft-vanilla: pass in windowless, hidden and minimized modes (port listened). Windowless stop needed the force-stop after 15 s, as the pack warns.
+  - terraria-vanilla: pass in hidden and windowless (port 7777).
+  - unturned: pass in hidden. The log shows the world saved on shutdown, which closes the "save on Stop unverified" question.
+  - avorion: pass in hidden. Galaxy created and saved.
+  - abiotic: pass in hidden. Session created with the pack's name argument, graceful stop.
+  - UDP-only games (unturned, avorion, abiotic) cannot be checked with the TCP port probe; they were confirmed by process, log and saved data.
+- **Bug found and fixed:** a bare command (`java`) was joined into the install folder, so the launch check failed. `planPack` now resolves it from PATH (test in `tests/unit/packRuntime.test.js`).
+- **Not covered:** Linux (exe names unverified), and the creation hook still writes the `.bat` from the JS template.

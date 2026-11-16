@@ -92,3 +92,14 @@ test("[stop] gives the telnet port and save command, and is validated", async ()
 	assert.ok(validatePack({ ...base, stop: { telnet_port: "echoPort", telnet_command: "a\nb" } }).some((m) => /telnet_command/.test(m)));
 	assert.equal(buildStop(base, { echoPort: "abc" }), null);
 });
+
+test("a bare command (java) is resolved from PATH, not joined into the install folder", () => {
+	const pack = getPack("minecraft-vanilla");
+	const installRoot = path.join("C:", "x", "mc");
+	const plan = planPack(pack, { name: "S" }, { installRoot, os: process.platform === "win32" ? "windows" : "linux" });
+	assert.ok(!plan.launch.exe.startsWith(installRoot), plan.launch.exe);
+	assert.match(path.basename(plan.launch.exe).toLowerCase(), /^java(\.exe)?$/);
+	// A different OS than the one running keeps the bare name for the target machine to resolve.
+	const other = planPack(pack, { name: "S" }, { installRoot, os: process.platform === "win32" ? "linux" : "windows" });
+	assert.equal(other.launch.exe, "java");
+});

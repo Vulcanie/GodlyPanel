@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildInstallSteps, buildLaunch, buildStop, buildWarnings, loadAllPacks, resolveValues } from "./packs.js";
@@ -55,6 +56,25 @@ export function quoteArgv(argv) {
 	return argv.map(quoteArg).join(" ");
 }
 
+/** A command name with no folder and no extension (`java`): looked up on PATH, not inside the install folder. */
+const bareCommand = (exe) => !exe.includes("/") && !/\.[A-Za-z0-9]+$/.test(exe);
+
+/** The full path of `name` on this machine's PATH, or null (also null when `os` is not the OS running the panel). */
+function onPath(name, os) {
+	if ((os === "windows") !== (process.platform === "win32")) return null;
+	const exts = os === "windows" ? [".exe", ".cmd", ".bat"] : [""];
+	for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
+		if (!dir) continue;
+		for (const ext of exts) {
+			const p = path.join(dir, name + ext);
+			try {
+				if (fs.statSync(p).isFile()) return p;
+			} catch {}
+		}
+	}
+	return null;
+}
+
 /** `rel` (forward slashes) under `root`. */
 const underRoot =(root, rel) => (rel ? path.join(root, ...rel.split("/")) : root);
 
@@ -70,7 +90,7 @@ export function planPack(pack, params, { installRoot, os = process.platform === 
 	const cwd = underRoot(installRoot, l.cwd);
 	// In a pack, `exe` is relative to `cwd` (as the old defs and the parity test treat it), not to the install folder.
 	const launch = {
-		exe: path.join(cwd, ...l.exe.split("/")),
+		exe: bareCommand(l.exe) ? (onPath(l.exe, os) ?? l.exe) : path.join(cwd, ...l.exe.split("/")),
 		args: quoteArgv(l.args),
 		argv: l.args,
 		cwd,
