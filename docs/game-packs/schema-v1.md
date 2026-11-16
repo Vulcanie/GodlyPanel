@@ -2,6 +2,8 @@
 
 A pack is one TOML file, `games/<id>.toml`. The loader and validator are `src/server/games/packs.js` (the source of truth; if this page and the validator disagree, the validator wins). `games/abiotic.toml` is the reference example.
 
+`docs/game-packs/pack-schema-v1.json` is the same contract as JSON Schema (draft-07) for editors and other implementations such as the Rust daemon. It covers structure only; rules that look across the pack (a `{placeholder}` or `when` naming a declared key, `workshop_download.ids` naming an ids field, regexes compiling) stay in the validator. `tests/unit/packSchema.test.js` checks every shipped pack against it.
+
 All paths are relative to the install folder (install dir plus `install.layout_root`), use forward slashes, and never contain `..`.
 
 ## Tables

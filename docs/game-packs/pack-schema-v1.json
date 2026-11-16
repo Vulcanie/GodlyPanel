@@ -1,0 +1,441 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://godlypanel.invalid/game-packs/pack-schema-v1.json",
+	"title": "GodlyPanel game pack, schema v1",
+	"description": "Structural rules for games/<id>.toml after TOML parsing. Rules that need other parts of the pack (a {placeholder} naming a declared key, a when/unless naming a known key, workshop_download.ids naming an ids field, regexes compiling) stay in validatePack() in src/server/games/packs.js; this file is for editors, converters and other implementations (the Rust daemon).",
+	"type": "object",
+	"required": ["schema", "game", "launch"],
+	"additionalProperties": false,
+	"properties": {
+		"schema": { "const": 1 },
+		"game": {
+			"type": "object",
+			"required": ["id", "name", "type", "method"],
+			"additionalProperties": false,
+			"properties": {
+				"id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+				"name": { "type": "string", "minLength": 1 },
+				"type": { "type": "string", "minLength": 1 },
+				"method": { "type": "string", "minLength": 1 },
+				"process_name": { "type": "string" },
+				"window_mode": { "type": "string" },
+				"launch_options": { "type": "string" },
+				"requires_eula": { "type": "boolean" }
+			}
+		},
+		"install": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"steam_app_id": { "type": "string" },
+				"store_app_id": { "type": "string" },
+				"shared": { "type": "boolean" },
+				"layout_root": { "$ref": "#/definitions/relPath" },
+				"estimated_bytes": { "type": "integer", "minimum": 1 },
+				"branch": { "type": "string" },
+				"update_mod": { "type": "string" },
+				"web": { "$ref": "#/definitions/installWeb" }
+			}
+		},
+		"field": { "type": "array", "items": { "$ref": "#/definitions/field" } },
+		"port": { "type": "array", "items": { "$ref": "#/definitions/port" } },
+		"derive": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["key", "from", "add"],
+				"additionalProperties": false,
+				"properties": {
+					"key": { "$ref": "#/definitions/key" },
+					"from": { "type": "string" },
+					"add": { "type": "integer" }
+				}
+			}
+		},
+		"compose": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["key", "text"],
+				"additionalProperties": false,
+				"properties": {
+					"key": { "$ref": "#/definitions/key" },
+					"text": { "type": "string" },
+					"when": { "$ref": "#/definitions/keyOrList" },
+					"unless": { "$ref": "#/definitions/keyOrList" }
+				}
+			}
+		},
+		"launch": { "$ref": "#/definitions/launch" },
+		"config_file": { "type": "array", "items": { "$ref": "#/definitions/configFile" } },
+		"backup": { "type": "array", "items": { "$ref": "#/definitions/backup" } },
+		"log": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["kind", "path"],
+				"additionalProperties": false,
+				"properties": {
+					"kind": { "enum": ["dir", "file"] },
+					"path": { "$ref": "#/definitions/relPathNonEmpty" },
+					"label": { "type": "string" }
+				}
+			}
+		},
+		"implicit_port": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["offset", "label"],
+				"additionalProperties": false,
+				"properties": {
+					"offset": { "type": "integer" },
+					"precaution": { "type": "boolean" },
+					"label": { "type": "string" }
+				}
+			}
+		},
+		"warning": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["text"],
+				"additionalProperties": false,
+				"properties": {
+					"text": { "type": "string" },
+					"when": { "$ref": "#/definitions/keyOrList" },
+					"unless": { "$ref": "#/definitions/keyOrList" }
+				}
+			}
+		},
+		"stop": {
+			"type": "object",
+			"required": ["telnet_port", "telnet_command"],
+			"additionalProperties": false,
+			"properties": {
+				"telnet_port": { "$ref": "#/definitions/key" },
+				"telnet_command": { "type": "string", "pattern": "^[^\\u0000-\\u001f]*\\S[^\\u0000-\\u001f]*$" }
+			}
+		},
+		"install_step": { "type": "array", "items": { "$ref": "#/definitions/installStep" } },
+		"ui": { "$ref": "#/definitions/ui" }
+	},
+	"definitions": {
+		"key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+		"keyOrList": {
+			"oneOf": [{ "$ref": "#/definitions/key" }, { "type": "array", "items": { "$ref": "#/definitions/key" } }]
+		},
+		"relPath": {
+			"description": "Relative to the install folder: forward slashes only, no drive letter, no leading slash, no .. segment. The empty string is the install folder itself.",
+			"type": "string",
+			"pattern": "^(?![A-Za-z]:|[\\\\/])(?!.*\\\\)(?!(?:.*/)?\\.\\.(?:/|$)).*$"
+		},
+		"relPathNonEmpty": {
+			"allOf": [{ "$ref": "#/definitions/relPath" }, { "minLength": 1 }]
+		},
+		"stringList": { "type": "array", "items": { "type": "string" } },
+		"field": {
+			"type": "object",
+			"required": ["key", "type"],
+			"additionalProperties": false,
+			"properties": {
+				"key": { "$ref": "#/definitions/key" },
+				"label": { "type": "string" },
+				"type": { "enum": ["text", "password", "int", "bool", "enum", "ids"] },
+				"default": { "type": ["string", "integer", "boolean"] },
+				"default_from": { "type": "string" },
+				"clean_default": { "type": "boolean" },
+				"required": { "type": "boolean" },
+				"min": { "type": "integer" },
+				"max": { "type": "integer" },
+				"overflow": { "enum": ["clamp", "default"] },
+				"values": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+				"choices": { "$ref": "#/definitions/stringList" },
+				"pattern": { "type": "string" },
+				"strip": { "type": "string" },
+				"replace": {
+					"oneOf": [{ "$ref": "#/definitions/replaceRule" }, { "type": "array", "items": { "$ref": "#/definitions/replaceRule" } }]
+				},
+				"max_len": { "type": "integer", "minimum": 1 },
+				"generate": { "type": "integer", "minimum": 1, "maximum": 128 },
+				"max_items": { "type": "integer", "minimum": 1 }
+			}
+		},
+		"replaceRule": {
+			"type": "object",
+			"required": ["pattern", "with"],
+			"additionalProperties": false,
+			"properties": {
+				"pattern": { "type": "string" },
+				"with": { "type": "string" }
+			}
+		},
+		"port": {
+			"type": "object",
+			"required": ["key", "default", "proto"],
+			"additionalProperties": false,
+			"properties": {
+				"key": { "$ref": "#/definitions/key" },
+				"label": { "type": "string" },
+				"default": { "type": "integer", "minimum": 1, "maximum": 65535 },
+				"min": { "type": "integer", "minimum": 1, "maximum": 65535 },
+				"max": { "type": "integer", "minimum": 1, "maximum": 65535 },
+				"proto": {
+					"oneOf": [
+						{ "enum": ["udp", "tcp"] },
+						{ "type": "array", "minItems": 1, "items": { "enum": ["udp", "tcp"] } }
+					]
+				}
+			}
+		},
+		"launchArg": {
+			"oneOf": [
+				{ "type": "string" },
+				{
+					"type": "object",
+					"required": ["arg"],
+					"additionalProperties": false,
+					"properties": {
+						"arg": { "oneOf": [{ "type": "string" }, { "$ref": "#/definitions/stringList" }] },
+						"when": { "$ref": "#/definitions/keyOrList" },
+						"unless": { "$ref": "#/definitions/keyOrList" }
+					},
+					"anyOf": [{ "required": ["when"] }, { "required": ["unless"] }]
+				}
+			]
+		},
+		"argsIf": {
+			"type": "object",
+			"required": ["arg"],
+			"additionalProperties": false,
+			"properties": {
+				"arg": { "oneOf": [{ "type": "string" }, { "$ref": "#/definitions/stringList" }] },
+				"when": { "$ref": "#/definitions/keyOrList" },
+				"unless": { "$ref": "#/definitions/keyOrList" }
+			},
+			"anyOf": [{ "required": ["when"] }, { "required": ["unless"] }]
+		},
+		"osLaunch": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"exe": { "$ref": "#/definitions/relPath" },
+				"args": { "$ref": "#/definitions/stringList" }
+			}
+		},
+		"launch": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"cwd": { "$ref": "#/definitions/relPath" },
+				"exe": { "type": "string" },
+				"args": { "type": "array", "items": { "$ref": "#/definitions/launchArg" } },
+				"args_if": { "type": "array", "items": { "$ref": "#/definitions/argsIf" } },
+				"env": { "type": "object", "additionalProperties": { "type": "string" } },
+				"windows": { "$ref": "#/definitions/osLaunch" },
+				"linux": { "$ref": "#/definitions/osLaunch" }
+			},
+			"anyOf": [
+				{ "required": ["exe"] },
+				{ "required": ["windows"], "properties": { "windows": { "required": ["exe"] } } },
+				{ "required": ["linux"], "properties": { "linux": { "required": ["exe"] } } }
+			]
+		},
+		"configFile": {
+			"type": "object",
+			"required": ["path", "kind"],
+			"properties": {
+				"path": { "type": "string", "minLength": 1 },
+				"kind": { "enum": ["ini", "lines"] },
+				"when": { "$ref": "#/definitions/keyOrList" },
+				"unless": { "$ref": "#/definitions/keyOrList" },
+				"final_newline": { "type": "boolean" },
+				"eol": { "type": "string" }
+			},
+			"oneOf": [
+				{
+					"properties": {
+						"kind": { "const": "lines" },
+						"lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/linesItem" } }
+					},
+					"required": ["lines"]
+				},
+				{
+					"properties": {
+						"kind": { "const": "ini" },
+						"section": { "type": "string" },
+						"defaults": { "type": "object", "additionalProperties": { "type": "string" } }
+					},
+					"required": ["section", "defaults"]
+				}
+			]
+		},
+		"linesItem": {
+			"oneOf": [
+				{ "type": "string" },
+				{
+					"type": "object",
+					"required": ["text"],
+					"additionalProperties": false,
+					"properties": {
+						"text": { "type": "string" },
+						"when": { "$ref": "#/definitions/keyOrList" },
+						"unless": { "$ref": "#/definitions/keyOrList" },
+						"each": { "$ref": "#/definitions/key" },
+						"sep": { "type": "string" }
+					}
+				}
+			]
+		},
+		"backup": {
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"path": { "$ref": "#/definitions/relPathNonEmpty" },
+				"label": { "type": "string" },
+				"exclude": { "$ref": "#/definitions/stringList" },
+				"from_property": {
+					"type": "object",
+					"required": ["file", "key", "default"],
+					"additionalProperties": false,
+					"properties": {
+						"file": { "$ref": "#/definitions/relPathNonEmpty" },
+						"key": { "type": "string", "minLength": 1 },
+						"default": { "type": "string", "minLength": 1 },
+						"suffix": { "type": "string" }
+					}
+				}
+			},
+			"oneOf": [{ "required": ["path"] }, { "required": ["from_property"] }]
+		},
+		"installStep": {
+			"type": "object",
+			"required": ["type"],
+			"properties": {
+				"type": { "enum": ["copy_if_missing", "ini_set", "line_set", "web_install", "workshop_download"] },
+				"when": { "$ref": "#/definitions/keyOrList" },
+				"unless": { "$ref": "#/definitions/keyOrList" },
+				"guard": { "$ref": "#/definitions/relPath" }
+			},
+			"oneOf": [
+				{
+					"properties": {
+						"type": { "const": "copy_if_missing" },
+						"from": { "$ref": "#/definitions/relPath" },
+						"to": { "$ref": "#/definitions/relPath" }
+					},
+					"required": ["from", "to"]
+				},
+				{
+					"properties": {
+						"type": { "const": "ini_set" },
+						"path": { "$ref": "#/definitions/relPath" },
+						"section": { "type": "string" },
+						"set": { "type": "object", "additionalProperties": { "type": "string" } }
+					},
+					"required": ["path", "section", "set"]
+				},
+				{
+					"properties": {
+						"type": { "const": "line_set" },
+						"path": { "$ref": "#/definitions/relPath" },
+						"set": {
+							"type": "object",
+							"propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_.]*$" },
+							"additionalProperties": { "type": "string" }
+						},
+						"create": { "$ref": "#/definitions/stringList" }
+					},
+					"required": ["path", "set"]
+				},
+				{
+					"properties": {
+						"type": { "const": "web_install" },
+						"resolver": { "enum": ["mojangServerJar", "terrariaServerZip"] },
+						"file_name": { "type": "string" }
+					},
+					"required": ["resolver", "file_name"]
+				},
+				{
+					"properties": {
+						"type": { "const": "workshop_download" },
+						"app_id": { "type": ["string", "integer"], "pattern": "^\\d{1,10}$" },
+						"ids": { "$ref": "#/definitions/key" },
+						"to": { "$ref": "#/definitions/relPath" },
+						"layout": { "enum": ["vpk", "folder"] },
+						"expect": { "type": "array", "items": { "type": "string", "minLength": 1, "pattern": "^[^/]+$" } },
+						"note": { "type": "string" }
+					},
+					"required": ["app_id", "ids", "to", "layout"]
+				}
+			]
+		},
+		"installWeb": {
+			"type": "object",
+			"required": ["resolver", "version", "label", "kind"],
+			"additionalProperties": false,
+			"properties": {
+				"resolver": { "enum": ["mojangServerJar", "terrariaServerZip"] },
+				"version": { "type": "string", "minLength": 1 },
+				"label": { "type": "string", "minLength": 1 },
+				"kind": { "enum": ["file", "zip"] },
+				"file_name": { "$ref": "#/definitions/relPathNonEmpty" },
+				"expect": { "type": "array", "items": { "$ref": "#/definitions/relPathNonEmpty" } },
+				"extra": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": ["kind", "label", "why", "url", "sha256", "signer", "pick", "hosts", "bytes", "expect", "into"],
+						"additionalProperties": false,
+						"properties": {
+							"kind": { "enum": ["msi"] },
+							"label": { "type": "string", "minLength": 1 },
+							"why": { "type": "string", "minLength": 1 },
+							"url": { "type": "string", "minLength": 1 },
+							"sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+							"signer": { "type": "string", "minLength": 1 },
+							"pick": { "type": "string", "minLength": 1 },
+							"hosts": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+							"bytes": { "type": "integer", "minimum": 1 },
+							"expect": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+							"into": { "$ref": "#/definitions/relPath" }
+						}
+					}
+				}
+			},
+			"if": { "properties": { "kind": { "const": "file" } }, "required": ["kind"] },
+			"then": { "required": ["file_name"] }
+		},
+		"ui": {
+			"type": "object",
+			"required": ["fields"],
+			"additionalProperties": false,
+			"properties": {
+				"fields": { "type": "array", "items": { "$ref": "#/definitions/key" } },
+				"session_is_address": { "type": "boolean" },
+				"field_meta": {
+					"type": "object",
+					"additionalProperties": {
+						"type": "object",
+						"required": ["label", "type"],
+						"properties": {
+							"label": { "type": "string" },
+							"type": { "type": "string" }
+						}
+					}
+				},
+				"map_choices": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": ["code", "label"],
+						"properties": {
+							"code": { "type": "string" },
+							"label": { "type": "string" }
+						}
+					}
+				}
+			}
+		}
+	}
+}
