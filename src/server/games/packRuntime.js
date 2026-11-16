@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildInstallSteps, buildLaunch, buildStop, buildWarnings, loadAllPacks, resolveValues } from "./packs.js";
 import { runInstallSteps } from "./packInstall.js";
+import { mojangServerJar, terrariaServerZip } from "../services/webResolvers.js";
 
 // Packs ship in the repo's games/ folder (inside app.asar when packaged; plain fs reads work there).
 const GAMES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "games");
@@ -76,6 +77,43 @@ export function planPack(pack, params, { installRoot, os = process.platform === 
 	if (Object.keys(l.env).length) launch.env = l.env;
 	const secretsPending = (pack.field ?? []).filter((f) => f.generate && !String(params[f.key] ?? "").trim()).map((f) => f.key);
 	return { values, launch, stop: buildStop(pack, values), steps: buildInstallSteps(pack, values), warnings: buildWarnings(pack, values), secretsPending };
+}
+
+const RESOLVERS = { mojangServerJar, terrariaServerZip };
+
+/**
+ * The template-shaped `webInstall` for a pack's [install.web] (what data/gameTemplates.js carries for a JS definition), or null.
+ * The resolver is looked up by name; its hosts are the only places the panel may download from.
+ */
+export function webInstallFromPack(pack) {
+	const w = pack?.install?.web;
+	if (!w) return null;
+	const make = RESOLVERS[w.resolver];
+	const slash = (p) => p.split("/").join("\\");
+	const out = {
+		label: w.label,
+		hosts: make.hosts,
+		kind: w.kind,
+		...(w.kind === "file" ? { fileName: w.file_name } : {}),
+		...(w.expect ? { expect: w.expect.map(slash) } : {}),
+		resolve: make(w.version),
+	};
+	if (w.extra?.length) {
+		out.extras = w.extra.map((x) => ({
+			label: x.label,
+			why: x.why,
+			hosts: x.hosts,
+			url: x.url,
+			kind: x.kind,
+			bytes: x.bytes,
+			sha256: x.sha256,
+			signer: x.signer,
+			pick: new RegExp(x.pick, "i"),
+			expect: x.expect,
+			into: slash(x.into),
+		}));
+	}
+	return out;
 }
 
 /** Run the pack's install steps inside `installRoot`. */

@@ -1,0 +1,91 @@
+schema = 1
+
+[game]
+id = "minecraft-vanilla"
+name = "Minecraft (Java, vanilla)"
+type = "minecraft-vanilla"
+method = "process"
+process_name = "java.exe"
+requires_eula = true
+
+[install]
+shared = false
+layout_root = ""
+
+# server.jar comes from Mojang and is checked against Mojang's published SHA-1.
+[install.web]
+resolver = "mojangServerJar"
+version = "1.21.11"
+label = "Minecraft Java server 1.21.11"
+kind = "file"
+file_name = "server.jar"
+
+[[field]]
+key = "sessionName"
+label = "Server Message (shown under the name in the server list; about 59 characters or fewer)"
+type = "text"
+pattern = '^[^\u0000-\u001f\\]*$'
+
+[[field]]
+key = "maxMemoryGB"
+label = "Max Memory (GB)"
+type = "int"
+min = 1
+max = 256
+overflow = "default"
+default = 4
+
+[[field]]
+key = "eulaAccepted"
+label = "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it."
+type = "bool"
+
+[[port]]
+key = "port"
+label = "Game Port (TCP)"
+default = 25585
+min = 1
+max = 65534
+proto = "tcp"
+
+[launch]
+cwd = ""
+exe = "java"
+args = ["-Xmx{maxMemoryGB}G", "-jar", '{installDir}\server.jar', "--nogui"]
+
+[[config_file]]
+kind = "lines"
+path = "server.properties"
+lines = [
+  { text = "motd={sessionName}", when = "sessionName" },
+  "server-port={port}",
+]
+
+[[config_file]]
+kind = "lines"
+path = "eula.txt"
+when = "eulaAccepted"
+lines = [
+  "#By changing the setting below to TRUE you are indicating your agreement to our EULA (https://aka.ms/MinecraftEULA).",
+  "eula=true",
+]
+
+[[warning]]
+text = "Minecraft's own stop command (`stop`) can only be typed into the server's window; the panel cannot send it. The panel's Stop closes that window and, after 15 seconds, ends the java process, which skips the server's normal shutdown and its final save. Type `stop` into the window first when that matters."
+
+[[backup]]
+from_property = { file = "server.properties", key = "level-name", default = "world" }
+label = "World"
+exclude = ["session.lock"]
+
+[[backup]]
+path = "server.properties"
+label = "Server settings"
+
+[[backup]]
+path = "ops.json"
+label = "Operators"
+
+[[backup]]
+path = "whitelist.json"
+label = "Whitelist"

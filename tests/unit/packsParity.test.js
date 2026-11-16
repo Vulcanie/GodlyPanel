@@ -80,18 +80,21 @@ describe("game packs match their old definitions", { skip: !onWindows && "reads 
 			const extras = extrasFor(id);
 			const dir = fs.mkdtempSync(path.join(os.tmpdir(), `pack-${id}-`));
 			try {
-				const cwd = path.join(dir, ...(pack.launch.cwd ? pack.launch.cwd.split("/") : []));
+				const layout = pack.install?.layout_root ?? "";
+				const base = layout ? path.join(dir, ...layout.split("/")) : dir;
+				const cwd = path.join(base, ...(pack.launch.cwd ? pack.launch.cwd.split("/") : []));
 				fs.mkdirSync(cwd, { recursive: true });
 				const exeName = pack.launch.windows?.exe ?? pack.launch.exe;
 				fs.mkdirSync(path.dirname(path.join(cwd, exeName)), { recursive: true });
 					fs.writeFileSync(path.join(cwd, exeName), "");
+					if (!path.extname(exeName)) fs.writeFileSync(path.join(cwd, `${exeName}.exe`), "");
 				const generated = (pack.field ?? []).filter((x) => x.generate).map((x) => x.key);
 				for (const variant of [...VARIANTS, ...extras.variants]) {
 					// A generated secret is random when left empty, so old and new cannot be byte-compared; skip those variants.
 					if (generated.some((k) => !{ ...BASE, ...(extras.base ?? {}), ...variant }[k])) continue;
 					const raw = { ...BASE, ...(extras.base ?? {}), ...variant, installDir: dir, steamCmdExe: "C:\\steamcmd\\steamcmd.exe", slug: "my-lab-server", instanceSlug: "my-lab-server" };
 					const p = { ...raw, installLayoutRoot: old.installLayoutRoot, startScriptFilename: old.buildStartScriptFilename?.(raw) };
-					const scriptPath = path.join(dir, p.startScriptFilename);
+					const scriptPath = path.join(base, p.startScriptFilename);
 					let oldThrew = null;
 					try {
 						// Opt-in ("validate": true in games/parity/<id>.json): the old resolveParams, not the script, is where this game refuses bad values.
@@ -110,15 +113,23 @@ describe("game packs match their old definitions", { skip: !onWindows && "reads 
 					assert.ok(derived.ok, `old script not readable for ${JSON.stringify(variant)}: ${derived.reason}`);
 					const want = derived.launch;
 					const got = buildLaunch(pack, resolveValues(pack, raw), "windows");
-					assert.equal(path.normalize(path.join(dir, got.cwd, got.exe)).toLowerCase(), path.normalize(want.exe).toLowerCase(), "exe");
-					assert.equal(path.normalize(path.join(dir, got.cwd)).toLowerCase(), path.normalize(want.cwd).toLowerCase(), "cwd");
+					// A bare `java` in a pack is looked up like the .bat did, which finds java.exe.
+					const gotExe = path.join(base, got.cwd, got.exe);
+					assert.equal(path.normalize(path.extname(got.exe) ? gotExe : `${gotExe}.exe`).toLowerCase(), path.normalize(want.exe).toLowerCase(), "exe");
+					assert.equal(path.normalize(path.join(base, got.cwd)).toLowerCase(), path.normalize(want.cwd).toLowerCase(), "cwd");
 					assert.deepEqual(got.args, splitWindowsArgs(want.args.replace(/%%/g, "%")), `argv for ${JSON.stringify(variant)}`);
 					const byPath = (a, b) => a.path.localeCompare(b.path);
-					const wantFiles = [old.buildConfigFile?.(p), ...(old.buildExtraFiles?.(p) ?? [])]
-						.filter(Boolean)
-						.map((x) => ({ path: x.relPath.replace(/\\/g, "/"), content: x.content }))
+					// Old config paths sit under installDir + installLayoutRoot, old extras under installDir; compare as install-relative.
+					const norm = (x) => x.replace(/\\/g, "/");
+					const join2 = (a, b) => (a ? `${a}/${b}` : b);
+					const cfg = old.buildConfigFile?.(p);
+					const wantFiles = [
+						...(cfg ? [{ path: join2(norm(old.installLayoutRoot ?? ""), norm(cfg.relPath)), content: cfg.content }] : []),
+						...(old.buildExtraFiles?.(p) ?? []).map((x) => ({ path: norm(x.relPath), content: x.content })),
+					].sort(byPath);
+					const gotFiles = buildConfigFiles(pack, resolveValues(pack, raw))
+						.map((x) => ({ path: join2(layout, x.path), content: x.content }))
 						.sort(byPath);
-					const gotFiles = buildConfigFiles(pack, resolveValues(pack, raw)).sort(byPath);
 					assert.deepEqual(gotFiles, wantFiles, `config files for ${JSON.stringify(variant)}`);
 				}
 			} finally {

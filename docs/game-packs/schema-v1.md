@@ -14,7 +14,7 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 - `[[port]]`: `key`, `label`, `default`, `proto` = `udp | tcp`.
 - `[launch]`: `cwd` (relative to the install folder), `exe` (relative to `cwd`; or `[launch.windows]` / `[launch.linux]` with their own `exe`, optional `args`, `args_if`, `env`), `args` (list; each entry is a template string that becomes exactly one argv element, or an inline `{ when = "<key>", arg = ... }` / `{ unless = ... }` that keeps its position in the order), `args_if` (list of `{ when = "<key>", arg = "<template>" }` or `{ unless = ... }`, appended at the end; `arg` may also be a list of templates, giving several argv elements, e.g. `["+sv_setsteamaccount", "{gslt}"]`; `when` appends only when the value is non-empty, non-zero, not false; `unless` is the opposite), `[launch.env]` (templates).
 - `[[config_file]]` (any number): `kind = "lines"` writes `lines`, a list of templates or `{ text, when | unless }` (Source `.cfg`, plain text); `kind = "ini"` has `path`, `section`, `[config_file.defaults]` (ordered `Key = "value"` strings, templates allowed), optional `eol = "lf"` (default CRLF). Written when a server is created. Both kinds end with a trailing empty line.
-- `[[backup]]`: `path`, `label`. `[[log]]`: `kind = "dir" | "file"`, `path`, `label`.
+- `[[backup]]`: `path`, `label` (or `from_property = { file, key, default, suffix? }` instead of `path`: the folder name is read from a key in a file the game writes, e.g. Minecraft `level-name`). `[[log]]`: `kind = "dir" | "file"`, `path`, `label`.
 
 ## Templates
 
@@ -30,16 +30,19 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 - **`[[config_file]]`** also takes `when` / `unless` (skip the file), `final_newline = false` (no trailing empty line), and in `lines` an entry `{ each = "<ids key>", text = "... {item} ...", sep = "" }`: one line per id, or with `sep` one line joining them.
 - **`[game]`** may carry `process_name`, `window_mode`, `launch_options`. **`[install]`** may carry `branch`, `update_mod`, `estimated_bytes`. `[[backup]]` may carry `exclude` (list of globs). `[[implicit_port]]` `{ offset, label }` names a port kept free next to a declared one. `[[warning]]` `{ text, when|unless }` is shown after the files are written.
 - **`[stop]`** (`telnet_port` = a port or field key, `telnet_command` = one line): the panel sends the command to that local console port before closing the window so the world is saved (empyrion `saveandexit 0`, soulmask `saveworld 1`). Sets `telnetPort` / `telnetSaveCommand` on the server entry; ignored if the port value is not 1-65535.
-- **`[[install_step]]`** (executed when a server is created, by `src/server/games/packInstall.js`; `web_install` is still a logged stub): `type = "copy_if_missing"` (`from`, `to`, optional `guard`: the path whose absence triggers the copy, default `to`; `from` may be a folder, copied recursively without overwriting), `"ini_set"` (`path`, `section`, `set` table of templates), `"web_install"` (`resolver`, `file_name`). Paths are relative to the install folder. Optional `when` / `unless`.
+- **`[[install_step]]`** (executed when a server is created, by `src/server/games/packInstall.js`; `web_install` is still a logged stub; see `[install.web]` below): `type = "copy_if_missing"` (`from`, `to`, optional `guard`: the path whose absence triggers the copy, default `to`; `from` may be a folder, copied recursively without overwriting), `"ini_set"` (`path`, `section`, `set` table of templates), `"web_install"` (`resolver`, `file_name`). Paths are relative to the install folder. Optional `when` / `unless`.
 - **`workshop_download`** install step: `app_id`, `ids` (key of an `ids` field), `to`, `layout` = `vpk | folder`, optional `expect` (names or `*.ext` that must be at the item folder top level) and `note` (shown as a warning only if something was installed). Runs SteamCMD anonymously. `vpk`: all items in one call; each package file becomes `to/<id>.vpk` (l4d2). `folder`: one call per item, the item folder is moved to `to/<id>`. An item that cannot be fetched is a warning, never fatal. Empty `ids` does nothing.
 - **Parity `validate`**: `"validate": true` in `games/parity/<id>.json` also runs the old `resolveParams` and expects the pack to accept and reject the same values; variants must use already-clean values.
 - **`clean_default = true`** (with `default_from`): the fallback value also goes through `strip`, `replace` and `max_len` (cut, not refused) and control-character removal, like a typed value.
 - **`config_file.path`** may contain templates (`galaxy/{galaxyName}/modconfig.lua`). The filled path is re-checked when the file is written (relative, forward slashes, no `..`); a bad value throws.
 - Templates: an unclosed `{` is an error; write `{{` for a literal brace (a lone `}` is literal).
 
+- **`[install.web]`** (`resolver` = `mojangServerJar | terrariaServerZip`, `version`, `label`, `kind` = `file | zip`, `file_name` for `file`, `expect` list, and `[[install.web.extra]]` entries with `label`, `why`, `hosts`, `url`, `kind`, `bytes`, `sha256`, `signer`, `pick` regex, `expect`, `into`): a download the person must agree to before it runs. `webInstallFromPack(pack)` builds the template-shaped `webInstall` the panel already uses; the resolver fixes the allowed hosts. **`game.requires_eula`** asks for the EULA tick before creation.
+- **`[[port]]` `min` / `max`**: a port outside the range throws (minecraft-vanilla: 1 to 65534).
+
 ## Not covered yet
 
-web/zip installs (`web_install` is a logged stub), `app_set_config`, YAML structure beyond text escaping, nested conditions (OR). A game that needs one stays on its JS definition; note it in `games/UNCONVERTED.md`.
+zip installs from GitHub releases (tModLoader), `app_set_config`, YAML structure beyond text escaping, nested conditions (OR). A game that needs one stays on its JS definition; note it in `games/UNCONVERTED.md`.
 
 ## Parity
 

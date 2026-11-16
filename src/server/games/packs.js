@@ -60,6 +60,53 @@ function relPathProblem(p) {
 	return null;
 }
 
+/** The download resolvers a pack may name in [install.web] (see services/webResolvers.js). */
+export const WEB_RESOLVERS = ["mojangServerJar", "terrariaServerZip"];
+const WEB_KINDS = ["file", "zip"];
+const EXTRA_KINDS = ["msi"];
+
+/** Problems with an [install.web] table: what the panel downloads from the web (after the person agrees) instead of through Steam. */
+function webInstallProblems(w) {
+	const bad = [];
+	if (!isObj(w)) return ["install.web must be a table"];
+	const where = "install.web";
+	if (!WEB_RESOLVERS.includes(w.resolver)) bad.push(`${where}.resolver must be one of ${WEB_RESOLVERS.join(", ")}`);
+	for (const k of ["version", "label"]) if (typeof w[k] !== "string" || !w[k]) bad.push(`${where}.${k} is required`);
+	if (!WEB_KINDS.includes(w.kind)) bad.push(`${where}.kind must be one of ${WEB_KINDS.join(", ")}`);
+	if (w.kind === "file") {
+		const pp = relPathProblem(w.file_name);
+		if (pp || !w.file_name) bad.push(`${where}.file_name ${pp ?? "is required"}`);
+	}
+	if (w.expect !== undefined) {
+		if (!Array.isArray(w.expect)) bad.push(`${where}.expect must be a list of paths`);
+		else for (const e of w.expect) if (relPathProblem(e) || !e) bad.push(`${where}.expect has a bad path`);
+	}
+	if (w.extra !== undefined && !Array.isArray(w.extra)) bad.push(`${where}.extra must be an array of tables`);
+	for (const [i, x] of (Array.isArray(w.extra) ? w.extra : []).entries()) {
+		const xw = `${where}.extra[${i}]`;
+		if (!isObj(x)) {
+			bad.push(`${xw} must be a table`);
+			continue;
+		}
+		for (const k of ["label", "why", "url", "sha256", "signer", "pick"]) if (typeof x[k] !== "string" || !x[k]) bad.push(`${xw}.${k} is required`);
+		if (!EXTRA_KINDS.includes(x.kind)) bad.push(`${xw}.kind must be one of ${EXTRA_KINDS.join(", ")}`);
+		if (!(Array.isArray(x.hosts) && x.hosts.length && x.hosts.every((h) => typeof h === "string" && h))) bad.push(`${xw}.hosts must be a list of host names`);
+		if (!Number.isInteger(x.bytes) || x.bytes <= 0) bad.push(`${xw}.bytes must be a positive integer`);
+		if (typeof x.sha256 === "string" && !/^[0-9a-f]{64}$/.test(x.sha256)) bad.push(`${xw}.sha256 must be 64 lowercase hex digits`);
+		if (typeof x.pick === "string") {
+			try {
+				new RegExp(x.pick, "i");
+			} catch {
+				bad.push(`${xw}.pick is not a valid regular expression`);
+			}
+		}
+		if (!Array.isArray(x.expect) || x.expect.some((e) => typeof e !== "string" || !e)) bad.push(`${xw}.expect must be a list of file names`);
+		const into = relPathProblem(x.into);
+		if (into) bad.push(`${xw}.into ${into}`);
+	}
+	return bad;
+}
+
 /** Validate a parsed pack. Returns the list of problems (empty when valid). */
 export function validatePack(pack) {
 	const bad = [];
@@ -132,6 +179,7 @@ export function validatePack(pack) {
 		if (known.has(p.key)) bad.push(`duplicate or reserved key ${p.key}`);
 		known.add(p.key);
 		if (!Number.isInteger(p.default) || p.default < 1 || p.default > 65535) bad.push(`port ${p.key}: default must be 1 to 65535`);
+		for (const k of ["min", "max"]) if (p[k] !== undefined && !(Number.isInteger(p[k]) && p[k] >= 1 && p[k] <= 65535)) bad.push(`port ${p.key}: ${k} must be 1 to 65535`);
 		if (!(asList(p.proto).length && asList(p.proto).every((x) => ["udp", "tcp"].includes(x)))) bad.push(`port ${p.key}: proto must be udp, tcp or a list of them`);
 	}
 	const derives = pack.derive ?? [];
@@ -235,6 +283,19 @@ export function validatePack(pack) {
 		} else bad.push(`${where}.kind must be ini or lines`);
 	}
 	for (const [i, b] of (pack.backup ?? []).entries()) {
+		if (b?.from_property !== undefined) {
+			// The folder name is read from a `key=value` line of a file (Minecraft's level-name); `default` is used when it is missing or unsafe.
+			const fp = b.from_property;
+			if (!isObj(fp)) bad.push(`backup[${i}].from_property must be a table`);
+			else {
+				const pf = relPathProblem(fp.file);
+				if (pf || fp.file === "") bad.push(`backup[${i}].from_property.file ${pf ?? "is required"}`);
+				for (const k of ["key", "default"]) if (typeof fp[k] !== "string" || !fp[k]) bad.push(`backup[${i}].from_property.${k} is required`);
+				if (fp.suffix !== undefined && typeof fp.suffix !== "string") bad.push(`backup[${i}].from_property.suffix must be a string`);
+			}
+			if (b.path !== undefined) bad.push(`backup[${i}] has both path and from_property`);
+			continue;
+		}
 		const pp = relPathProblem(b?.path);
 		if (pp || b.path === "") bad.push(`backup[${i}].path ${pp ?? "is required"}`);
 	}
@@ -246,7 +307,9 @@ export function validatePack(pack) {
 	// Metadata the panel reads outside of launching.
 	if (isObj(game)) {
 		for (const k of ["process_name", "window_mode", "launch_options"]) if (game[k] !== undefined && typeof game[k] !== "string") bad.push(`game.${k} must be a string`);
+		if (game.requires_eula !== undefined && typeof game.requires_eula !== "boolean") bad.push("game.requires_eula must be true or false");
 	}
+	if (isObj(pack.install) && pack.install.web !== undefined) bad.push(...webInstallProblems(pack.install.web));
 	if (isObj(pack.install)) {
 		for (const k of ["branch", "update_mod"]) if (pack.install[k] !== undefined && typeof pack.install[k] !== "string") bad.push(`install.${k} must be a string`);
 		const eb = pack.install.estimated_bytes;
@@ -402,6 +465,7 @@ export function resolveValues(pack, raw = {}) {
 	for (const p of pack.port ?? []) {
 		const n = Number(raw[p.key]);
 		values[p.key] = Number.isFinite(n) ? n : p.default;
+		if ((p.min !== undefined && values[p.key] < p.min) || (p.max !== undefined && values[p.key] > p.max)) throw new Error(`The game port must be a number from ${p.min ?? 1} to ${p.max ?? 65535}.`);
 	}
 	for (const f of pack.field ?? []) values[f.key] = resolveField(f, raw, values);
 	for (const d of pack.derive ?? []) values[d.key] = Number(values[d.from]) + d.add;

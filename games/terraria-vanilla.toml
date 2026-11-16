@@ -1,0 +1,110 @@
+schema = 1
+
+[game]
+id = "terraria-vanilla"
+name = "Terraria (vanilla)"
+type = "terraria-vanilla"
+method = "process"
+process_name = "TerrariaServer.exe"
+window_mode = "minimized"
+
+# Downloaded from terraria.org (a zip, not Steam). The server's files sit in 1458/Windows, which is the install layout root.
+[install]
+store_app_id = "105600"
+shared = false
+layout_root = "1458/Windows"
+
+[install.web]
+resolver = "terrariaServerZip"
+version = "1.4.5.8"
+label = "Terraria dedicated server 1.4.5.8"
+kind = "zip"
+expect = ["1458/Windows/TerrariaServer.exe"]
+
+# The server will not start without Microsoft's XNA Framework 4.0, which the zip does not carry. The MSI is pinned by size and
+# SHA-256, must be signed by Microsoft, is unpacked (not installed) and its DLLs are copied beside the exe.
+[[install.web.extra]]
+label = "Microsoft XNA Framework 4.0 Redistributable"
+why = "the server cannot start without it"
+hosts = ["download.microsoft.com"]
+url = "https://download.microsoft.com/download/A/C/2/AC2C903B-E6E8-42C2-9FD7-BEBAC362A930/xnafx40_redist.msi"
+kind = "msi"
+bytes = 7054848
+sha256 = "47260420773a20443fb1e38a89b7f39c5237a80a842de598e6c8f7f90a3bbd6d"
+signer = "Microsoft Corporation"
+pick = '^(Microsoft\.Xna\.Framework(\.[A-Za-z.]+)?\.dll|XnaNative\.dll|EULA\.en-US\.txt)$'
+expect = ["Microsoft.Xna.Framework.dll", "Microsoft.Xna.Framework.Game.dll", "Microsoft.Xna.Framework.Graphics.dll", "XnaNative.dll"]
+into = "1458/Windows"
+
+[[field]]
+key = "sessionName"
+label = "World name (also its file name; made if it does not exist yet. Letters, digits, spaces, - _ . only, 27 characters at most)"
+type = "text"
+default = "World"
+pattern = '^[A-Za-z0-9](?:[A-Za-z0-9 _.-]{0,25}[A-Za-z0-9_.-])?$'
+
+[[field]]
+key = "serverPassword"
+label = "Server Password (leave empty for none; it is written in serverconfig.txt)"
+type = "password"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 255
+overflow = "default"
+default = 16
+
+[[port]]
+key = "port"
+label = "Game Port (TCP)"
+default = 7790
+proto = "tcp"
+
+[launch]
+cwd = ""
+exe = "TerrariaServer.exe"
+args = ["-config", "serverconfig.txt", "-port", "{port}", "-maxplayers", "{maxPlayers}"]
+
+[[config_file]]
+kind = "lines"
+path = "serverconfig.txt"
+lines = [
+  "# Written by GodlyPanel. One setting per line: key=value. A line starting with # is ignored.",
+  "# The game port (-port) and the player limit (-maxplayers) are on the launch line in Start_Terraria.bat, not here.",
+  "# Stop the server before editing this file; it is read when the server starts.",
+  'world={installDir}\1458\Windows\Worlds\{sessionName}.wld',
+  "# 1 = Small, 2 = Medium, 3 = Large. Only used when the world above does not exist yet.",
+  "autocreate=2",
+  "worldname={sessionName}",
+  { text = "password={serverPassword}", when = "serverPassword" },
+]
+
+# The Worlds folder the world line points at, with a note in it (a text file is the only way to have the panel make a folder).
+[[config_file]]
+kind = "lines"
+path = "Worlds/Put a world here.txt"
+lines = ["To use a world made in the game, copy its .wld file into this folder, then put its full path on the world= line of serverconfig.txt. Stop the server first. A new world is made here when the file named on that line does not exist."]
+
+[[warning]]
+text = "Terraria's Windows server needs Microsoft XNA Framework 4.0, so the panel put its DLLs beside TerrariaServer.exe (nothing was installed on this PC). If the server's window still closes straight away with an error about Microsoft.Xna.Framework, check that the Microsoft.Xna.Framework*.dll files are in the server's folder."
+
+[[warning]]
+text = "The panel cannot save and stop this server cleanly. Terraria saves the world when `exit` is typed into the server's own console window, and the panel has no way to type into a console. Stop closes the window and ends the process after 15 seconds, so the world keeps only what the server saved before. The server also saves at dawn (about every 24 minutes), and items moved between chests can be lost if the window is closed without `exit`. Before you press Stop or restart, open the server's window (it is kept minimized on the taskbar), type exit and wait for the window to close."
+
+[[warning]]
+text = "Terraria 1.4.5.8 was installed once and the panel does not update it later."
+
+[[backup]]
+path = "serverconfig.txt"
+label = "Server settings"
+
+[[backup]]
+path = "Worlds"
+label = "Worlds"
+
+[[backup]]
+path = "banlist.txt"
+label = "Ban list"
