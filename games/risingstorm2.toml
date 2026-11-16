@@ -1,0 +1,76 @@
+schema = 1
+
+[game]
+id = "risingstorm2"
+name = "Rising Storm 2: Vietnam"
+type = "risingstorm2"
+method = "process"
+
+[install]
+steam_app_id = "418480"
+store_app_id = "418460"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Rising Storm 2 Server"
+pattern = '^[^\u0000-\u001f;]*$'
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave empty for an open server)"
+type = "password"
+pattern = '^[^\u0000-\u001f;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map (such as VNSU-SongBe)"
+type = "text"
+default = "VNSU-SongBe"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 27070
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Query Port"
+default = 27072
+proto = "udp"
+
+[launch]
+cwd = ""
+exe = "Binaries/Win64/VNGame.exe"
+args = [
+  "{mapCode}?MaxPlayers=32",
+  "-Port={port}",
+  "-QueryPort={queryPort}",
+  "-log",
+]
+
+[[config_file]]
+path = "ROGame/Config/ROGame.ini"
+kind = "lines"
+lines = [
+  "[Engine.GameReplicationInfo]",
+  "ServerName={sessionName}",
+  { when = "serverPassword", text = "" },
+  { when = "serverPassword", text = "[Engine.AccessControl]" },
+  { when = "serverPassword", text = "GamePassword={serverPassword}" },
+]
+
+[[backup]]
+path = "ROGame/Config"
+label = "Server settings (ROGame Config folder)"
+
+[[log]]
+kind = "file"
+path = "ROGame/Logs/Launch.log"
+label = "Server log"

@@ -1,0 +1,59 @@
+schema = 1
+
+[game]
+id = "towerunite"
+name = "Tower Unite"
+type = "towerunite"
+method = "process"
+
+[install]
+steam_app_id = "439660"
+store_app_id = "394690"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Condo title (the server's title)"
+type = "text"
+default_from = "name"
+default = "Tower Unite Condo"
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 7800
+proto = "udp"
+
+[launch]
+cwd = ""
+exe = "TowerServer.exe"
+args = ["/Game/Maps/C_Condo", "-log", "-Port={port}", "-nosteamclient", "-QueryPort=27016"]
+
+[[config_file]]
+path = "Tower/Saved/Config/WindowsServer/TowerServer.ini"
+kind = "lines"
+lines = [
+  "[/script/towernetworking.dedicatedserveroptions]",
+  "ServerTitle={sessionName}",
+  "MaxPlayers=32",
+  "SteamLoginToken=",
+  "TowerLoginToken=",
+  "",
+  "[DedicatedCondoOptions]",
+  "CondoAutoSave=True",
+  "CondoBackupsEnabled=True",
+]
+
+[[backup]]
+path = "Tower/Condos"
+label = "Condo save data"
+
+[[backup]]
+path = "Tower/Saved/Config/WindowsServer"
+label = "Server settings and ban list"
+
+[[log]]
+kind = "file"
+path = "Tower/TowerServer_Chat.txt"
+label = "Chat and join log"

@@ -1,0 +1,90 @@
+schema = 1
+
+[game]
+id = "craftopia"
+name = "Craftopia"
+type = "craftopia"
+method = "process"
+
+[install]
+steam_app_id = "1670340"
+store_app_id = "1307550"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (the world name shown to players)"
+type = "text"
+default_from = "name"
+default = "Craftopia Server"
+strip = '[\u0000-\u001f\[\];=#"]'
+
+[[port]]
+key = "port"
+label = "Game Port (written into ServerSetting.ini)"
+default = 27980
+proto = "udp"
+
+[launch]
+cwd = ""
+exe = "Craftopia.exe"
+args = ["-batchmode", "-showlogs"]
+
+[[config_file]]
+path = "ServerSetting.ini"
+kind = "lines"
+lines = [
+  "[GameWorld]",
+  "name={sessionName}",
+  "difficulty=1",
+  "gameMode=1",
+  "",
+  "[Host]",
+  "isUseSteamLobby=0",
+  "port={port}",
+  "maxPlayerNumber=7",
+  "usePassword=0",
+  "serverPassword=00000000",
+  "bindAddress=0.0.0.0",
+  "",
+  "[Graphics]",
+  "vSyncCount=0",
+  "maxFPS=60",
+  "grassBend=0",
+  "clothSimOption=2",
+  "",
+  "[Save]",
+  "autoSaveSec=300",
+  "autoSavePerHour=1",
+  "savePath=DedicatedServerSave/",
+  "",
+  "[CreativeModeSetting]",
+  "quickCraft=1",
+  "ageLevel=7",
+  "islandLevel=-1",
+  "noDeath=1",
+  "noDamage=1",
+  "noHunger=1",
+  "infinitStamina=1",
+  "forceDayTime=-1",
+  "buildingIgnoreDamage=0",
+  "noBuild=0",
+  "",
+  "[CreativeModePlStatus]",
+  "Level=0",
+  "Health=0",
+  "Mana=0",
+  "Stamina=0",
+  "Money=1000",
+  "SkillPoint=0",
+  "EnchantPoint=0",
+]
+
+[[backup]]
+path = "DedicatedServerSave"
+label = "Saved worlds and players"
+
+[[backup]]
+path = "ServerSetting.ini"
+label = "Server settings"

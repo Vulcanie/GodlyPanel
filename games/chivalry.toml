@@ -1,0 +1,74 @@
+schema = 1
+
+[game]
+id = "chivalry"
+name = "Chivalry: Medieval Warfare"
+type = "chivalry"
+method = "process"
+
+[install]
+steam_app_id = "220070"
+store_app_id = "219640"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Chivalry Server"
+pattern = '^[^\u0000-\u001f;]*$'
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (lets you run admin commands in the game; required)"
+type = "password"
+pattern = '^[^\u0000-\u001f;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map (the map's file name, such as AOCFFA-Arena3_p)"
+type = "text"
+default = "AOCFFA-Arena3_p"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the port beside it is kept free too)"
+default = 7000
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 7010
+proto = "udp"
+
+[launch]
+cwd = "Binaries/Win64"
+exe = "UDK.exe"
+args = [
+  "{mapCode}?steamsockets?port={port}?queryport={queryPort}",
+  "-dedicated=true",
+  "-seekfreeloadingserver",
+]
+
+[[config_file]]
+path = "UDKGame/Config/PCServer-UDKGame.ini"
+kind = "lines"
+lines = [
+  "[Engine.GameReplicationInfo]",
+  "ServerName={sessionName}",
+  { when = "adminPassword", text = "" },
+  { when = "adminPassword", text = "[Engine.AccessControl]" },
+  { when = "adminPassword", text = "AdminPassword={adminPassword}" },
+]
+
+[[backup]]
+path = "UDKGame/Config"
+label = "Server settings (UDKGame Config folder)"
+
+[[backup]]
+path = "UDKGame/CookedSDK"
+label = "Mod files (CookedSDK folder)"

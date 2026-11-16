@@ -1,0 +1,77 @@
+schema = 1
+
+[game]
+id = "vein"
+name = "VEIN"
+type = "vein"
+method = "process"
+
+[install]
+steam_app_id = "2131400"
+store_app_id = "1857950"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser, 64 characters at most)"
+type = "text"
+default_from = "name"
+default = "Vein Server"
+max_len = 64
+strip = '[\u0000-\u001f]'
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (case-sensitive; leave empty for an open server)"
+type = "password"
+
+[[field]]
+key = "maxPlayers"
+label = "Max Players (written to Game.ini)"
+type = "int"
+min = 1
+default = 16
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 8960
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 8962
+proto = "udp"
+
+[launch]
+cwd = "Vein/Binaries/Win64"
+exe = "VeinServer-Win64-Test.exe"
+args = ["-log", "-Port={port}", "-QueryPort={queryPort}"]
+
+[[config_file]]
+path = "Vein/Saved/Config/WindowsServer/Game.ini"
+kind = "lines"
+lines = [
+  "[/Script/Engine.GameSession]",
+  "MaxPlayers={maxPlayers}",
+  "",
+  "[/Script/Vein.VeinGameSession]",
+  "ServerName={sessionName}",
+  "Password={serverPassword}",
+]
+
+[[config_file]]
+path = "Vein/Saved/Config/WindowsServer/Engine.ini"
+kind = "lines"
+lines = ["[ConsoleVariables]"]
+
+[[backup]]
+path = "Vein/Saved"
+label = "Saved worlds and settings"
+
+[[log]]
+kind = "dir"
+path = "Vein/Saved/Logs"
+label = "Game log"
