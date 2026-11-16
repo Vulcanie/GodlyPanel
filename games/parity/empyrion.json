@@ -1,0 +1,8 @@
+{
+  "base": {},
+  "variants": [
+    { "sessionName": "" },
+    { "sessionName": "quote\"and%pct" },
+    { "serverPassword": "pa\"ss\\word" }
+  ]
+}

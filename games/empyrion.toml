@@ -1,0 +1,97 @@
+schema = 1
+
+[game]
+id = "empyrion"
+name = "Empyrion - Galactic Survival"
+type = "empyrion"
+method = "process"
+process_name = "EmpyrionDedicated.exe"
+window_mode = "minimized"
+launch_options = "true"
+
+[install]
+steam_app_id = "530870"
+store_app_id = "383120"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+[[field]]
+key = "maxPlayers"
+label = "Maximum players (1 to 65535)"
+type = "text"
+default = "20"
+pattern = '^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$'
+
+[[port]]
+key = "port"
+label = "Game Port (TCP and UDP)"
+default = 30000
+proto = ["udp", "tcp"]
+
+[[port]]
+key = "telnetPort"
+label = "Telnet Port (TCP, this PC only)"
+default = 30004
+proto = "tcp"
+
+[[implicit_port]]
+offset = 1
+label = "its internal game port"
+
+[[implicit_port]]
+offset = 2
+label = "its game port"
+
+[[implicit_port]]
+offset = 3
+label = "its game port"
+
+[launch]
+cwd = "DedicatedServer"
+args = ["-batchmode", "-nographics", "-logFile", "../Logs/server/server.log"]
+
+[launch.windows]
+exe = "EmpyrionDedicated.exe"
+
+[[config_file]]
+path = "dedicated.yaml"
+kind = "lines"
+lines = [
+  "ServerConfig:",
+  "  Srv_Port: {port}",
+  '  Srv_Name: "{sessionName|json}"',
+  '  Srv_Password: "{serverPassword|json}"',
+  "  Srv_MaxPlayers: {maxPlayers}",
+  "  Srv_Public: true",
+  "  Tel_Enabled: true",
+  "  Tel_Port: {telnetPort}",
+  '  Tel_Pwd: ""',
+  "GameConfig:",
+  '  GameName: "MyGame"',
+  "  Mode: Survival",
+  "  Seed: 1011345",
+  '  CustomScenario: ""',
+]
+
+[[backup]]
+path = "dedicated.yaml"
+label = "Server settings"
+
+[[backup]]
+path = "Saves/Games"
+label = "Saved games"
+
+[[log]]
+kind = "file"
+path = "Logs/server/server.log"
+label = "Server log"

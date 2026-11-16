@@ -1,0 +1,85 @@
+schema = 1
+
+[game]
+id = "eco"
+name = "Eco"
+type = "eco"
+method = "process"
+process_name = "EcoServer.exe"
+window_mode = "minimized"
+launch_options = "false"
+
+[install]
+steam_app_id = "739590"
+shared = false
+layout_root = ""
+
+# Name: control characters become spaces, blanks collapse, at most 50 characters. Falls back to the panel's server name.
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the Eco server browser; 50 characters at most)"
+type = "text"
+default_from = "name"
+clean_default = true
+default = "Eco Server"
+replace = [
+  { pattern = '[\u0000-\u001f\u007f]', with = " " },
+  { pattern = '\s+', with = " " },
+  { pattern = '^\s+', with = "" },
+  { pattern = '^([\s\S]{0,50})[\s\S]*$', with = "$1" },
+  { pattern = '\s+$', with = "" },
+]
+
+# Join password: control characters removed, trimmed, then at most 20 characters (the old code cut after trimming).
+[[field]]
+key = "serverPassword"
+type = "password"
+replace = [
+  { pattern = '[\u0000-\u001f\u007f]', with = "" },
+  { pattern = '^\s+', with = "" },
+  { pattern = '\s+$', with = "" },
+  { pattern = '^([\s\S]{0,20})[\s\S]*$', with = "$1" },
+]
+
+# The game port (UDP). The web port is two above it.
+[[port]]
+key = "port"
+label = "Game Port (UDP; the web port two above it and the next port up are kept free too)"
+default = 25980
+proto = "udp"
+
+[[derive]]
+key = "webPort"
+from = "port"
+add = 2
+
+[[implicit_port]]
+offset = 2
+label = "its web port (TCP)"
+
+[launch]
+cwd = ""
+exe = "EcoServer.exe"
+
+# Network.eco: JSON with LF line endings inside and CRLF only after the closing brace (the old code's output). The password and name go through |json.
+[[config_file]]
+path = "Configs/Network.eco"
+kind = "lines"
+eol = "lf"
+lines = [
+  "{{",
+  '  "Name": "{sessionName|json}",',
+  '  "Password": "{serverPassword|json}",',
+  '  "PublicServer": false,',
+  '  "GameServerPort": {port},',
+  '  "WebServerPort": {webPort}',
+  "}\r",
+]
+
+[[backup]]
+path = "Storage"
+label = "Saved world"
+
+[[backup]]
+path = "Configs"
+label = "Server settings"

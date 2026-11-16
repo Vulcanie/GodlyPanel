@@ -1,6 +1,6 @@
 # Games still on JS definitions
 
-65 of 89 games have packs. The 24 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are already expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
+71 of 89 games have packs. The 18 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are already expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
 
 ## Install-time steps (pack data validated, executor not built)
 
@@ -13,16 +13,14 @@
 | web or zip install, hash checks | minecraft-vanilla, terraria, terraria-vanilla |
 | install branch (`-beta`) | theisle (evrima) |
 
-## Config escaping and Workshop ids (filters and `ids` now exist)
-
-eco, starbound, unturned (File_IDs list), medievalengineers, spaceengineers, empyrion.
-
 ## Other
 
 killingfloor2: `start ... /D` line unreadable by the parity harness (pack itself expressible).
 
 ## Known deviations in converted packs
 
+- Telnet save-on-stop hook (`telnetSaveCommand`: empyrion `saveandexit 0`, soulmask `saveworld 1`) is not expressible; the launcher or schema needs a stop-hook field before Stop is safe for these.
+- eco, starbound, unturned, medievalengineers, spaceengineers, empyrion: port range checks and some name refusals become fallbacks; unturned drops the path-length warning and name minimum; xml filter escapes apostrophes (`&apos;`); added form fields maxPlayers/worldName where the old code read an undeclared setting.
 - Ports declare one proto (atlas, colonysurvival are TCP+UDP in the old defs).
 - No port range validation; no derived port defaults (avorion query port = game port + 4 becomes a fixed default).
 - avorion: Settings tab path to the server-made `server.ini` is not declarable; typed name that cleans to empty uses the fallback instead of the fixed "Avorion".

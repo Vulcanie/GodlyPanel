@@ -1,0 +1,8 @@
+{
+  "base": {},
+  "variants": [
+    { "sessionName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" },
+    { "sessionName": "line\nbreak" },
+    { "sessionName": "amp & <tag>" }
+  ]
+}

@@ -1,0 +1,65 @@
+schema = 1
+
+[game]
+id = "starbound"
+name = "Starbound"
+type = "starbound"
+method = "process"
+process_name = "starbound_server.exe"
+window_mode = "minimized"
+launch_options = "false"
+
+[install]
+steam_app_id = "533830"
+store_app_id = "211820"
+shared = false
+layout_root = ""
+
+# Name: trimmed; a control character refuses (the old code threw on a line break). Empty falls back to the panel's server name, then "Starbound Server".
+[[field]]
+key = "sessionName"
+label = "Server name (shown in the server browser; written to the server's settings file)"
+type = "text"
+default_from = "name"
+clean_default = true
+default = "Starbound Server"
+replace = { pattern = '^\s+|\s+$', with = "" }
+pattern = '^[^\u0000-\u001f]*$'
+
+[[port]]
+key = "port"
+label = "Game Port (TCP)"
+default = 21025
+proto = "tcp"
+
+[launch]
+cwd = ""
+
+[launch.windows]
+exe = "win64/starbound_server.exe"
+
+# The three keys the panel writes, as JSON with CRLF line endings and a trailing newline.
+[[config_file]]
+path = "storage/starbound_server.config"
+kind = "lines"
+lines = [
+  "{{",
+  '  "serverName": "{sessionName|json}",',
+  '  "gameServerPort": {port},',
+  '  "maxPlayers": 8',
+  "}",
+]
+
+[[warning]]
+text = 'The panel writes three settings into storage\starbound_server.config (name, port, player limit). The other settings of the game are not in the file yet; whether the game adds the missing ones on its first start has not been checked on a real install. If the server does not start, check the file and the server window.'
+
+[[warning]]
+text = 'Starbound has no documented way to save and stop from a Windows console. The panel Stop closes the server window and, after 15 seconds, ends the program, so the universe keeps only what the server saved before. Stop the server before you edit the settings file, and back up the storage folder first.'
+
+[[backup]]
+path = "storage"
+label = "Storage (universe, player files, settings)"
+
+[[backup]]
+path = "mods"
+label = "Mods copied in by hand"

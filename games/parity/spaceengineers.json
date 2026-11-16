@@ -1,0 +1,14 @@
+{
+  "base": {},
+  "variants": [
+    { "sessionName": "con" },
+    { "sessionName": "CON.txt" },
+    { "sessionName": "Trailing dots... " },
+    { "sessionName": "...." },
+    { "sessionName": "a:b*c?d|e<f>g" },
+    { "sessionName": "A very long server name that goes well past the sixty character world folder limit" },
+    { "sessionName": "x\ty" },
+    { "sessionName": "line\nbreak" },
+    { "sessionName": "amp & <tag>" }
+  ]
+}

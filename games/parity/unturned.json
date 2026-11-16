@@ -1,0 +1,9 @@
+{
+  "base": {},
+  "variants": [
+    { "mods": "123456,234567", "modIds": ["123456", "234567"] },
+    { "mods": "123456; https://steamcommunity.com/sharedfiles/filedetails/?id=234567 123456", "modIds": ["123456", "234567"] },
+    { "sessionName": "Quiet Wolves", "mapCode": "Washington", "serverPassword": "p w", "gslt": "TOKEN123" },
+    { "sessionName": "  padded  name  ", "serverPassword": "  " }
+  ]
+}

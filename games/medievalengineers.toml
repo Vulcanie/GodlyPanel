@@ -1,0 +1,65 @@
+schema = 1
+
+[game]
+id = "medievalengineers"
+name = "Medieval Engineers"
+type = "medievalengineers"
+method = "process"
+process_name = "MedievalEngineersDedicated.exe"
+window_mode = "minimized"
+launch_options = "false"
+
+[install]
+steam_app_id = "367970"
+store_app_id = "333950"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list; also names the world)"
+type = "text"
+default_from = "name"
+clean_default = true
+pattern = '^[^\u0000-\u001f]*$'
+replace = [
+  { pattern = '^([\s\S]{100})[\s\S]*$', with = "$1" },
+  { pattern = '\s+$', with = "" },
+]
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27680
+proto = "udp"
+
+[launch]
+cwd = "DedicatedServer64"
+args = ["-console", "-path", '{installDir}\Data']
+
+[launch.windows]
+exe = "MedievalEngineersDedicated.exe"
+
+[[config_file]]
+path = "Data/MedievalEngineers-Dedicated.cfg"
+kind = "lines"
+lines = [
+  '<?xml version="1.0"?>',
+  '<MyConfigDedicated xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">',
+  "  <IP>0.0.0.0</IP>",
+  "  <ServerPort>{port}</ServerPort>",
+  "  <ServerName>{sessionName|xml}</ServerName>",
+  "  <WorldName>{sessionName|xml}</WorldName>",
+  '  <Scenario Type="ScenarioDefinition" Subtype="SafeAreaStart" />',
+  "  <RemoteApiEnabled>false</RemoteApiEnabled>",
+  "</MyConfigDedicated>",
+]
+
+[[backup]]
+path = "Data"
+label = "Server config and saved worlds"
+
+[[log]]
+kind = "file"
+path = "Data/MedievalEngineersDedicated.log"
+label = "Server log"

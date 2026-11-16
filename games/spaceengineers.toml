@@ -1,0 +1,101 @@
+schema = 1
+
+[game]
+id = "spaceengineers"
+name = "Space Engineers"
+type = "spaceengineers"
+method = "process"
+process_name = "SpaceEngineersDedicated.exe"
+window_mode = "minimized"
+launch_options = "true"
+
+[install]
+steam_app_id = "298740"
+store_app_id = "244850"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list; it also names the world, made the first time the server starts)"
+type = "text"
+default_from = "name"
+clean_default = true
+replace = [
+  { pattern = '[\u0000-\u001f\u007f]+', with = " " },
+  { pattern = '\s+', with = " " },
+  { pattern = '^ | $', with = "" },
+  { pattern = '^([\s\S]{100})[\s\S]*$', with = "$1" },
+  { pattern = '\s+$', with = "" },
+]
+default = "Space Engineers"
+
+[[field]]
+key = "worldName"
+label = "World folder name (leave empty to use the server name)"
+type = "text"
+default_from = "sessionName"
+clean_default = true
+strip = '[\\/:*?"<>|\u0000-\u001f\u007f]+'
+replace = [
+  { pattern = '^([\s\S]{60})[\s\S]*$', with = "$1" },
+  { pattern = '[. ]+$', with = "" },
+  { pattern = '^([Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][0-9]|[Ll][Pp][Tt][0-9])(\..*)?$', with = "$1$2 World" },
+]
+default = "Space Engineers World"
+
+[[field]]
+key = "maxPlayers"
+label = "Maximum players (2 to 64)"
+type = "int"
+min = 1
+max = 64
+default = 8
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27116
+proto = "udp"
+
+[launch]
+cwd = "DedicatedServer64"
+args = ["-console", "-path", '{installDir}\Data', "-port", "{port}"]
+
+[launch.windows]
+exe = "SpaceEngineersDedicated.exe"
+
+[[config_file]]
+path = "Data/SpaceEngineers-Dedicated.cfg"
+kind = "lines"
+lines = [
+  '<?xml version="1.0"?>',
+  '<MyConfigDedicated xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">',
+  "  <SessionSettings>",
+  "    <OnlineMode>PUBLIC</OnlineMode>",
+  "    <MaxPlayers>{maxPlayers}</MaxPlayers>",
+  "  </SessionSettings>",
+  "  <ServerName>{sessionName|xml}</ServerName>",
+  "  <WorldName>{worldName|xml}</WorldName>",
+  '  <PremadeCheckpointPath>..\Content\CustomWorlds\Star System</PremadeCheckpointPath>',
+  "  <RemoteApiEnabled>false</RemoteApiEnabled>",
+  "</MyConfigDedicated>",
+]
+
+[[backup]]
+path = "Data/Saves"
+label = "Saved worlds"
+
+[[backup]]
+path = "Data/SpaceEngineers-Dedicated.cfg"
+label = "Server config"
+
+[[log]]
+kind = "dir"
+path = "Data"
+label = "Game log"
+
+[[log]]
+kind = "dir"
+path = "DedicatedServer64/logs"
+label = "Steam and Workshop logs"
