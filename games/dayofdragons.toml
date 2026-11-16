@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Day of Dragons' dedicated server (DragonsServer.exe). The panel starts it with the server name, -log and the query port. The game's settings are in Dragons\\Saved\\Config\\WindowsServer\\Game.ini, which the panel creates with the section header only. The server opens no game port of its own (players connect through Steam), so the only port is the query port that the server list and the panel's online check use."
 id = "dayofdragons"
 name = "Day of Dragons"
 type = "dayofdragons"
@@ -38,6 +39,7 @@ section = "/game/_dev/runtime/classes/dragonsgi.dragonsgi_c"
 
 [[backup]]
 path = "Dragons/Saved"
+exclude = ["Logs"]
 label = "Saved worlds and settings"
 
 [[log]]
@@ -47,3 +49,11 @@ label = "Server log"
 
 [ui]
 fields = []
+
+[entry]
+start_script = "Start_DayofDragons.bat"
+config_path = "Dragons/Saved/Config/WindowsServer/Game.ini"
+session_name = "{name}"
+
+[entry.config_paths]
+"Game.ini" = "Dragons/Saved/Config/WindowsServer/Game.ini"

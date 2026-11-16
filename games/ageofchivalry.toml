@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Age of Chivalry's dedicated server (srcds.exe). The panel starts it on one game port with the server name, and writes ageofchivalry\\cfg\\server.cfg. Unconfirmed: whether the server needs a second Steam app installed beside it, whether anonymous SteamCMD works for it, and whether closing its window saves the world."
 id = "ageofchivalry"
 name = "Age of Chivalry"
 type = "ageofchivalry"
@@ -52,3 +53,11 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_AgeOfChivalry.bat"
+config_path = "ageofchivalry/cfg/server.cfg"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"server.cfg" = "ageofchivalry/cfg/server.cfg"

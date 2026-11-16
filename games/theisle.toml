@@ -1,12 +1,12 @@
 schema = 1
 
 [game]
+description = "The Isle (Evrima) dedicated server, installed from the evrima beta branch (the default branch is an old build that does not run this server). Players also need the evrima beta. THE SERVER DOES NOT START WITHOUT Epic Online Services credentials in Engine.ini (it exits at once with \"Unable to initialize EOS platform\"). The panel does not write them: add them by hand while the server is stopped. The panel stops the server by closing its window, and the game documents no save command."
 id = "theisle"
 name = "The Isle (Evrima)"
 type = "theisle"
 method = "process"
 process_name = "TheIsleServer.exe"
-window_mode = "minimized"
 launch_options = "false"
 
 # Only the evrima beta branch runs this server; installs and every update use -beta evrima.
@@ -80,3 +80,11 @@ type = "text"
 [ui.field_meta.serverPassword]
 label = "Server Password (players type it to join; empty = anyone can join)"
 type = "text"
+
+[entry]
+start_script = "Start_TheIsle.bat"
+config_path = "TheIsle/Saved/Config/WindowsServer/Game.ini"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"Game.ini" = "TheIsle/Saved/Config/WindowsServer/Game.ini"

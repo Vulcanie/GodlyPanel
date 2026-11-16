@@ -1,10 +1,13 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "BATTALION: Legacy's dedicated server (anonymous install, no Steam account needed). The panel cannot stop it cleanly: the server stops with Ctrl+C in its own console window, and the panel cannot type there, so Stop closes the window and ends the process after 15 seconds. The server name and the admin password go on the server's start command; the game's settings file is not used by the panel."
 id = "battalionlegacy"
 name = "BATTALION: Legacy"
 type = "battalionlegacy"
 method = "process"
+window_mode = "minimized"
 
 [install]
 steam_app_id = "805140"
@@ -60,3 +63,11 @@ type = "text"
 [ui.field_meta.adminPassword]
 label = "Admin Password (optional; lets a player use the in-game admin login; 20 characters at most)"
 type = "text"
+
+[entry]
+start_script = "Start_BATTALION.bat"
+session_name = "{sessionName}"
+query_port = true
+
+[entry.extra]
+adminPassword = "{adminPassword}"

@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Arma Reforger's dedicated server. Everything is set in one JSON file (Settings tab): the name, passwords, scenario, player limit, rules and mods. Mods are listed there by their Workshop id and the server downloads them itself when it starts; players get them when they join. Players find the server in the in-game server browser or by IP and the game port."
 id = "armareforger"
 name = "Arma Reforger"
 type = "armareforger"
@@ -176,3 +177,13 @@ type = "text"
 [ui.field_meta.scenarioId]
 label = "Scenario (optional; the scenario's .conf path, such as {ECC61978EDCC2B5A}Missions/23_Campaign.conf. Leave blank for that one. The -listScenarios launch option prints the list in the server log)"
 type = "text"
+
+[entry]
+start_script = "Start_ArmaReforger.bat"
+config_path = "Configs/server-config.json"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"server-config.json" = "Configs/server-config.json"

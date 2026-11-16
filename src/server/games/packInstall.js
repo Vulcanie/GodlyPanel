@@ -88,11 +88,15 @@ async function iniSet(step, installRoot, emit) {
 	try {
 		text = await fs.promises.readFile(file, "utf8");
 	} catch (e) {
-		if (e.code === "ENOENT") {
+		if (e.code === "ENOENT" && step.create) {
+			text = "";
+			await fs.promises.mkdir(path.dirname(file), { recursive: true });
+		} else if (e.code === "ENOENT") {
 			emit(`(${step.path} isn't there yet, skipping its settings.)`);
 			return;
+		} else {
+			throw e;
 		}
-		throw e;
 	}
 	const cr = text.includes("\r\n") ? "\r" : "";
 	const hadTrailing = text === "" || text.endsWith("\n");

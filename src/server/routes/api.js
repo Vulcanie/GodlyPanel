@@ -30,7 +30,7 @@ import { PresetError, listPresets, savePreset, deletePreset, applyPreset } from 
 import { extractModpackZip, cleanupUpload } from "../services/modpackService.js";
 import { SUPPORTED_MODLOADER_FAMILIES } from "../data/gameTemplates.js";
 import { pollServers } from "../services/pollingService.js";
-import { GAME_MODULES } from "../data/games/index.js";
+import { GAME_MODULES } from "../games/modules.js";
 import {
 	isAutoUpdateEnabled,
 	setAutoUpdateEnabled,

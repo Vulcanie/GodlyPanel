@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Hurtworld's dedicated server (Hurtworld.exe). The panel starts it headless and sets the game port, the query port and the server name when it starts. Its save folder and the Stop behaviour are not confirmed yet, so back up your world by hand before you update the server."
 id = "hurtworld"
 name = "Hurtworld"
 type = "hurtworld"
@@ -57,3 +58,8 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_Hurtworld.bat"
+session_name = "{sessionName}"
+query_port = true

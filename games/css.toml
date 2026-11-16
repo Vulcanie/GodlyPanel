@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Counter-Strike: Source's dedicated server (srcds). It installs with an anonymous Steam login. A Steam login token is optional: Valve's page says one is only needed if the server stops with error 18 or 106. Friends join from the in-game console with connect <your address>:<port>."
 id = "css"
 name = "Counter-Strike: Source"
 type = "css"
@@ -95,3 +97,12 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 240). Valve says one is only needed if the server stops with error 18 or 106."
 type = "text"
+
+[entry]
+start_script = "Start_CSS.bat"
+config_path = "cstrike/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "cstrike/cfg/server.cfg"

@@ -1,12 +1,12 @@
 schema = 1
 
 [game]
+description = "Empyrion's dedicated server (EmpyrionDedicated.exe, Windows only). The panel writes dedicated.yaml with the name, the join password and the ports, then starts the server. Stopping it asks the server to save and exit over telnet first (not yet checked on a real install)."
 id = "empyrion"
 name = "Empyrion - Galactic Survival"
 type = "empyrion"
 method = "process"
 process_name = "EmpyrionDedicated.exe"
-window_mode = "minimized"
 launch_options = "true"
 
 [install]
@@ -107,3 +107,12 @@ fields = ["sessionName", "serverPassword"]
 [ui.field_meta.sessionName]
 label = "Server name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_Empyrion.bat"
+config_path = "dedicated.yaml"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"dedicated.yaml" = "dedicated.yaml"

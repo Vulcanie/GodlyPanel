@@ -196,3 +196,12 @@ type = "text"
 [ui.field_meta.mods]
 label = "Steam Workshop mod ids or links, comma-separated (optional). The server downloads them when it starts; every player must subscribe to the same mods."
 type = "text"
+
+[entry]
+start_script = "Start_Soulmask.bat"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.extra]
+echoPort = "{echoPort}"

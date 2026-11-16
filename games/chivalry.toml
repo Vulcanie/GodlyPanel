@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Chivalry: Medieval Warfare's dedicated server (a UDK program, UDK.exe). It installs from Steam and reads its settings from PCServer-UDKGame.ini. The game and query ports are UDP. The panel's Stop closes the window; the game does not answer a graceful stop, so it may not save on the way out."
 id = "chivalry"
 name = "Chivalry: Medieval Warfare"
 type = "chivalry"
@@ -87,3 +88,12 @@ type = "text"
 [ui.field_meta.mapCode]
 label = "Map (the map's file name, such as AOCFFA-Arena3_p)"
 type = "text"
+
+[entry]
+start_script = "Start_Chivalry.bat"
+config_path = "UDKGame/Config/PCServer-UDKGame.ini"
+session_name = "{sessionName}"
+query_port = true
+
+[entry.config_paths]
+"PCServer-UDKGame.ini" = "UDKGame/Config/PCServer-UDKGame.ini"

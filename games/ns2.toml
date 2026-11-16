@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Natural Selection 2's dedicated server (x64\\Server.exe), installed from Steam app 4940. The panel starts it with a name, a map, a player limit and a port, and keeps its config files and its log in the server's folder. The server answers queries on the port after the game port. The panel's Stop closes the window and, if the game does not exit within 15 seconds, ends it, so back up before you stop or update."
 id = "ns2"
 name = "Natural Selection 2"
 type = "ns2"
@@ -48,3 +50,13 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server list)"
 type = "text"
+
+[entry]
+start_script = "Start_NS2.bat"
+config_path = "config/serverconfig.json"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"serverconfig.json" = "config/serverconfig.json"
+"serveradmin.json" = "config/serveradmin.json"
+"mapcycle.json" = "config/mapcycle.json"

@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Day of Defeat: Source's dedicated server (srcds). It is meant to install with an anonymous Steam login, which one dossier source disputes. A Steam login token is needed for other players to find the server in the public list. Friends who know the address join with connect <your address>:<port>."
 id = "dods"
 name = "Day of Defeat: Source"
 type = "dods"
@@ -90,3 +92,12 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (for the public server list, from steamcommunity.com/dev/managegameservers, game id 232290)"
 type = "text"
+
+[entry]
+start_script = "Start_DODS.bat"
+config_path = "dod/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "dod/cfg/server.cfg"

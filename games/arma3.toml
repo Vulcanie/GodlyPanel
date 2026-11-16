@@ -1,6 +1,9 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Arma 3's dedicated server (arma3server.exe, the Windows name from the wiki). The panel writes server.cfg with the name, the join password, the admin password and the wiki's security settings, then starts the server with its own profile folder. Mods are added with the launch arguments."
+hidden = true
 id = "arma3"
 name = "Arma 3"
 type = "arma3"
@@ -84,3 +87,12 @@ label = "Profiles and player files"
 [[backup]]
 path = "MPMissions"
 label = "Custom missions"
+
+[entry]
+start_script = "Start_Arma3.bat"
+config_path = "server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "server.cfg"

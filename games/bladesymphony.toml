@@ -1,6 +1,9 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Blade Symphony's dedicated server (srcds.exe, a Source-engine server, Steam app 228780). It is installed with SteamCMD. Its settings are in berimbau\\cfg\\server.cfg. The official guide dates from 2013, so some details may have changed; the login token is not used, which means the server may not appear in Steam's public list."
+hidden = true
 id = "bladesymphony"
 name = "Blade Symphony"
 type = "bladesymphony"
@@ -60,3 +63,12 @@ label = "Server settings"
 [[backup]]
 path = "berimbau/maps"
 label = "Custom maps added by hand"
+
+[entry]
+start_script = "Start_BladeSymphony.bat"
+config_path = "berimbau/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "berimbau/cfg/server.cfg"

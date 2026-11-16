@@ -1,10 +1,13 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Insurgency: Sandstorm's dedicated server (anonymous install, about 5.6 GB, and 1 GB of RAM with no players). The panel cannot stop it cleanly: the game stops with ^C in its own console window, and the panel cannot type there, so Stop closes the window and ends the process after 15 seconds. The Steam login token is optional here; the sources disagree on whether the server runs without one. Mods are not supported."
 id = "insurgencysandstorm"
 name = "Insurgency: Sandstorm"
 type = "insurgencysandstorm"
 method = "process"
+window_mode = "minimized"
 
 [install]
 steam_app_id = "581330"
@@ -76,11 +79,11 @@ lines = [
 
 [[backup]]
 path = "Insurgency/Saved/Config/WindowsServer"
-label = "Server settings (Insurgency/Saved/Config/WindowsServer)"
+label = "Server settings (Insurgency\\Saved\\Config\\WindowsServer)"
 
 [[backup]]
 path = "Insurgency/Config/Server"
-label = "Admin, map cycle and message lists (Insurgency/Config/Server)"
+label = "Admin, map cycle and message lists (Insurgency\\Config\\Server)"
 
 [ui]
 fields = ["sessionName", "serverPassword", "gslt"]
@@ -96,3 +99,20 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional; made for app 581320 at steamcommunity.com/dev/managegameservers)"
 type = "text"
+
+[entry]
+start_script = "Start_Insurgency.bat"
+config_path = "Insurgency/Saved/Config/WindowsServer/Game.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"Game.ini" = "Insurgency/Saved/Config/WindowsServer/Game.ini"
+
+[[warning]]
+text = "The server cannot be stopped cleanly from the panel. The game stops with ^C in its own console window, and the panel cannot type into a console. Stop closes the window and ends the process after 15 seconds. Open the server's window (kept minimized on the taskbar), press Ctrl+C, wait for it to close, and only then press Stop or update."
+
+[[warning]]
+unless = "gslt"
+text = "No Steam login token was given. The sources disagree: one says the server will not start without it, the others say it only lets the server show in the public browser. Check this on a real install."

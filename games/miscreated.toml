@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Miscreated's dedicated server (MiscreatedServer.exe). The panel starts it with the game port and the server name. Unconfirmed: whether the server starts without the -sv_bind address the newest build may need, whether a stop saves the world cleanly, and whether anonymous SteamCMD works for this app. Back up the world by hand before you update."
 id = "miscreated"
 name = "Miscreated"
 type = "miscreated"
@@ -52,3 +53,7 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_Miscreated.bat"
+session_name = "{sessionName}"

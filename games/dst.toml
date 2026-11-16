@@ -189,3 +189,17 @@ type = "text"
 [ui.field_meta.mods]
 label = "Steam Workshop mod ids or links, comma-separated (optional). Only mods the server runs; client-only mods are installed by each player."
 type = "text"
+
+[entry]
+start_script = "Start_DST.bat"
+config_path = "data/DoNotStarveTogether/Cluster_1/cluster.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"cluster.ini" = "data/DoNotStarveTogether/Cluster_1/cluster.ini"
+
+[[warning]]
+unless = "clusterToken"
+text = "No cluster token was given, so this is an offline server. Don't Starve Together documents game ports 10998 to 11018 for those; if {port} is outside that range and the server does not start or players on your network cannot find it, change the game port into that range."

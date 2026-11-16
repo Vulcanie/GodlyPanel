@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+description = "Starbound's free dedicated server tool from Steam, which runs a persistent universe that players share. The panel installs it with SteamCMD and keeps its settings in one JSON file. Mods are added by hand: copy each mod's contents.pak into the server's mods folder. Stop closes the server's window; Starbound has no documented way to save from a Windows console, so the panel cannot guarantee the universe is saved."
+hidden = true
 id = "starbound"
 name = "Starbound"
 type = "starbound"
@@ -63,3 +65,11 @@ label = "Storage (universe, player files, settings)"
 [[backup]]
 path = "mods"
 label = "Mods copied in by hand"
+
+[entry]
+start_script = "Start_Starbound.bat"
+config_path = "storage/starbound_server.config"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"starbound_server.config" = "storage/starbound_server.config"

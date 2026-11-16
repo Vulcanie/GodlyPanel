@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Black Mesa's Deathmatch dedicated server (Source engine). It installs with an anonymous Steam login. Friends join from the in-game console with connect <your address>:<port>."
 id = "blackmesa"
 name = "Black Mesa"
 type = "blackmesa"
@@ -85,3 +87,12 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_BlackMesa.bat"
+config_path = "bms/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "bms/cfg/server.cfg"

@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "No More Room in Hell's dedicated server (srcds). The install is meant to use an anonymous Steam login, which one source disputes. A Steam login token is needed for other players to join. Friends who know the address join with connect <your address>:<port>."
 id = "nmrih"
 name = "No More Room in Hell"
 type = "nmrih"
@@ -89,3 +91,12 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (for other players to join, from steamcommunity.com/dev/managegameservers, game id 317670)"
 type = "text"
+
+[entry]
+start_script = "Start_NMRIH.bat"
+config_path = "nmrih/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "nmrih/cfg/server.cfg"

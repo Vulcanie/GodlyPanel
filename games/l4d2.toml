@@ -1,12 +1,13 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Left 4 Dead 2's dedicated server (srcds). Friends join with the console command connect <your address>:<port>; the panel sets sv_allow_lobby_connect_only to 0 for that, because with the game's own default (1) nobody can join except through matchmaking. They must not use the matchmaking menu. A Steam login token is optional. Addons from the Steam Workshop are copied into the server, and every player needs the same ones."
 id = "l4d2"
 name = "Left 4 Dead 2"
 type = "l4d2"
 method = "process"
 process_name = "srcds.exe"
-window_mode = "minimized"
 
 [install]
 steam_app_id = "222860"
@@ -139,3 +140,23 @@ type = "text"
 [ui.field_meta.mods]
 label = "Steam Workshop addon ids or links (optional, separated by commas). Each must be a public addon, not a collection; they are downloaded once, now. Every player needs the same addons."
 type = "text"
+
+[entry]
+start_script = "Start_L4D2.bat"
+config_path = "left4dead2/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "left4dead2/cfg/server.cfg"
+
+[mods]
+adapter = "folder"
+label = "Add-ons"
+accepts = [".vpk"]
+sources = ["github", "url"]
+note = "Drop .vpk add-on files here. Every player needs the same add-ons. Restart the server after a change."
+
+[mods.dir]
+base = "working"
+rel = "left4dead2/addons"

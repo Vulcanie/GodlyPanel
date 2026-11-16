@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "HYPERCHARGE: Unboxed's dedicated server (UnboxedServer.exe, unverified). The panel starts it on the Garage map in co-op mode, with the game port and the query port as -Port and -QueryPort. The game's other options are launch parameters the guide describes but the panel does not set. On a real install the server opens no fixed port (players join through PlayFab with an invite code), so the ports shown are not bound."
 id = "hyperchargeunboxed"
 name = "HYPERCHARGE: Unboxed"
 type = "hyperchargeunboxed"
@@ -33,3 +34,8 @@ exe = "UnboxedServer.exe"
 
 [ui]
 fields = []
+
+[entry]
+start_script = "Start_HYPERCHARGE.bat"
+session_name = "{name}"
+query_port = true

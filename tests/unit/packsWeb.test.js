@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import { parsePack } from "../../src/server/games/packs.js";
 import { getPack, webInstallFromPack } from "../../src/server/games/packRuntime.js";
@@ -24,14 +26,16 @@ const problems = (body) => {
 	}
 };
 
-const strip = ({ resolve, ...rest }) => ({ ...rest, hasResolve: typeof resolve === "function" });
+const golden = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "../fixtures/web-install-golden.json"), "utf8"));
+// RegExp values were recorded as "RE:source/flags".
+const strip = ({ resolve, ...rest }) =>
+	JSON.parse(JSON.stringify({ ...rest, hasResolve: typeof resolve === "function" }, (k, v) => (v instanceof RegExp ? "RE:" + v.source + "/" + v.flags : v)));
 
 for (const id of ["minecraft-vanilla", "terraria-vanilla"]) {
-	test(`${id}: pack webInstall equals the JS template's`, async () => {
-		const old = (await import(`../../src/server/data/games/${id}.js`)).default.template;
+	test(`${id}: pack webInstall equals the recorded JS template`, () => {
 		const got = webInstallFromPack(getPack(id));
-		assert.deepEqual(strip(got), strip(old.webInstall));
-		assert.equal(Boolean(getPack(id).game.requires_eula), Boolean(old.requiresEula));
+		assert.deepEqual(strip(got), { ...golden[id].web, hasResolve: true });
+		assert.equal(Boolean(getPack(id).game.requires_eula), golden[id].eula);
 	});
 }
 

@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Craftopia's dedicated server (Craftopia.exe). The panel writes its ServerSetting.ini with the world name and the port, then starts the server. Unconfirmed: which build the dedicated server runs on right now, and whether closing the window saves the world. Back up the saves folder by hand before you update."
 id = "craftopia"
 name = "Craftopia"
 type = "craftopia"
@@ -95,3 +96,7 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (the world name shown to players)"
 type = "text"
+
+[entry]
+start_script = "Start_Craftopia.bat"
+session_name = "{sessionName}"

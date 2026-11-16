@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import game, { worldName, parseModIds, modNameFromTmod, downloadMods, playerLimit } from "../../src/server/data/games/terraria.js";
+import game, { worldName, parseModIds, modNameFromTmod, downloadMods, playerLimit } from "../../src/server/games/legacy/terraria.js";
 import { deriveLaunch } from "../../src/server/services/batchLaunch.js";
 import { cmdSafe } from "../../src/server/services/windowlessLauncher.js";
 import { classify } from "../../src/server/services/serverProcesses.js";

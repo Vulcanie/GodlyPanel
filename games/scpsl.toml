@@ -26,3 +26,6 @@ exe = "LocalAdmin.exe"
 
 [ui]
 fields = []
+
+[entry]
+start_script = "Start_SCPSL.bat"

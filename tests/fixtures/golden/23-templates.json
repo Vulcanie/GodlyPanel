@@ -798,152 +798,9 @@
 				"webInstall": null
 			},
 			{
-				"id": "dst",
-				"displayName": "Don't Starve Together",
-				"type": "dst",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"clusterToken",
-					"mods"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 8930
-					},
-					{
-						"key": "queryPort",
-						"label": "Steam Server Port (UDP)",
-						"default": 8933
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					},
-					{
-						"offset": 2,
-						"label": "its Steam login port"
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list). This version runs the overworld only, no Caves.",
-						"type": "text"
-					},
-					"clusterToken": {
-						"label": "Klei cluster token (get one at accounts.klei.com: Games, Don't Starve Together, Game Servers). Leave empty to make an offline server for your own network.",
-						"type": "text"
-					},
-					"mods": {
-						"label": "Steam Workshop mod ids or links, comma-separated (optional). Only mods the server runs; client-only mods are installed by each player.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "icarus",
-				"displayName": "Icarus",
-				"type": "icarus",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"adminPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 17777
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 17779
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser, 64 characters at most)",
-						"type": "text"
-					},
-					"adminPassword": {
-						"label": "Admin Password (type /AdminLogin followed by it in the game's chat to become admin)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "scum",
-				"displayName": "SCUM",
-				"type": "scum",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 7870
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 7880
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					},
-					{
-						"offset": 2,
-						"label": "its TCP port"
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "starrupture",
-				"displayName": "StarRupture",
-				"type": "starrupture",
+				"id": "ageofchivalry",
+				"displayName": "Age of Chivalry",
+				"type": "ageofchivalry",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName"
@@ -952,7 +809,7 @@
 					{
 						"key": "port",
 						"label": "Game Port (UDP)",
-						"default": 7780
+						"default": 27030
 					}
 				],
 				"implicitPorts": [
@@ -960,432 +817,12 @@
 						"offset": 1,
 						"label": "a companion port",
 						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "World Name (also its save folder, up to 20 characters)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "unturned",
-				"displayName": "Unturned",
-				"type": "unturned",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt",
-					"mods"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, the next port up is used too)",
-						"default": 27315
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "its in-game traffic port"
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "PEI",
-						"label": "PEI"
-					},
-					{
-						"code": "Washington",
-						"label": "Washington"
-					},
-					{
-						"code": "Yukon",
-						"label": "Yukon"
-					},
-					{
-						"code": "Russia",
-						"label": "Russia"
-					},
-					{
-						"code": "Germany",
-						"label": "Germany"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list, 5 to 50 characters)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers for app 304930). Without one the game does not list the server in the Internet server list.",
-						"type": "text"
-					},
-					"mods": {
-						"label": "Steam Workshop file ids or links, comma-separated (optional). Players download them when they join. Keep this server's folder path short: long paths break Workshop maps (the panel warns above about 90 characters).",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "soulmask",
-				"displayName": "Soulmask",
-				"type": "soulmask",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"mapCode",
-					"serverPassword",
-					"adminPassword",
-					"mods"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 8777
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 8779
-					},
-					{
-						"key": "echoPort",
-						"label": "Console Port (TCP, this PC only)",
-						"default": 18888
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "Level01_Main",
-						"label": "Cloud Mist Forest (base game)"
-					},
-					{
-						"code": "DLC_Level01_Main",
-						"label": "Shifting Sands (needs the DLC)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list)",
-						"type": "text"
-					},
-					"adminPassword": {
-						"label": "Admin Password (in the game press ~ and type: gm key followed by this password)",
-						"type": "text"
-					},
-					"mods": {
-						"label": "Steam Workshop mod ids or links, comma-separated (optional). The server downloads them when it starts; every player must subscribe to the same mods.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "garrysmod",
-				"displayName": "Garry's Mod",
-				"type": "garrysmod",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt",
-					"mods"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the next port up is kept free too)",
-						"default": 27145
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "gm_construct",
-						"label": "gm_construct"
-					},
-					{
-						"code": "gm_flatgrass",
-						"label": "gm_flatgrass"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Game Server Login Token (recommended, from steamcommunity.com/dev/managegameservers, app 4000). Without one the server ranks very low in the server list; an invalid one stops it from starting.",
-						"type": "text"
-					},
-					"mods": {
-						"label": "Steam Workshop collection id or link (optional). The collection must be Public or Unlisted; the server downloads its addons every time it starts.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "barotrauma",
-				"displayName": "Barotrauma",
-				"type": "barotrauma",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 27215
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP; only open while the server is public)",
-						"default": 27217
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list, 60 characters at most)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Server Password (leave empty for none; it is written on the launch line of the start script)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "necesse",
-				"displayName": "Necesse",
-				"type": "necesse",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 14159
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "World name (the save the server loads; it is made if it does not exist. Letters, digits, spaces, - _ . only)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Server Password (leave empty for none; it is written on the launch line of the start script)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "l4d2",
-				"displayName": "Left 4 Dead 2",
-				"type": "l4d2",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt",
-					"mods"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
-						"default": 27245
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "c1m1_hotel",
-						"label": "Dead Center (c1m1_hotel)"
-					},
-					{
-						"code": "c2m1_highway",
-						"label": "Dark Carnival (c2m1_highway)"
-					},
-					{
-						"code": "c3m1_plankcountry",
-						"label": "Swamp Fever (c3m1_plankcountry)"
-					},
-					{
-						"code": "c4m1_milltown_a",
-						"label": "Hard Rain (c4m1_milltown_a)"
-					},
-					{
-						"code": "c5m1_waterfront",
-						"label": "The Parish (c5m1_waterfront)"
-					},
-					{
-						"code": "c6m1_riverbank",
-						"label": "The Passing (c6m1_riverbank)"
-					},
-					{
-						"code": "c7m1_docks",
-						"label": "The Sacrifice (c7m1_docks)"
-					},
-					{
-						"code": "c8m1_apartments",
-						"label": "No Mercy (c8m1_apartments)"
-					},
-					{
-						"code": "c9m1_alleys",
-						"label": "Crash Course (c9m1_alleys)"
-					},
-					{
-						"code": "c10m1_caves",
-						"label": "Death Toll (c10m1_caves)"
-					},
-					{
-						"code": "c11m1_greenhouse",
-						"label": "Dead Air (c11m1_greenhouse)"
-					},
-					{
-						"code": "c12m1_hilltop",
-						"label": "Blood Harvest (c12m1_hilltop)"
-					},
-					{
-						"code": "c13m1_alpinecreek",
-						"label": "Cold Stream (c13m1_alpinecreek)"
-					},
-					{
-						"code": "c14m1_junkyard",
-						"label": "The Last Stand (c14m1_junkyard)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 550). Third-party guides say the server works without one; with one it can be listed and use VAC.",
-						"type": "text"
-					},
-					"mods": {
-						"label": "Steam Workshop addon ids or links (optional, separated by commas). Each must be a public addon, not a collection; they are downloaded once, now. Every player needs the same addons.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "squad",
-				"displayName": "Squad",
-				"type": "squad",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"mods"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the next port up is used too)",
-						"default": 7787
-					},
-					{
-						"key": "queryPort",
-						"label": "Steam Query Port (UDP and TCP; the next port up is used too)",
-						"default": 27165
-					},
-					{
-						"key": "beaconPort",
-						"label": "Beacon Port (UDP and TCP, one per server)",
-						"default": 15000
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "its second game port"
 					}
 				],
 				"mapChoices": null,
 				"fieldMeta": {
 					"sessionName": {
 						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"mods": {
-						"label": "Steam Workshop mod ids or links, comma-separated (optional). They are downloaded once, now, which can take a long time. Mods are for the game's own app, and every player needs the same ones.",
 						"type": "text"
 					}
 				},
@@ -1445,292 +882,6 @@
 				"webInstall": null
 			},
 			{
-				"id": "vein",
-				"displayName": "VEIN",
-				"type": "vein",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 8960
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 8962
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser, 64 characters at most)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Join Password (case-sensitive; leave empty for an open server)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "spaceengineers",
-				"displayName": "Space Engineers",
-				"type": "spaceengineers",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 27116
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list; it also names the world, made the first time the server starts)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "terraria",
-				"displayName": "Terraria (tModLoader)",
-				"type": "terraria",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mods"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (TCP)",
-						"default": 7878
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "World name (also its file name; made if it does not exist. Letters, digits, spaces, - _ . only, 27 characters at most)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Server Password (leave empty for none; it is written in serverconfig.txt)",
-						"type": "text"
-					},
-					"mods": {
-						"label": "Steam Workshop mod ids or links for tModLoader, comma-separated (optional). They are downloaded once, now, with SteamCMD, which can take a long time. Also list the mods they require; every player needs the same ones.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": {
-					"repo": "tModLoader/tModLoader",
-					"asset": "tModLoader.zip"
-				},
-				"webInstall": null
-			},
-			{
-				"id": "svencoop",
-				"displayName": "Sven Co-op",
-				"type": "svencoop",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the next port up is kept free too)",
-						"default": 27355
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "stadium4",
-						"label": "stadium4"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser; about 40 characters is the most the wiki suggests)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "css",
-				"displayName": "Counter-Strike: Source",
-				"type": "css",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
-						"default": 27515
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "de_dust2",
-						"label": "Dust II (de_dust2)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 240). Valve says one is only needed if the server stops with error 18 or 106.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "hl2dm",
-				"displayName": "Half-Life 2: Deathmatch",
-				"type": "hl2dm",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
-						"default": 27435
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "dm_lockdown",
-						"label": "Lockdown (dm_lockdown)"
-					},
-					{
-						"code": "dm_overwatch",
-						"label": "Overwatch (dm_overwatch)"
-					},
-					{
-						"code": "dm_powerhouse",
-						"label": "Powerhouse (dm_powerhouse)"
-					},
-					{
-						"code": "dm_resistance",
-						"label": "Resistance (dm_resistance)"
-					},
-					{
-						"code": "dm_runoff",
-						"label": "Runoff (dm_runoff)"
-					},
-					{
-						"code": "dm_steamlab",
-						"label": "Steamlab (dm_steamlab)"
-					},
-					{
-						"code": "dm_underpass",
-						"label": "Underpass (dm_underpass)"
-					},
-					{
-						"code": "halls3",
-						"label": "Halls 3 (halls3)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 320). Valve says one is only needed if the server stops with error 18 or 106.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
 				"id": "astroneer",
 				"displayName": "Astroneer",
 				"type": "astroneer",
@@ -1776,6 +927,89 @@
 					},
 					"publicIp": {
 						"label": "Public IP address (required; the address players join with, without a port)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "atlas",
+				"displayName": "ATLAS",
+				"type": "atlas",
+				"sharedInstall": false,
+				"fields": [
+					"serverPassword",
+					"adminPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP and UDP)",
+						"default": 7400
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP)",
+						"default": 7402
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"serverPassword": {
+						"label": "Join Password (leave blank for a public server)",
+						"type": "password"
+					},
+					"adminPassword": {
+						"label": "Admin Password (for in-game admin commands)",
+						"type": "password"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "ats",
+				"displayName": "American Truck Simulator",
+				"type": "ats",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP and UDP)",
+						"default": 27500
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (TCP and UDP)",
+						"default": 27502
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
 						"type": "text"
 					}
 				},
@@ -1842,60 +1076,9 @@
 				"webInstall": null
 			},
 			{
-				"id": "minecraft-vanilla",
-				"displayName": "Minecraft (Java, vanilla)",
-				"type": "minecraft-vanilla",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"maxMemoryGB",
-					"eulaAccepted"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (TCP)",
-						"default": 25585
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Message (shown under the name in the server list; about 59 characters or fewer)",
-						"type": "text"
-					},
-					"maxMemoryGB": {
-						"label": "Max Memory (GB)",
-						"type": "text"
-					},
-					"eulaAccepted": {
-						"label": "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it.",
-						"type": "checkbox"
-					}
-				},
-				"requiresEula": true,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": {
-					"label": "Minecraft Java server 1.21.11",
-					"hosts": [
-						"piston-meta.mojang.com",
-						"piston-data.mojang.com",
-						"launchermeta.mojang.com"
-					]
-				}
-			},
-			{
-				"id": "terraria-vanilla",
-				"displayName": "Terraria (vanilla)",
-				"type": "terraria-vanilla",
+				"id": "ballisticoverkill",
+				"displayName": "Ballistic Overkill",
+				"type": "ballisticoverkill",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName",
@@ -1904,63 +1087,13 @@
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (TCP)",
-						"default": 7790
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "World name (also its file name; made if it does not exist yet. Letters, digits, spaces, - _ . only, 27 characters at most)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Server Password (leave empty for none; it is written in serverconfig.txt)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": {
-					"label": "Terraria dedicated server 1.4.5.8",
-					"hosts": [
-						"terraria.org"
-					]
-				}
-			},
-			{
-				"id": "theforest",
-				"displayName": "The Forest",
-				"type": "theforest",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"adminPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP and TCP; the next port up is kept free too)",
-						"default": 27455
+						"label": "Server Port (UDP)",
+						"default": 27080
 					},
 					{
 						"key": "queryPort",
-						"label": "Query Port (UDP; the port players connect through)",
-						"default": 27457
-					},
-					{
-						"key": "steamPort",
-						"label": "Steam Port (UDP and TCP; for the server browser)",
-						"default": 8770
+						"label": "Query Port (UDP)",
+						"default": 27082
 					}
 				],
 				"implicitPorts": [
@@ -1974,254 +1107,6 @@
 				"fieldMeta": {
 					"sessionName": {
 						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"adminPassword": {
-						"label": "Admin Password (optional: unlocks the in-game admin commands; written on the start command)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "wurmunlimited",
-				"displayName": "Wurm Unlimited",
-				"type": "wurmunlimited",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"adminPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (TCP, players connect here)",
-						"default": 3724
-					},
-					{
-						"key": "queryPort",
-						"label": "Steam Query Port (UDP; one of 27016 to 27030)",
-						"default": 27020
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "Creative",
-						"label": "Creative"
-					},
-					{
-						"code": "Adventure",
-						"label": "Adventure"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser; 64 characters at most, plain English letters and digits)",
-						"type": "text"
-					},
-					"adminPassword": {
-						"label": "Admin Password (optional: unlocks the in-game admin commands; one word, no spaces)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "theisle",
-				"displayName": "The Isle (Evrima)",
-				"type": "theisle",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the query uses it too)",
-						"default": 25920
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the in-game server browser)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Server Password (players type it to join; empty = anyone can join)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "mordhau",
-				"displayName": "Mordhau",
-				"type": "mordhau",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"adminPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the next port up is kept free too)",
-						"default": 25900
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP; the port the server browser asks)",
-						"default": 25902
-					},
-					{
-						"key": "beaconPort",
-						"label": "Beacon Port (UDP; one per server on this PC)",
-						"default": 25903
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser, 40 characters at most)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Join Password (optional; 20 characters at most)",
-						"type": "text"
-					},
-					"adminPassword": {
-						"label": "Admin Password (optional; lets a player use AdminLogin in the game; 20 characters at most)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "teamfortress2",
-				"displayName": "Team Fortress 2",
-				"type": "teamfortress2",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
-						"default": 27615
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "ctf_2fort",
-						"label": "2Fort (ctf_2fort)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 440). Without it the server may not show in the public browser.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "counterstrike2",
-				"displayName": "Counter-Strike 2",
-				"type": "counterstrike2",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 27065
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "de_dust2",
-						"label": "Dust II (de_dust2)"
-					},
-					{
-						"code": "de_inferno",
-						"label": "Inferno (de_inferno)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 730). Without one the server is LAN-only and is not listed publicly.",
 						"type": "text"
 					}
 				},
@@ -2275,25 +1160,24 @@
 				"webInstall": null
 			},
 			{
-				"id": "insurgencysandstorm",
-				"displayName": "Insurgency: Sandstorm",
-				"type": "insurgencysandstorm",
+				"id": "barotrauma",
+				"displayName": "Barotrauma",
+				"type": "barotrauma",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName",
-					"serverPassword",
-					"gslt"
+					"serverPassword"
 				],
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (UDP; the next port up is kept free too)",
-						"default": 25940
+						"label": "Game Port (UDP)",
+						"default": 27215
 					},
 					{
 						"key": "queryPort",
-						"label": "Query Port (UDP and TCP, the one the server browser asks)",
-						"default": 25942
+						"label": "Query Port (UDP; only open while the server is public)",
+						"default": 27217
 					}
 				],
 				"implicitPorts": [
@@ -2306,582 +1190,11 @@
 				"mapChoices": null,
 				"fieldMeta": {
 					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
+						"label": "Server Name (shown in the server list, 60 characters at most)",
 						"type": "text"
 					},
 					"serverPassword": {
-						"label": "Join Password (optional; players type it to join)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional; made for app 581320 at steamcommunity.com/dev/managegameservers)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "l4d",
-				"displayName": "Left 4 Dead",
-				"type": "l4d",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
-						"default": 25950
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "l4d_hospital01_apartment",
-						"label": "l4d_hospital01_apartment (the research's example map)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 500). Valve says one is only needed if the server stops with error 18 or 106.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "zps",
-				"displayName": "Zombie Panic! Source",
-				"type": "zps",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
-						"default": 25952
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "zpo_biotec",
-						"label": "zpo_biotec (the guide's example map)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 17500). Valve says one is only needed if the server stops with error 18 or 106.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "brainbread2",
-				"displayName": "BrainBread 2",
-				"type": "brainbread2",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
-						"default": 25954
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "bbc_termoil",
-						"label": "bbc_termoil (the guide's example map)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 346330). Valve says one is only needed if the server stops with error 18 or 106.",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "dods",
-				"displayName": "Day of Defeat: Source",
-				"type": "dods",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25965
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "dod_anzio",
-						"label": "Anzio (dod_anzio)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (for the public server list, from steamcommunity.com/dev/managegameservers, game id 232290)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "fof",
-				"displayName": "Fistful of Frags",
-				"type": "fof",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25975
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "fof_fistful",
-						"label": "Fistful (fof_fistful)"
-					},
-					{
-						"code": "fof_revenge",
-						"label": "Revenge (fof_revenge)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game id 295230)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "nmrih",
-				"displayName": "No More Room in Hell",
-				"type": "nmrih",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode",
-					"gslt"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25985
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "nmo_broadway",
-						"label": "Broadway (nmo_broadway)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"gslt": {
-						"label": "Steam login token (for other players to join, from steamcommunity.com/dev/managegameservers, game id 317670)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "insurgency",
-				"displayName": "Insurgency (2014)",
-				"type": "insurgency",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25934
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "market_coop",
-						"label": "Market (market_coop)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "pvkii",
-				"displayName": "Pirates, Vikings, and Knights II",
-				"type": "pvkii",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25922
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "bt_island",
-						"label": "bt_island (LinuxGSM's default map)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "dystopia",
-				"displayName": "Dystopia",
-				"type": "dystopia",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25924
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "dys_vaccine",
-						"label": "dys_vaccine (the guide's example)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "empires",
-				"displayName": "Empires",
-				"type": "empires",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25926
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "con_district402",
-						"label": "con_district402"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "doubleaction",
-				"displayName": "Double Action: Boogaloo",
-				"type": "doubleaction",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25928
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "da_rooftops",
-						"label": "da_rooftops"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "hlds",
-				"displayName": "Half-Life Dedicated Server",
-				"type": "hlds",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25944
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "de_dust2",
-						"label": "Dust II (de_dust2)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "iosoccer",
-				"displayName": "IOSoccer",
-				"type": "iosoccer",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25948
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "8v8_vienna",
-						"label": "Vienna 8v8 (8v8_vienna)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
+						"label": "Server Password (leave empty for none; it is written on the launch line of the start script)",
 						"type": "text"
 					}
 				},
@@ -3012,20 +1325,21 @@
 				"webInstall": null
 			},
 			{
-				"id": "militaryconflictvietnam",
-				"displayName": "Military Conflict: Vietnam",
-				"type": "militaryconflictvietnam",
+				"id": "brainbread2",
+				"displayName": "BrainBread 2",
+				"type": "brainbread2",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName",
 					"serverPassword",
-					"mapCode"
+					"mapCode",
+					"gslt"
 				],
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25970
+						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
+						"default": 25954
 					}
 				],
 				"implicitPorts": [
@@ -3037,181 +1351,17 @@
 				],
 				"mapChoices": [
 					{
-						"code": "mcv_bridge",
-						"label": "mcv_bridge (the dossier's default map)"
+						"code": "bbc_termoil",
+						"label": "bbc_termoil (the guide's example map)"
 					}
 				],
 				"fieldMeta": {
 					"sessionName": {
 						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "scpsl",
-				"displayName": "SCP: Secret Laboratory",
-				"type": "scpsl",
-				"sharedInstall": false,
-				"fields": [],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to; the next port up is kept free too)",
-						"default": 25977
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": null,
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "colonysurvival",
-				"displayName": "Colony Survival",
-				"type": "colonysurvival",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (the port players connect to)",
-						"default": 25936
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list)",
 						"type": "text"
 					},
-					"serverPassword": {
-						"label": "Join password (leave empty for an open server)",
-						"type": "password"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "risingworld",
-				"displayName": "Rising World",
-				"type": "risingworld",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the web and query port is the port below it)",
-						"default": 4255
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "warfork",
-				"displayName": "Warfork",
-				"type": "warfork",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the next port is the TCP download port)",
-						"default": 44400
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "ns2",
-				"displayName": "Natural Selection 2",
-				"type": "ns2",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port",
-						"default": 27040
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server list)",
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 346330). Valve says one is only needed if the server stops with error 18 or 106.",
 						"type": "text"
 					}
 				},
@@ -3270,23 +1420,19 @@
 				"webInstall": null
 			},
 			{
-				"id": "hurtworld",
-				"displayName": "Hurtworld",
-				"type": "hurtworld",
+				"id": "colonysurvival",
+				"displayName": "Colony Survival",
+				"type": "colonysurvival",
 				"sharedInstall": false,
 				"fields": [
-					"sessionName"
+					"sessionName",
+					"serverPassword"
 				],
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 12871
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 12881
+						"label": "Game Port (the port players connect to)",
+						"default": 25936
 					}
 				],
 				"implicitPorts": [
@@ -3299,7 +1445,479 @@
 				"mapChoices": null,
 				"fieldMeta": {
 					"sessionName": {
+						"label": "Server Name (shown in the server list)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Join password (leave empty for an open server)",
+						"type": "password"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "counterstrike2",
+				"displayName": "Counter-Strike 2",
+				"type": "counterstrike2",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 27065
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "de_dust2",
+						"label": "Dust II (de_dust2)"
+					},
+					{
+						"code": "de_inferno",
+						"label": "Inferno (de_inferno)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
 						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 730). Without one the server is LAN-only and is not listed publicly.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "craftopia",
+				"displayName": "Craftopia",
+				"type": "craftopia",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP and UDP)",
+						"default": 27980
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (the world name shown to players)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "css",
+				"displayName": "Counter-Strike: Source",
+				"type": "css",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
+						"default": 27515
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "de_dust2",
+						"label": "Dust II (de_dust2)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 240). Valve says one is only needed if the server stops with error 18 or 106.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "dayofdragons",
+				"displayName": "Day of Dragons",
+				"type": "dayofdragons",
+				"sharedInstall": false,
+				"fields": [],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Query Port (UDP)",
+						"default": 9300
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": null,
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "dayofinfamy",
+				"displayName": "Day of Infamy",
+				"type": "dayofinfamy",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP; the next port up is kept free too)",
+						"default": 27715
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "sicily",
+						"label": "Sicily (sicily)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "dods",
+				"displayName": "Day of Defeat: Source",
+				"type": "dods",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25965
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "dod_anzio",
+						"label": "Anzio (dod_anzio)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (for the public server list, from steamcommunity.com/dev/managegameservers, game id 232290)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "doubleaction",
+				"displayName": "Double Action: Boogaloo",
+				"type": "doubleaction",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25928
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "da_rooftops",
+						"label": "da_rooftops"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "dst",
+				"displayName": "Don't Starve Together",
+				"type": "dst",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"clusterToken",
+					"mods"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 8930
+					},
+					{
+						"key": "queryPort",
+						"label": "Steam Server Port (UDP)",
+						"default": 8933
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					},
+					{
+						"offset": 2,
+						"label": "its Steam login port"
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server list). This version runs the overworld only, no Caves.",
+						"type": "text"
+					},
+					"clusterToken": {
+						"label": "Klei cluster token (get one at accounts.klei.com: Games, Don't Starve Together, Game Servers). Leave empty to make an offline server for your own network.",
+						"type": "text"
+					},
+					"mods": {
+						"label": "Steam Workshop mod ids or links, comma-separated (optional). Only mods the server runs; client-only mods are installed by each player.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "dystopia",
+				"displayName": "Dystopia",
+				"type": "dystopia",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25924
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "dys_vaccine",
+						"label": "dys_vaccine (the guide's example)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "empires",
+				"displayName": "Empires",
+				"type": "empires",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25926
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "con_district402",
+						"label": "con_district402"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "empyrion",
+				"displayName": "Empyrion - Galactic Survival",
+				"type": "empyrion",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP and UDP)",
+						"default": 30000
+					},
+					{
+						"key": "telnetPort",
+						"label": "Telnet Port (TCP, this PC only)",
+						"default": 30004
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "its internal game port"
+					},
+					{
+						"offset": 2,
+						"label": "its game port"
+					},
+					{
+						"offset": 3,
+						"label": "its game port"
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server name (shown in the server browser)",
 						"type": "text"
 					}
 				},
@@ -3348,9 +1966,261 @@
 				"webInstall": null
 			},
 			{
-				"id": "ats",
-				"displayName": "American Truck Simulator",
-				"type": "ats",
+				"id": "fof",
+				"displayName": "Fistful of Frags",
+				"type": "fof",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25975
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "fof_fistful",
+						"label": "Fistful (fof_fistful)"
+					},
+					{
+						"code": "fof_revenge",
+						"label": "Revenge (fof_revenge)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game id 295230)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "garrysmod",
+				"displayName": "Garry's Mod",
+				"type": "garrysmod",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt",
+					"mods"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP; the next port up is kept free too)",
+						"default": 27145
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "gm_construct",
+						"label": "gm_construct"
+					},
+					{
+						"code": "gm_flatgrass",
+						"label": "gm_flatgrass"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Game Server Login Token (recommended, from steamcommunity.com/dev/managegameservers, app 4000). Without one the server ranks very low in the server list; an invalid one stops it from starting.",
+						"type": "text"
+					},
+					"mods": {
+						"label": "Steam Workshop collection id or link (optional). The collection must be Public or Unlisted; the server downloads its addons every time it starts.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "hl2dm",
+				"displayName": "Half-Life 2: Deathmatch",
+				"type": "hl2dm",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
+						"default": 27435
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "dm_lockdown",
+						"label": "Lockdown (dm_lockdown)"
+					},
+					{
+						"code": "dm_overwatch",
+						"label": "Overwatch (dm_overwatch)"
+					},
+					{
+						"code": "dm_powerhouse",
+						"label": "Powerhouse (dm_powerhouse)"
+					},
+					{
+						"code": "dm_resistance",
+						"label": "Resistance (dm_resistance)"
+					},
+					{
+						"code": "dm_runoff",
+						"label": "Runoff (dm_runoff)"
+					},
+					{
+						"code": "dm_steamlab",
+						"label": "Steamlab (dm_steamlab)"
+					},
+					{
+						"code": "dm_underpass",
+						"label": "Underpass (dm_underpass)"
+					},
+					{
+						"code": "halls3",
+						"label": "Halls 3 (halls3)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 320). Valve says one is only needed if the server stops with error 18 or 106.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "hlds",
+				"displayName": "Half-Life Dedicated Server",
+				"type": "hlds",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25944
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "de_dust2",
+						"label": "Dust II (de_dust2)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "humanitz",
+				"displayName": "HumanitZ",
+				"type": "humanitz",
+				"sharedInstall": false,
+				"fields": [],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 27090
+					},
+					{
+						"key": "queryPort",
+						"label": "Steam Query Port (UDP)",
+						"default": 27092
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": null,
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "hurtworld",
+				"displayName": "Hurtworld",
+				"type": "hurtworld",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName"
@@ -3358,13 +2228,13 @@
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (TCP and UDP)",
-						"default": 27500
+						"label": "Game Port (UDP)",
+						"default": 12871
 					},
 					{
 						"key": "queryPort",
-						"label": "Query Port (TCP and UDP)",
-						"default": 27502
+						"label": "Query Port (UDP)",
+						"default": 12881
 					}
 				],
 				"implicitPorts": [
@@ -3378,6 +2248,400 @@
 				"fieldMeta": {
 					"sessionName": {
 						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "hyperchargeunboxed",
+				"displayName": "HYPERCHARGE: Unboxed",
+				"type": "hyperchargeunboxed",
+				"sharedInstall": false,
+				"fields": [],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 9400
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP)",
+						"default": 9402
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": null,
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "icarus",
+				"displayName": "Icarus",
+				"type": "icarus",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"adminPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 17777
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP)",
+						"default": 17779
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser, 64 characters at most)",
+						"type": "text"
+					},
+					"adminPassword": {
+						"label": "Admin Password (type /AdminLogin followed by it in the game's chat to become admin)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "insurgency",
+				"displayName": "Insurgency (2014)",
+				"type": "insurgency",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25934
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "market_coop",
+						"label": "Market (market_coop)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "insurgencysandstorm",
+				"displayName": "Insurgency: Sandstorm",
+				"type": "insurgencysandstorm",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP; the next port up is kept free too)",
+						"default": 25940
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP and TCP, the one the server browser asks)",
+						"default": 25942
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Join Password (optional; players type it to join)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional; made for app 581320 at steamcommunity.com/dev/managegameservers)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "iosoccer",
+				"displayName": "IOSoccer",
+				"type": "iosoccer",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25948
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "8v8_vienna",
+						"label": "Vienna 8v8 (8v8_vienna)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "killingfloor2",
+				"displayName": "Killing Floor 2",
+				"type": "killingfloor2",
+				"sharedInstall": false,
+				"fields": [],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP; the next port up is kept free too)",
+						"default": 7811
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP, the Steam server query)",
+						"default": 7813
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "kf-bioticslab",
+						"label": "BioticsLab (kf-bioticslab)"
+					}
+				],
+				"fieldMeta": null,
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "l4d",
+				"displayName": "Left 4 Dead",
+				"type": "l4d",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
+						"default": 25950
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "l4d_hospital01_apartment",
+						"label": "l4d_hospital01_apartment (the research's example map)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 500). Valve says one is only needed if the server stops with error 18 or 106.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "l4d2",
+				"displayName": "Left 4 Dead 2",
+				"type": "l4d2",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt",
+					"mods"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
+						"default": 27245
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "c1m1_hotel",
+						"label": "Dead Center (c1m1_hotel)"
+					},
+					{
+						"code": "c2m1_highway",
+						"label": "Dark Carnival (c2m1_highway)"
+					},
+					{
+						"code": "c3m1_plankcountry",
+						"label": "Swamp Fever (c3m1_plankcountry)"
+					},
+					{
+						"code": "c4m1_milltown_a",
+						"label": "Hard Rain (c4m1_milltown_a)"
+					},
+					{
+						"code": "c5m1_waterfront",
+						"label": "The Parish (c5m1_waterfront)"
+					},
+					{
+						"code": "c6m1_riverbank",
+						"label": "The Passing (c6m1_riverbank)"
+					},
+					{
+						"code": "c7m1_docks",
+						"label": "The Sacrifice (c7m1_docks)"
+					},
+					{
+						"code": "c8m1_apartments",
+						"label": "No Mercy (c8m1_apartments)"
+					},
+					{
+						"code": "c9m1_alleys",
+						"label": "Crash Course (c9m1_alleys)"
+					},
+					{
+						"code": "c10m1_caves",
+						"label": "Death Toll (c10m1_caves)"
+					},
+					{
+						"code": "c11m1_greenhouse",
+						"label": "Dead Air (c11m1_greenhouse)"
+					},
+					{
+						"code": "c12m1_hilltop",
+						"label": "Blood Harvest (c12m1_hilltop)"
+					},
+					{
+						"code": "c13m1_alpinecreek",
+						"label": "Cold Stream (c13m1_alpinecreek)"
+					},
+					{
+						"code": "c14m1_junkyard",
+						"label": "The Last Stand (c14m1_junkyard)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 550). Third-party guides say the server works without one; with one it can be listed and use VAC.",
+						"type": "text"
+					},
+					"mods": {
+						"label": "Steam Workshop addon ids or links (optional, separated by commas). Each must be a public addon, not a collection; they are downloaded once, now. Every player needs the same addons.",
 						"type": "text"
 					}
 				},
@@ -3412,6 +2676,349 @@
 				"fieldMeta": {
 					"sessionName": {
 						"label": "Server Name (shown in the server list; also names the world)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "militaryconflictvietnam",
+				"displayName": "Military Conflict: Vietnam",
+				"type": "militaryconflictvietnam",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25970
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "mcv_bridge",
+						"label": "mcv_bridge (the dossier's default map)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "minecraft-vanilla",
+				"displayName": "Minecraft (Java, vanilla)",
+				"type": "minecraft-vanilla",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"maxMemoryGB",
+					"eulaAccepted"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP)",
+						"default": 25585
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Message (shown under the name in the server list; about 59 characters or fewer)",
+						"type": "text"
+					},
+					"maxMemoryGB": {
+						"label": "Max Memory (GB)",
+						"type": "text"
+					},
+					"eulaAccepted": {
+						"label": "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it.",
+						"type": "checkbox"
+					}
+				},
+				"requiresEula": true,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": {
+					"label": "Minecraft Java server 1.21.11",
+					"hosts": [
+						"piston-meta.mojang.com",
+						"piston-data.mojang.com",
+						"launchermeta.mojang.com"
+					]
+				}
+			},
+			{
+				"id": "miscreated",
+				"displayName": "Miscreated",
+				"type": "miscreated",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP and UDP)",
+						"default": 27960
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "mordhau",
+				"displayName": "Mordhau",
+				"type": "mordhau",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"adminPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP; the next port up is kept free too)",
+						"default": 25900
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP; the port the server browser asks)",
+						"default": 25902
+					},
+					{
+						"key": "beaconPort",
+						"label": "Beacon Port (UDP; one per server on this PC)",
+						"default": 25903
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser, 40 characters at most)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Join Password (optional; 20 characters at most)",
+						"type": "text"
+					},
+					"adminPassword": {
+						"label": "Admin Password (optional; lets a player use AdminLogin in the game; 20 characters at most)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "necesse",
+				"displayName": "Necesse",
+				"type": "necesse",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 14159
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "World name (the save the server loads; it is made if it does not exist. Letters, digits, spaces, - _ . only)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Server Password (leave empty for none; it is written on the launch line of the start script)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "nmrih",
+				"displayName": "No More Room in Hell",
+				"type": "nmrih",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25985
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "nmo_broadway",
+						"label": "Broadway (nmo_broadway)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (for other players to join, from steamcommunity.com/dev/managegameservers, game id 317670)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "ns2",
+				"displayName": "Natural Selection 2",
+				"type": "ns2",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port",
+						"default": 27040
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server list)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "ohd",
+				"displayName": "Operation: Harsh Doorstop",
+				"type": "ohd",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port",
+						"default": 27050
+					},
+					{
+						"key": "queryPort",
+						"label": "Steam Query Port",
+						"default": 27052
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"mapCode": {
+						"label": "Map (case-sensitive, such as Jaziira_AASSmall)",
 						"type": "text"
 					}
 				},
@@ -3480,110 +3087,20 @@
 				"webInstall": null
 			},
 			{
-				"id": "stationeers",
-				"displayName": "Stationeers",
-				"type": "stationeers",
+				"id": "pvkii",
+				"displayName": "Pirates, Vikings, and Knights II",
+				"type": "pvkii",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName",
-					"mapCode",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 27816
-					},
-					{
-						"key": "queryPort",
-						"label": "Steam Update Port (UDP)",
-						"default": 27818
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"mapCode": {
-						"label": "World Type (such as Mars2)",
-						"type": "text"
-					},
-					"serverPassword": {
-						"label": "Server Password (leave empty for an open server; no spaces)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "wreckfest",
-				"displayName": "Wreckfest",
-				"type": "wreckfest",
-				"sharedInstall": false,
-				"fields": [],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 33540
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 33542
-					},
-					{
-						"key": "steamPort",
-						"label": "Steam Port (UDP)",
-						"default": 33544
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": null,
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "ohd",
-				"displayName": "Operation: Harsh Doorstop",
-				"type": "ohd",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
+					"serverPassword",
 					"mapCode"
 				],
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port",
-						"default": 27050
-					},
-					{
-						"key": "queryPort",
-						"label": "Steam Query Port",
-						"default": 27052
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25922
 					}
 				],
 				"implicitPorts": [
@@ -3593,14 +3110,15 @@
 						"precaution": true
 					}
 				],
-				"mapChoices": null,
+				"mapChoices": [
+					{
+						"code": "bt_island",
+						"label": "bt_island (LinuxGSM's default map)"
+					}
+				],
 				"fieldMeta": {
 					"sessionName": {
 						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					},
-					"mapCode": {
-						"label": "Map (case-sensitive, such as Jaziira_AASSmall)",
 						"type": "text"
 					}
 				},
@@ -3659,9 +3177,9 @@
 				"webInstall": null
 			},
 			{
-				"id": "miscreated",
-				"displayName": "Miscreated",
-				"type": "miscreated",
+				"id": "risingworld",
+				"displayName": "Rising World",
+				"type": "risingworld",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName"
@@ -3669,8 +3187,8 @@
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (TCP and UDP)",
-						"default": 27960
+						"label": "Game Port (UDP; the web and query port is the port below it)",
+						"default": 4255
 					}
 				],
 				"implicitPorts": [
@@ -3693,129 +3211,16 @@
 				"webInstall": null
 			},
 			{
-				"id": "craftopia",
-				"displayName": "Craftopia",
-				"type": "craftopia",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (TCP and UDP)",
-						"default": 27980
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (the world name shown to players)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "ballisticoverkill",
-				"displayName": "Ballistic Overkill",
-				"type": "ballisticoverkill",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Server Port (UDP)",
-						"default": 27080
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 27082
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "ageofchivalry",
-				"displayName": "Age of Chivalry",
-				"type": "ageofchivalry",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 27030
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "humanitz",
-				"displayName": "HumanitZ",
-				"type": "humanitz",
+				"id": "scpsl",
+				"displayName": "SCP: Secret Laboratory",
+				"type": "scpsl",
 				"sharedInstall": false,
 				"fields": [],
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 27090
-					},
-					{
-						"key": "queryPort",
-						"label": "Steam Query Port (UDP)",
-						"default": 27092
+						"label": "Game Port (the port players connect to; the next port up is kept free too)",
+						"default": 25977
 					}
 				],
 				"implicitPorts": [
@@ -3827,6 +3232,280 @@
 				],
 				"mapChoices": null,
 				"fieldMeta": null,
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "scum",
+				"displayName": "SCUM",
+				"type": "scum",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 7870
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP)",
+						"default": 7880
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					},
+					{
+						"offset": 2,
+						"label": "its TCP port"
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "soulmask",
+				"displayName": "Soulmask",
+				"type": "soulmask",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"mapCode",
+					"serverPassword",
+					"adminPassword",
+					"mods"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 8777
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP)",
+						"default": 8779
+					},
+					{
+						"key": "echoPort",
+						"label": "Console Port (TCP, this PC only)",
+						"default": 18888
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "Level01_Main",
+						"label": "Cloud Mist Forest (base game)"
+					},
+					{
+						"code": "DLC_Level01_Main",
+						"label": "Shifting Sands (needs the DLC)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server list)",
+						"type": "text"
+					},
+					"adminPassword": {
+						"label": "Admin Password (in the game press ~ and type: gm key followed by this password)",
+						"type": "text"
+					},
+					"mods": {
+						"label": "Steam Workshop mod ids or links, comma-separated (optional). The server downloads them when it starts; every player must subscribe to the same mods.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "spaceengineers",
+				"displayName": "Space Engineers",
+				"type": "spaceengineers",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 27116
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server list; it also names the world, made the first time the server starts)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "squad",
+				"displayName": "Squad",
+				"type": "squad",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"mods"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP; the next port up is used too)",
+						"default": 7787
+					},
+					{
+						"key": "queryPort",
+						"label": "Steam Query Port (UDP and TCP; the next port up is used too)",
+						"default": 27165
+					},
+					{
+						"key": "beaconPort",
+						"label": "Beacon Port (UDP and TCP, one per server)",
+						"default": 15000
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "its second game port"
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"mods": {
+						"label": "Steam Workshop mod ids or links, comma-separated (optional). They are downloaded once, now, which can take a long time. Mods are for the game's own app, and every player needs the same ones.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "starrupture",
+				"displayName": "StarRupture",
+				"type": "starrupture",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 7780
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "World Name (also its save folder, up to 20 characters)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "stationeers",
+				"displayName": "Stationeers",
+				"type": "stationeers",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"mapCode",
+					"serverPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 27816
+					},
+					{
+						"key": "queryPort",
+						"label": "Steam Update Port (UDP)",
+						"default": 27818
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"mapCode": {
+						"label": "World Type (such as Mars2)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Server Password (leave empty for an open server; no spaces)",
+						"type": "text"
+					}
+				},
 				"requiresEula": false,
 				"sessionIsAddress": false,
 				"zipInstall": null,
@@ -3867,18 +3546,106 @@
 				"webInstall": null
 			},
 			{
-				"id": "towerunite",
-				"displayName": "Tower Unite",
-				"type": "towerunite",
+				"id": "svencoop",
+				"displayName": "Sven Co-op",
+				"type": "svencoop",
 				"sharedInstall": false,
 				"fields": [
-					"sessionName"
+					"sessionName",
+					"serverPassword",
+					"mapCode"
 				],
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 7800
+						"label": "Game Port (UDP; the next port up is kept free too)",
+						"default": 27355
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "stadium4",
+						"label": "stadium4"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser; about 40 characters is the most the wiki suggests)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "teamfortress2",
+				"displayName": "Team Fortress 2",
+				"type": "teamfortress2",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
+						"default": 27615
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "ctf_2fort",
+						"label": "2Fort (ctf_2fort)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 440). Without it the server may not show in the public browser.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "terraria-vanilla",
+				"displayName": "Terraria (vanilla)",
+				"type": "terraria-vanilla",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP)",
+						"default": 7790
 					}
 				],
 				"implicitPorts": [
@@ -3891,7 +3658,66 @@
 				"mapChoices": null,
 				"fieldMeta": {
 					"sessionName": {
-						"label": "Condo title (the server's title)",
+						"label": "World name (also its file name; made if it does not exist yet. Letters, digits, spaces, - _ . only, 27 characters at most)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Server Password (leave empty for none; it is written in serverconfig.txt)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": {
+					"label": "Terraria dedicated server 1.4.5.8",
+					"hosts": [
+						"terraria.org"
+					]
+				}
+			},
+			{
+				"id": "theforest",
+				"displayName": "The Forest",
+				"type": "theforest",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"adminPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP and TCP; the next port up is kept free too)",
+						"default": 27455
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP; the port players connect through)",
+						"default": 27457
+					},
+					{
+						"key": "steamPort",
+						"label": "Steam Port (UDP and TCP; for the server browser)",
+						"default": 8770
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"adminPassword": {
+						"label": "Admin Password (optional: unlocks the in-game admin commands; written on the start command)",
 						"type": "text"
 					}
 				},
@@ -3947,146 +3773,9 @@
 				"webInstall": null
 			},
 			{
-				"id": "dayofdragons",
-				"displayName": "Day of Dragons",
-				"type": "dayofdragons",
-				"sharedInstall": false,
-				"fields": [],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Query Port (UDP)",
-						"default": 9300
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": null,
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "hyperchargeunboxed",
-				"displayName": "HYPERCHARGE: Unboxed",
-				"type": "hyperchargeunboxed",
-				"sharedInstall": false,
-				"fields": [],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP)",
-						"default": 9400
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 9402
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": null,
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "dayofinfamy",
-				"displayName": "Day of Infamy",
-				"type": "dayofinfamy",
-				"sharedInstall": false,
-				"fields": [
-					"sessionName",
-					"serverPassword",
-					"mapCode"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the next port up is kept free too)",
-						"default": 27715
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "sicily",
-						"label": "Sicily (sicily)"
-					}
-				],
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server Name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "killingfloor2",
-				"displayName": "Killing Floor 2",
-				"type": "killingfloor2",
-				"sharedInstall": false,
-				"fields": [],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (UDP; the next port up is kept free too)",
-						"default": 7811
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP, the Steam server query)",
-						"default": 7813
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "a companion port",
-						"precaution": true
-					}
-				],
-				"mapChoices": [
-					{
-						"code": "kf-bioticslab",
-						"label": "BioticsLab (kf-bioticslab)"
-					}
-				],
-				"fieldMeta": null,
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "empyrion",
-				"displayName": "Empyrion - Galactic Survival",
-				"type": "empyrion",
+				"id": "theisle",
+				"displayName": "The Isle (Evrima)",
+				"type": "theisle",
 				"sharedInstall": false,
 				"fields": [
 					"sessionName",
@@ -4095,60 +3784,8 @@
 				"ports": [
 					{
 						"key": "port",
-						"label": "Game Port (TCP and UDP)",
-						"default": 30000
-					},
-					{
-						"key": "telnetPort",
-						"label": "Telnet Port (TCP, this PC only)",
-						"default": 30004
-					}
-				],
-				"implicitPorts": [
-					{
-						"offset": 1,
-						"label": "its internal game port"
-					},
-					{
-						"offset": 2,
-						"label": "its game port"
-					},
-					{
-						"offset": 3,
-						"label": "its game port"
-					}
-				],
-				"mapChoices": null,
-				"fieldMeta": {
-					"sessionName": {
-						"label": "Server name (shown in the server browser)",
-						"type": "text"
-					}
-				},
-				"requiresEula": false,
-				"sessionIsAddress": false,
-				"zipInstall": null,
-				"webInstall": null
-			},
-			{
-				"id": "atlas",
-				"displayName": "ATLAS",
-				"type": "atlas",
-				"sharedInstall": false,
-				"fields": [
-					"serverPassword",
-					"adminPassword"
-				],
-				"ports": [
-					{
-						"key": "port",
-						"label": "Game Port (TCP and UDP)",
-						"default": 7400
-					},
-					{
-						"key": "queryPort",
-						"label": "Query Port (UDP)",
-						"default": 7402
+						"label": "Game Port (UDP; the query uses it too)",
+						"default": 25920
 					}
 				],
 				"implicitPorts": [
@@ -4160,18 +3797,381 @@
 				],
 				"mapChoices": null,
 				"fieldMeta": {
-					"serverPassword": {
-						"label": "Join Password (leave blank for a public server)",
-						"type": "password"
+					"sessionName": {
+						"label": "Server Name (shown in the in-game server browser)",
+						"type": "text"
 					},
-					"adminPassword": {
-						"label": "Admin Password (for in-game admin commands)",
-						"type": "password"
+					"serverPassword": {
+						"label": "Server Password (players type it to join; empty = anyone can join)",
+						"type": "text"
 					}
 				},
 				"requiresEula": false,
 				"sessionIsAddress": false,
 				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "towerunite",
+				"displayName": "Tower Unite",
+				"type": "towerunite",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 7800
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Condo title (the server's title)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "unturned",
+				"displayName": "Unturned",
+				"type": "unturned",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt",
+					"mods"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP, the next port up is used too)",
+						"default": 27315
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "its in-game traffic port"
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "PEI",
+						"label": "PEI"
+					},
+					{
+						"code": "Washington",
+						"label": "Washington"
+					},
+					{
+						"code": "Yukon",
+						"label": "Yukon"
+					},
+					{
+						"code": "Russia",
+						"label": "Russia"
+					},
+					{
+						"code": "Germany",
+						"label": "Germany"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server list, 5 to 50 characters)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers for app 304930). Without one the game does not list the server in the Internet server list.",
+						"type": "text"
+					},
+					"mods": {
+						"label": "Steam Workshop file ids or links, comma-separated (optional). Players download them when they join. Keep this server's folder path short: long paths break Workshop maps (the panel warns above about 90 characters).",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "vein",
+				"displayName": "VEIN",
+				"type": "vein",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 8960
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP)",
+						"default": 8962
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser, 64 characters at most)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Join Password (case-sensitive; leave empty for an open server)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "warfork",
+				"displayName": "Warfork",
+				"type": "warfork",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP; the next port is the TCP download port)",
+						"default": 44400
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server list)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "wreckfest",
+				"displayName": "Wreckfest",
+				"type": "wreckfest",
+				"sharedInstall": false,
+				"fields": [],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP)",
+						"default": 33540
+					},
+					{
+						"key": "queryPort",
+						"label": "Query Port (UDP)",
+						"default": 33542
+					},
+					{
+						"key": "steamPort",
+						"label": "Steam Port (UDP)",
+						"default": 33544
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": null,
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "wurmunlimited",
+				"displayName": "Wurm Unlimited",
+				"type": "wurmunlimited",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"adminPassword",
+					"mapCode"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP, players connect here)",
+						"default": 3724
+					},
+					{
+						"key": "queryPort",
+						"label": "Steam Query Port (UDP; one of 27016 to 27030)",
+						"default": 27020
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "Creative",
+						"label": "Creative"
+					},
+					{
+						"code": "Adventure",
+						"label": "Adventure"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser; 64 characters at most, plain English letters and digits)",
+						"type": "text"
+					},
+					"adminPassword": {
+						"label": "Admin Password (optional: unlocks the in-game admin commands; one word, no spaces)",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "zps",
+				"displayName": "Zombie Panic! Source",
+				"type": "zps",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mapCode",
+					"gslt"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)",
+						"default": 25952
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": [
+					{
+						"code": "zpo_biotec",
+						"label": "zpo_biotec (the guide's example map)"
+					}
+				],
+				"fieldMeta": {
+					"sessionName": {
+						"label": "Server Name (shown in the server browser)",
+						"type": "text"
+					},
+					"gslt": {
+						"label": "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 17500). Valve says one is only needed if the server stops with error 18 or 106.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": null,
+				"webInstall": null
+			},
+			{
+				"id": "terraria",
+				"displayName": "Terraria (tModLoader)",
+				"type": "terraria",
+				"sharedInstall": false,
+				"fields": [
+					"sessionName",
+					"serverPassword",
+					"mods"
+				],
+				"ports": [
+					{
+						"key": "port",
+						"label": "Game Port (TCP)",
+						"default": 7878
+					}
+				],
+				"implicitPorts": [
+					{
+						"offset": 1,
+						"label": "a companion port",
+						"precaution": true
+					}
+				],
+				"mapChoices": null,
+				"fieldMeta": {
+					"sessionName": {
+						"label": "World name (also its file name; made if it does not exist. Letters, digits, spaces, - _ . only, 27 characters at most)",
+						"type": "text"
+					},
+					"serverPassword": {
+						"label": "Server Password (leave empty for none; it is written in serverconfig.txt)",
+						"type": "text"
+					},
+					"mods": {
+						"label": "Steam Workshop mod ids or links for tModLoader, comma-separated (optional). They are downloaded once, now, with SteamCMD, which can take a long time. Also list the mods they require; every player needs the same ones.",
+						"type": "text"
+					}
+				},
+				"requiresEula": false,
+				"sessionIsAddress": false,
+				"zipInstall": {
+					"repo": "tModLoader/tModLoader",
+					"asset": "tModLoader.zip"
+				},
 				"webInstall": null
 			}
 		]

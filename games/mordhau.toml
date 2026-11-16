@@ -1,10 +1,14 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Mordhau's dedicated server (anonymous install, no Steam account needed). The panel cannot stop it cleanly either: the server is stopped with ^C in its own console window, and the panel cannot type there, so Stop closes the window and ends the process after 15 seconds. The name and the passwords go in Game.ini, which the panel writes when it creates the server."
 id = "mordhau"
 name = "Mordhau"
 type = "mordhau"
 method = "process"
+window_mode = "minimized"
+process_name = "MordhauServer-Win64-Shipping.exe"
 
 [install]
 steam_app_id = "629800"
@@ -94,3 +98,27 @@ type = "text"
 [ui.field_meta.adminPassword]
 label = "Admin Password (optional; lets a player use AdminLogin in the game; 20 characters at most)"
 type = "text"
+
+[entry]
+start_script = "Start_Mordhau.bat"
+config_path = "Mordhau/Saved/Config/WindowsServer/Game.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"Game.ini" = "Mordhau/Saved/Config/WindowsServer/Game.ini"
+
+[entry.extra]
+beaconPort = "{beaconPort}"
+adminPassword = "{adminPassword}"
+
+[[warning]]
+text = "The server cannot be stopped cleanly from the panel. The game stops with ^C in its own console window, and the panel cannot type into a console. Stop closes the window and ends the process after 15 seconds. Open the server's window (kept minimized on the taskbar), press Ctrl+C, wait for it to close, and only then press Stop or update."
+
+[[warning]]
+text = "Game.ini is rewritten by the game when the server shuts down, so edit it only while the server is stopped."
+
+[[warning]]
+unless = "adminPassword"
+text = "No admin password was set, so the in-game admin login (AdminLogin) is not available to anyone."

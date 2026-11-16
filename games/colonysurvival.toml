@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Colony Survival's dedicated server (Pipliz). It installs anonymously, with no Steam account. It is started in batch mode and reads its settings from server.config.json. The panel's Stop closes the server's window; the dossier names a clean quit command (quit_server) that needs RCON, which this module does not use, so stop every server before you update it, and back up the world first."
 id = "colonysurvival"
 name = "Colony Survival"
 type = "colonysurvival"
@@ -100,3 +101,12 @@ type = "text"
 [ui.field_meta.serverPassword]
 label = "Join password (leave empty for an open server)"
 type = "password"
+
+[entry]
+start_script = "Start_ColonySurvival.bat"
+config_path = "server.config.json"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.config.json" = "server.config.json"

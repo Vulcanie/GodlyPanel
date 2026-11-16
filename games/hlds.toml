@@ -1,12 +1,13 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Valve's GoldSrc dedicated server, set up here to run Counter-Strike 1.6. Valve no longer updates it. Friends who know the address join with the console command connect <your address>:<port>."
 id = "hlds"
 name = "Half-Life Dedicated Server"
 type = "hlds"
 method = "process"
 process_name = "hlds.exe"
-window_mode = "minimized"
 
 # App 90 holds many mods; SteamCMD must run app_set_config 90 mod cstrike first, which update_mod does.
 [install]
@@ -80,3 +81,12 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_HLDS.bat"
+config_path = "cstrike/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "cstrike/server.cfg"

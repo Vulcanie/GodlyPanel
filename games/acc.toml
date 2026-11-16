@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+description = "Assetto Corsa Competizione's dedicated server (server\\accServer.exe). The panel starts it, but it cannot write or show the server's settings: they are UTF-16 files that you edit by hand, and the game port must be set to the same number in configuration.json. The server's anonymous install is unverified."
+hidden = true
 id = "acc"
 name = "Assetto Corsa Competizione"
 type = "acc"
@@ -23,3 +25,6 @@ cwd = "server"
 
 [launch.windows]
 exe = "accServer.exe"
+
+[entry]
+start_script = "Start_ACC.bat"

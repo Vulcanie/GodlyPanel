@@ -127,3 +127,16 @@ type = "text"
 [ui.field_meta.adminPassword]
 label = "Admin Password (type /AdminLogin followed by it in the game's chat to become admin)"
 type = "text"
+
+[entry]
+start_script = "Start_Icarus.bat"
+config_path = "Icarus/Saved/Config/WindowsServer/ServerSettings.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"ServerSettings.ini" = "Icarus/Saved/Config/WindowsServer/ServerSettings.ini"
+
+[entry.extra]
+queryProtocol = "icarus"

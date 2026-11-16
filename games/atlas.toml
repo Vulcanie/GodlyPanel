@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "ATLAS's dedicated server (ShooterGame\\Binaries\\Win64\\ShooterGameServer.exe), installed from Steam app 1006030. The panel starts the Ocean seamless-grid map with the game and query ports and the admin password on the start line. The join password is written to GameUserSettings.ini. The grid file (ServerGrid.json) is made by the game's grid editor, not by the panel. Checked on a real install: it only starts fully with a seamless-grid setup (ServerGrid.json, ServerGrid.ServerOnly.json and a Redis database) made with the grid editor, which the panel does not create."
 id = "atlas"
 name = "ATLAS"
 type = "atlas"
@@ -77,3 +78,13 @@ type = "password"
 [ui.field_meta.adminPassword]
 label = "Admin Password (for in-game admin commands)"
 type = "password"
+
+[entry]
+start_script = "Start_ATLAS.bat"
+config_path = "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini"
+session_name = "{name}"
+query_port = true
+
+[entry.config_paths]
+"GameUserSettings.ini" = "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini"
+"ServerGrid.json" = "ShooterGame/ServerGrid.json"

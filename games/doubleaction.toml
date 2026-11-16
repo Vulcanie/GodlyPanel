@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Double Action: Boogaloo's dedicated server (srcds). It installs with an anonymous Steam login. The game does not respond to a graceful shutdown, so Stop may end it without a save. Friends join with connect <your address>:<port>."
 id = "doubleaction"
 name = "Double Action: Boogaloo"
 type = "doubleaction"
@@ -77,3 +79,12 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_DoubleAction.bat"
+config_path = "dab/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "dab/cfg/server.cfg"

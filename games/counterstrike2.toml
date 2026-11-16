@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Counter-Strike 2's dedicated server (cs2.exe, Steam app 730). It installs with an anonymous Steam login but is a large download (about 60 GB). A Steam login token is optional: without one the server is LAN-only and is not listed publicly. Friends join from the in-game console with connect <your address>:<port>."
 id = "counterstrike2"
 name = "Counter-Strike 2"
 type = "counterstrike2"
@@ -91,3 +93,13 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 730). Without one the server is LAN-only and is not listed publicly."
 type = "text"
+
+[entry]
+start_script = "Start_CS2.bat"
+config_path = "game/csgo/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "game/csgo/cfg/server.cfg"
+"gamemode_competitive_server.cfg" = "game/csgo/cfg/gamemode_competitive_server.cfg"

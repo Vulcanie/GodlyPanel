@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Rising Storm 2: Vietnam's dedicated server (VNGame.exe, Windows only). The panel starts it with the map and two ports, and writes the server name and the join password into ROGame\\Config\\ROGame.ini. The protocols of the ports and the Stop behaviour are not confirmed yet, so check the first start by hand."
 id = "risingstorm2"
 name = "Rising Storm 2: Vietnam"
 type = "risingstorm2"
@@ -89,3 +90,12 @@ type = "text"
 [ui.field_meta.mapCode]
 label = "Map (such as VNSU-SongBe)"
 type = "text"
+
+[entry]
+start_script = "Start_RS2.bat"
+config_path = "ROGame/Config/ROGame.ini"
+session_name = "{sessionName}"
+query_port = true
+
+[entry.config_paths]
+"ROGame.ini" = "ROGame/Config/ROGame.ini"

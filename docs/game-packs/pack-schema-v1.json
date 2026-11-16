@@ -20,7 +20,9 @@
 				"process_name": { "type": "string" },
 				"window_mode": { "type": "string" },
 				"launch_options": { "type": "string" },
-				"requires_eula": { "type": "boolean" }
+				"requires_eula": { "type": "boolean" },
+				"hidden": { "type": "boolean" },
+				"description": { "type": "string" }
 			}
 		},
 		"install": {
@@ -118,7 +120,9 @@
 			}
 		},
 		"install_step": { "type": "array", "items": { "$ref": "#/definitions/installStep" } },
-		"ui": { "$ref": "#/definitions/ui" }
+		"ui": { "$ref": "#/definitions/ui" },
+		"entry": { "$ref": "#/definitions/entry" },
+		"mods": { "$ref": "#/definitions/mods" }
 	},
 	"definitions": {
 		"key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
@@ -221,6 +225,40 @@
 			"properties": {
 				"exe": { "$ref": "#/definitions/relPath" },
 				"args": { "$ref": "#/definitions/stringList" }
+			}
+		},
+		"entry": {
+			"type": "object",
+			"required": ["start_script"],
+			"additionalProperties": false,
+			"properties": {
+				"start_script": { "type": "string", "pattern": "^[^\\/:*?\"<>|\u0000-\u001f]+$" },
+				"config_path": { "type": "string" },
+				"working_dir": { "type": "string" },
+				"session_name": { "type": "string" },
+				"query_port": { "type": "boolean" },
+				"server_password": { "type": "boolean" },
+				"config_paths": { "type": "object", "additionalProperties": { "type": "string" } },
+				"extra": { "type": "object", "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" }, "additionalProperties": { "type": "string" } }
+			}
+		},
+		"mods": {
+			"type": "object",
+			"required": ["adapter", "label"],
+			"additionalProperties": false,
+			"properties": {
+				"adapter": { "type": "string", "minLength": 1 },
+				"label": { "type": "string", "minLength": 1 },
+				"dir": { "type": "object", "required": ["base", "rel"], "additionalProperties": false, "properties": { "base": { "type": "string" }, "rel": { "type": "string", "minLength": 1 } } },
+				"accepts": { "type": "array", "items": { "type": "string" } },
+				"sources": { "type": "array", "items": { "type": "string" } },
+				"loader": { "type": "string" },
+				"gameVersionFrom": { "type": "string" },
+				"note": { "type": "string" },
+				"appId": { "type": "string" },
+				"community": { "type": "string" },
+				"flag": { "type": "string" },
+				"framework": { "type": "object", "properties": { "owner": { "type": "string" }, "name": { "type": "string" } } }
 			}
 		},
 		"launch": {
@@ -331,7 +369,8 @@
 						"type": { "const": "ini_set" },
 						"path": { "$ref": "#/definitions/relPath" },
 						"section": { "type": "string" },
-						"set": { "type": "object", "additionalProperties": { "type": "string" } }
+						"set": { "type": "object", "additionalProperties": { "type": "string" } },
+						"create": { "type": "boolean" }
 					},
 					"required": ["path", "section", "set"]
 				},

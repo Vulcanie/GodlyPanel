@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "American Truck Simulator's dedicated server (bin\\win_x64\\amtrucks_server.exe), installed from Steam app 2239530. The panel writes the server's settings file with the name and the ports, and keeps the server's files in its data folder. Before the first start, copy the two package files (server_packages.sii and server_packages.dat), which you export from the game with export_server_packages, into the data folder (data\\American Truck Simulator in the server folder, which the server creates on its first start); the server does not start without them. The panel's Stop closes the window and ends the program after 15 seconds, so back up before you stop or update."
 id = "ats"
 name = "American Truck Simulator"
 type = "ats"
@@ -89,3 +90,9 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_ATS.bat"
+config_path = "data/American Truck Simulator/server_config.sii"
+session_name = "{sessionName}"
+query_port = true

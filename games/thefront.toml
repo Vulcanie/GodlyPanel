@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "The Front's dedicated server (TheFrontServer.exe, Windows). The panel starts it with the game port and the server name, and writes the server name and join password to TheFrontManager\\ServerConfig_.ini. Unconfirmed: which exe name the current build uses, whether the server starts from a fresh install without the client's files, and whether a stop saves the world."
 id = "thefront"
 name = "The Front"
 type = "thefront"
@@ -90,6 +91,7 @@ lines = [
 
 [[backup]]
 path = "ProjectWar/Saved"
+exclude = ["Logs"]
 label = "Saved worlds and settings"
 
 [[backup]]
@@ -111,3 +113,8 @@ type = "text"
 [ui.field_meta.serverPassword]
 label = "Join Password (leave empty for a public server)"
 type = "text"
+
+[entry]
+start_script = "Start_TheFront.bat"
+config_path = "TheFrontManager/ServerConfig_.ini"
+session_name = "{sessionName}"

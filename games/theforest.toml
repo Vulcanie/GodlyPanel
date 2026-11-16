@@ -1,14 +1,18 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "The Forest's dedicated server (Windows-only; it installs anonymously and needs no Steam account). THE PANEL CANNOT SAVE AND STOP IT CLEANLY: the server is stopped with ^C in its own console window, and the panel cannot type there, so Stop closes the window and ends the process after 15 seconds. Before Stop, open the server's window (it is kept minimized on the taskbar), press Ctrl+C, and wait for it to close. The admin password goes on the start command, and the settings file is edited by hand."
 id = "theforest"
 name = "The Forest"
 type = "theforest"
 method = "process"
+window_mode = "minimized"
 
 [install]
 steam_app_id = "556450"
 store_app_id = "242760"
+estimated_bytes = 1700000000
 shared = false
 layout_root = ""
 
@@ -118,3 +122,30 @@ type = "text"
 [ui.field_meta.adminPassword]
 label = "Admin Password (optional: unlocks the in-game admin commands; written on the start command)"
 type = "text"
+
+[entry]
+start_script = "Start_TheForest.bat"
+config_path = "TheForestDedicatedServer_Data/forest/config/config.cfg"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"config.cfg" = "TheForestDedicatedServer_Data/forest/config/config.cfg"
+
+[entry.extra]
+steamPort = "{steamPort}"
+adminPassword = "{adminPassword}"
+
+[[warning]]
+text = "The Forest's server cannot be stopped cleanly from the panel. The game stops with ^C in its own console window, and the panel cannot type into a console. Stop closes the window and ends the process after 15 seconds. Open the server's window (kept minimized on the taskbar), press Ctrl+C, wait for it to close, and only then press Stop or update."
+
+[[warning]]
+text = "The config file's location is not settled between sources. The panel writes it to TheForestDedicatedServer_Data\\forest\\config\\config.cfg and passes that path with -configfilepath. Check on the first start that the server reads it."
+
+[[warning]]
+text = "The Forest's server is Windows-only. The depot is about 1.7 GB, and the server's save folder is the TheForestDedicatedServer_Data folder."
+
+[[warning]]
+unless = "adminPassword"
+text = "No admin password was set, so the in-game admin commands are not available to anyone."

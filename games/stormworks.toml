@@ -1,6 +1,9 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Stormworks: Build and Rescue's dedicated server, a Windows program. The panel installs it anonymously, which the setup guide says works, but the Pterodactyl host says anonymous install is no longer supported, so check the first install. The panel cannot save or stop the server cleanly: Stop closes its window and then ends the program. The server's name, password and port are set in server_config.xml, which you edit by hand."
+hidden = true
 id = "stormworks"
 name = "Stormworks: Build and Rescue"
 type = "stormworks"
@@ -28,3 +31,6 @@ exe = "server.exe"
 [[backup]]
 path = "server_config.xml"
 label = "Server settings"
+
+[entry]
+start_script = "Start_Stormworks.bat"

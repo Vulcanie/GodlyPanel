@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Rising World's dedicated server (a Unity program, RisingWorldServer.exe). It installs anonymously and reads its settings from server.properties. The game port is UDP, and the web and query port is the port just below it. The panel's Stop closes it cleanly. Back up the worlds before you update the server."
 id = "risingworld"
 name = "Rising World"
 type = "risingworld"
@@ -72,3 +73,11 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_RisingWorld.bat"
+config_path = "server.properties"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"server.properties" = "server.properties"

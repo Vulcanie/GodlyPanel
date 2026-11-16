@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Empires' dedicated server (srcds, a Half-Life 2 total conversion). It is meant to install with an anonymous Steam login, which the research could not confirm on an official page. Players must run the same Empires version as the server, so keep updates on. Friends join with connect <your address>:<port>."
 id = "empires"
 name = "Empires"
 type = "empires"
@@ -75,3 +77,12 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_Empires.bat"
+config_path = "empires/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "empires/cfg/server.cfg"

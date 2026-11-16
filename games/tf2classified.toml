@@ -1,6 +1,9 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Team Fortress 2 Classified's dedicated server. Installing it with an anonymous Steam login is not confirmed by the research. The research could not confirm its settings, ports or how it stops, so the panel only sets the name, the password and the port. Friends join with connect <your address>:<port>."
+hidden = true
 id = "tf2classified"
 name = "Team Fortress 2 Classified"
 type = "tf2classified"
@@ -49,3 +52,12 @@ lines = [
 [[backup]]
 path = "tf2classified/cfg"
 label = "Server settings"
+
+[entry]
+start_script = "Start_TF2Classified.bat"
+config_path = "tf2classified/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "tf2classified/cfg/server.cfg"

@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Barotrauma's dedicated server. The panel cannot ask it to shut down properly: it only accepts its exit command typed into its own console window, so Stop closes the window and then ends the process. A campaign is saved when it is made and at the end of every round, so stopping in the middle of a round loses that round. Campaign saves are kept in the Windows user's profile (%LocalAppData%\\Daedalic Entertainment GmbH\\Barotrauma), not in the server's folder, and are shared with every other Barotrauma server on this PC and with the game itself."
 id = "barotrauma"
 name = "Barotrauma"
 type = "barotrauma"
@@ -9,6 +11,7 @@ method = "process"
 [install]
 steam_app_id = "1026340"
 store_app_id = "602960"
+estimated_bytes = 250000000
 shared = false
 layout_root = ""
 
@@ -113,3 +116,15 @@ type = "text"
 [ui.field_meta.serverPassword]
 label = "Server Password (leave empty for none; it is written on the launch line of the start script)"
 type = "text"
+
+[entry]
+start_script = "Start_Barotrauma.bat"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[[warning]]
+text = "Barotrauma's server cannot be stopped cleanly from the panel: it only takes its exit command typed into its own console window. Stop closes that window and then ends the process. The campaign is saved when it is created and at the end of each round, so stopping mid-round loses that round. Stop between rounds, or type exit in the server's console window yourself."
+
+[[warning]]
+text = "The server writes its own serversettings.xml the first time it starts, and the Settings tab has no editor for it (open it in a text editor with the server stopped; the server rewrites it when it shuts down). The panel starts the server as not public, so it is not in the public server list until you start it with -public True (Launch options)."

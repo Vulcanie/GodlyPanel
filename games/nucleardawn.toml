@@ -1,6 +1,9 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Nuclear Dawn's dedicated server. It installs with an anonymous Steam login, as one guide shows, though another guide says a Steam account must own the game. Players join with the console command connect <your address>:<port>."
+hidden = true
 id = "nucleardawn"
 name = "Nuclear Dawn"
 type = "nucleardawn"
@@ -66,3 +69,12 @@ lines = [
 [[backup]]
 path = "nucleardawn/cfg"
 label = "Server settings"
+
+[entry]
+start_script = "Start_NuclearDawn.bat"
+config_path = "nucleardawn/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "nucleardawn/cfg/server.cfg"

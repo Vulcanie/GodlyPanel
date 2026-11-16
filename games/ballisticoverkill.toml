@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Ballistic Overkill's dedicated server (Steam app 416880), installed with SteamCMD. The server takes its name, ports and password from config.txt. The install is expected to be anonymous, but this has not been tried, and a community installer says the base game is also needed on the PC. Players connect with the server's address and game port."
 id = "ballisticoverkill"
 name = "Ballistic Overkill"
 type = "ballisticoverkill"
@@ -64,3 +65,13 @@ fields = ["sessionName", "serverPassword"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_BallisticOverkill.bat"
+config_path = "config.txt"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"config.txt" = "config.txt"

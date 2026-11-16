@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+launch_options = "true"
 id = "vein"
 name = "VEIN"
 type = "vein"
@@ -69,6 +70,7 @@ lines = ["[ConsoleVariables]"]
 
 [[backup]]
 path = "Vein/Saved"
+exclude = ["Logs", "Crashes"]
 label = "Saved worlds and settings"
 
 [[log]]
@@ -86,3 +88,14 @@ type = "text"
 [ui.field_meta.serverPassword]
 label = "Join Password (case-sensitive; leave empty for an open server)"
 type = "text"
+
+[entry]
+start_script = "Start_Vein.bat"
+config_path = "Vein/Saved/Config/WindowsServer/Game.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"Game.ini" = "Vein/Saved/Config/WindowsServer/Game.ini"
+"Engine.ini" = "Vein/Saved/Config/WindowsServer/Engine.ini"

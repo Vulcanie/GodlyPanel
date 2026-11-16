@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Military Conflict: Vietnam's dedicated server (Source engine). It is meant to install with an anonymous Steam login, which the research could not confirm. Friends join from the in-game console with connect <your address>:<port>."
 id = "militaryconflictvietnam"
 name = "Military Conflict: Vietnam"
 type = "militaryconflictvietnam"
@@ -76,3 +78,12 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_MilitaryConflictVietnam.bat"
+config_path = "vietnam/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "vietnam/cfg/server.cfg"

@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Warfork's dedicated server (wf_server_x64.exe). It installs anonymously. The panel passes the server name and the ports on the launch line and leaves the shipped basewf\\dedicated_autoexec.cfg, which holds every other setting, for you to edit. The game port is UDP; the port after it is a TCP port for file downloads."
 id = "warfork"
 name = "Warfork"
 type = "warfork"
@@ -58,3 +59,11 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server list)"
 type = "text"
+
+[entry]
+start_script = "Start_Warfork.bat"
+config_path = "basewf/dedicated_autoexec.cfg"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"basewf\\dedicated_autoexec.cfg" = "basewf/dedicated_autoexec.cfg"

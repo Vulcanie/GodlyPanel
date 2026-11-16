@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+description = "Assetto Corsa's stock dedicated server (acServer.exe). The panel writes cfg\\server_cfg.ini with the name and the ports before the first start. The server needs no car slot file from the panel, so check that players can join: the sources do not show a working one without the car names. Its Stop closes the window; the game's own stop is not documented."
+hidden = true
 id = "assettocorsa"
 name = "Assetto Corsa"
 type = "assettocorsa"
@@ -69,3 +71,11 @@ label = "Server settings (cfg folder)"
 kind = "dir"
 path = "log"
 label = "Server logs"
+
+[entry]
+start_script = "Start_AssettoCorsa.bat"
+config_path = "cfg/server_cfg.ini"
+session_name = "{sessionName}"
+
+[entry.extra]
+httpPort = "{httpPort}"

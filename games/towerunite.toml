@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Tower Unite's dedicated condo server (TowerServer.exe). The panel writes the condo title, the settings file and the start script with the game port. Unconfirmed: whether the server starts without the two login tokens, which the panel does not write and which are needed to list the condo, whether a stop saves the condo. Add the tokens in the Settings tab; keep them secret."
 id = "towerunite"
 name = "Tower Unite"
 type = "towerunite"
@@ -64,3 +65,8 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Condo title (the server's title)"
 type = "text"
+
+[entry]
+start_script = "Start_TowerUnite.bat"
+config_path = "Tower/Saved/Config/WindowsServer/TowerServer.ini"
+session_name = "{sessionName}"

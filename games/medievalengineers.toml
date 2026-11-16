@@ -1,12 +1,12 @@
 schema = 1
 
 [game]
+description = "Medieval Engineers' dedicated server (DedicatedServer64\\MedievalEngineersDedicated.exe), installed from Steam app 367970. The panel starts it in console mode with its data folder in the server's Data folder, and writes its first config file with the name and the port. The game's own world rules and mods are not offered in the panel. Stop closes the window and, if the game does not exit within 15 seconds, ends it, so back up before you stop or update."
 id = "medievalengineers"
 name = "Medieval Engineers"
 type = "medievalengineers"
 method = "process"
 process_name = "MedievalEngineersDedicated.exe"
-window_mode = "minimized"
 launch_options = "false"
 
 [install]
@@ -70,3 +70,11 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server list; also names the world)"
 type = "text"
+
+[entry]
+start_script = "Start_MedievalEngineers.bat"
+config_path = "Data/MedievalEngineers-Dedicated.cfg"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"MedievalEngineers-Dedicated.cfg" = "Data/MedievalEngineers-Dedicated.cfg"

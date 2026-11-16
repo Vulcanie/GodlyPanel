@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+launch_options = "true"
 id = "abiotic"
 name = "Abiotic Factor"
 type = "abiotic"
@@ -139,3 +140,14 @@ fields = ["sessionName", "serverPassword", "adminPassword"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server list)"
 type = "text"
+
+[entry]
+start_script = "Start_AbioticFactor.bat"
+config_path = "AbioticFactor/Saved/Config/WindowsServer/SandboxSettings.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"SandboxSettings.ini" = "AbioticFactor/Saved/Config/WindowsServer/SandboxSettings.ini"
+"Admin.ini" = "AbioticFactor/Saved/SaveGames/Server/Admin.ini"

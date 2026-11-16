@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Sven Co-op's dedicated server (SvenDS), a Half-Life cooperative game. It installs anonymously, with no Steam account and without owning the game. The server's only documented way to stop is closing its window, which is what the panel's Stop does, so stop every server before you update it. Custom maps are added by hand to the svencoop_addons folder."
 id = "svencoop"
 name = "Sven Co-op"
 type = "svencoop"
@@ -119,3 +121,15 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser; about 40 characters is the most the wiki suggests)"
 type = "text"
+
+[entry]
+start_script = "Start_SvenCoop.bat"
+config_path = "svencoop/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "svencoop/server.cfg"
+
+[[warning]]
+text = "Sven Co-op's server has no documented way to be stopped from its console. The panel's Stop closes the server's window and, after 15 seconds, ends the program. Whether a console-mode server shuts down cleanly when its window is closed was not tested."

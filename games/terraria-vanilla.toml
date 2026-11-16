@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "The vanilla Terraria dedicated server from terraria.org (a zip, not Steam; no Steam account is needed). The panel also fetches Microsoft's XNA Framework 4.0 files the server needs (checked, unpacked into the server's folder, nothing installed on the PC). Players join with plain Terraria; a mod loader is not used here (tModLoader has its own entry). THE PANEL CANNOT SAVE AND STOP IT CLEANLY: the world is saved when `exit` is typed into the server's own console window, and the panel has no way to type into a console. Stop closes the window and ends the process after 15 seconds. Before pressing Stop, open the server's window (it is kept minimized on the taskbar), type exit and wait for it to close."
 id = "terraria-vanilla"
 name = "Terraria (vanilla)"
 type = "terraria-vanilla"
@@ -119,3 +121,13 @@ type = "text"
 [ui.field_meta.serverPassword]
 label = "Server Password (leave empty for none; it is written in serverconfig.txt)"
 type = "text"
+
+[entry]
+start_script = "Start_Terraria.bat"
+config_path = "1458/Windows/serverconfig.txt"
+working_dir = "1458/Windows"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"serverconfig.txt" = "1458/Windows/serverconfig.txt"

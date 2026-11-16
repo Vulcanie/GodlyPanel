@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Fistful of Frags' dedicated server (srcds). It installs with an anonymous Steam login. Whether a Steam login token is needed for other players to find the server is not settled: the panel writes the token into the server's settings file when you give one. Friends who know the address join with connect <your address>:<port>."
 id = "fof"
 name = "Fistful of Frags"
 type = "fof"
@@ -88,3 +90,12 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game id 295230)"
 type = "text"
+
+[entry]
+start_script = "Start_FOF.bat"
+config_path = "fof/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "fof/cfg/server.cfg"

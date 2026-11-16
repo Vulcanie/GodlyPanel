@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Survive the Nights' dedicated server. The panel starts the server program with no arguments. Unconfirmed: the program's name, and whether a stop saves the world. The panel writes the server name, the game port and UPnP off into Config/ServerConfig.txt before the first start; the game fills in the other settings, which you can edit in that file."
 id = "survivethenights"
 name = "Survive the Nights"
 type = "survivethenights"
@@ -55,3 +56,6 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "Server Name"
 type = "text"
+
+[entry]
+start_script = "Start_SurvivetheNights.bat"

@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Avorion's dedicated server. THE PANEL CANNOT SAVE AND STOP IT CLEANLY: the server is stopped by typing /save and then /stop into its own console window, and the dossier warns against killing it. The panel has no way to type into a console, so Stop closes the window and then ends the process after 15 seconds, and the galaxy keeps only what the server saved before. Before pressing Stop, open the server's window (it is kept minimized on the taskbar), type /save, then /stop, and wait for it to close. Mods are Steam Workshop ids, written into modconfig.lua."
 id = "avorion"
 name = "Avorion"
 type = "avorion"
@@ -162,3 +163,16 @@ type = "text"
 [ui.field_meta.mods]
 label = "Steam Workshop mod ids or links, comma-separated (optional). They are written to modconfig.lua and the server downloads them at its next start. Every player gets offered the same mods."
 type = "text"
+
+[entry]
+start_script = "Start_Avorion.bat"
+config_path = "galaxy/{galaxyName}/server.ini"
+query_port = true
+
+[entry.config_paths]
+"server.ini" = "galaxy/{galaxyName}/server.ini"
+
+[entry.extra]
+galaxyName = "{galaxyName}"
+adminSteamId = "{adminSteamId}"
+mods = "{mods}"

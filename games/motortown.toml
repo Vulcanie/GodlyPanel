@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+description = "Motor Town: Behind The Wheel's dedicated server (MotorTownServer-Win64-Shipping.exe). The panel starts it on the map Jeju_World with the game port and the query port. The server's name, password, player limit and message are in DedicatedServerConfig.json, which the panel creates from the game's sample file. The install needs an owning Steam account and the beta code, which this panel cannot give yet, so the install is expected to fail until that is added."
+hidden = true
 id = "motortown"
 name = "Motor Town: Behind The Wheel"
 type = "motortown"
@@ -50,3 +52,12 @@ label = "Saved worlds"
 kind = "dir"
 path = "MotorTown/Saved/Logs"
 label = "Server log"
+
+[entry]
+start_script = "Start_MotorTown.bat"
+config_path = "DedicatedServerConfig.json"
+session_name = "{name}"
+query_port = true
+
+[entry.config_paths]
+"DedicatedServerConfig.json" = "DedicatedServerConfig.json"

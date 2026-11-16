@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+description = "Red Orchestra: Ostfront 41-45's dedicated server (Windows). The panel starts it with the first map and the game port, and writes the server name and the password into system\\RedOrchestra.ini. The port and the Stop behaviour are not confirmed, so check the first start by hand."
+hidden = true
 id = "redorchestra"
 name = "Red Orchestra: Ostfront 41-45"
 type = "redorchestra"
@@ -53,18 +55,21 @@ exe = "system/ucc.exe"
 [[install_step]]
 type = "ini_set"
 path = "system/RedOrchestra.ini"
+create = true
 section = "URL"
 set = { Port = "{port}" }
 
 [[install_step]]
 type = "ini_set"
 path = "system/RedOrchestra.ini"
+create = true
 section = "Engine.GameReplicationInfo"
 set = { ServerName = "{sessionName}" }
 
 [[install_step]]
 type = "ini_set"
 path = "system/RedOrchestra.ini"
+create = true
 section = "Engine.AccessControl"
 set = { GamePassword = "{serverPassword}" }
 
@@ -76,3 +81,12 @@ label = "Server settings (RedOrchestra.ini, with the map list)"
 kind = "file"
 path = "system/ServerLog.log"
 label = "Server log"
+
+[entry]
+start_script = "Start_RO.bat"
+config_path = "system/RedOrchestra.ini"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"RedOrchestra.ini" = "system/RedOrchestra.ini"

@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Wreckfest's dedicated server (Wreckfest_x64.exe). It installs from Steam and reads server_config.cfg in its install folder, which the game creates on its first start. The panel's Stop closes it cleanly."
 id = "wreckfest"
 name = "Wreckfest"
 type = "wreckfest"
@@ -59,3 +60,14 @@ label = "Server log"
 
 [ui]
 fields = []
+
+[entry]
+start_script = "Start_Wreckfest.bat"
+config_path = "server_config.cfg"
+query_port = true
+
+[entry.config_paths]
+"server_config.cfg" = "server_config.cfg"
+
+[entry.extra]
+steamPort = "{steamPort}"

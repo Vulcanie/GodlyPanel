@@ -1,12 +1,13 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Garry's Mod's dedicated server (srcds). Facepunch asks every server to have a Game Server Login Token (free, from steamcommunity.com/dev/managegameservers, app 4000); without one the server ranks very low in the server list, and an invalid one stops it from starting. Players only download an addon's content from your server if the addon is marked for download in a Lua file; a Workshop collection on its own only mounts the addons on the server."
 id = "garrysmod"
 name = "Garry's Mod"
 type = "garrysmod"
 method = "process"
 process_name = "srcds.exe"
-window_mode = "minimized"
 
 [install]
 steam_app_id = "4020"
@@ -131,3 +132,24 @@ type = "text"
 [ui.field_meta.mods]
 label = "Steam Workshop collection id or link (optional). The collection must be Public or Unlisted; the server downloads its addons every time it starts."
 type = "text"
+
+[entry]
+start_script = "Start_GarrysMod.bat"
+config_path = "garrysmod/cfg/autoexec.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"autoexec.cfg" = "garrysmod/cfg/autoexec.cfg"
+"server.cfg" = "garrysmod/cfg/server.cfg"
+
+[mods]
+adapter = "folder"
+label = "Add-ons"
+accepts = ["archive"]
+sources = ["github", "url"]
+note = "Each addon is a folder under addons (with lua/, materials/ and the rest directly inside it). Upload a .zip of the addon. If the .zip holds only a lua or materials folder, put it inside a folder of its own first."
+
+[mods.dir]
+base = "working"
+rel = "garrysmod/addons"

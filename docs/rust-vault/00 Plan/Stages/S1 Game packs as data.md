@@ -3,7 +3,7 @@ tags: [stage]
 stage: S1
 size: L
 depends: [S0]
-status: not-started
+status: done
 ---
 # S1 Game packs as data
 
@@ -49,12 +49,12 @@ Source: [[game-defs-survey-a]] (44 games) and [[game-defs-survey-b]] (44 games);
 - **Done:** schema v1 (validator + `docs/game-packs/pack-schema-v1.json`), 87 of 88 packs, parity suite green, `/templates` listing read from packs, install steps (`copy_if_missing`, `ini_set`, `line_set`, `workshop_download`).
 - **Converter (item 3): superseded.** Conversion was semi-manual with the parity suite as the safety net, as the survey predicted. Nothing to build.
 - **Launcher (item 4), pack games:** servers created from a pack carry `launch.fromPack`; `serverControl.launchServer` then starts the program directly. No-window mode spawns it as before; minimized/hidden modes use `resources/scripts/launch-direct.ps1` (PowerShell `Start-Process` on the exe with its argument line, folder and env, no cmd, no .bat). Games without a pack still use the `.bat` path. Tests: `tests/unit/directLaunch.test.js`.
-- **Still open:**
-  - The manual `.bat` is still written from the JS template. Parity guarantees its command line equals the pack's argv, so it is equivalent; generating it from the pack is only needed once the JS defs are deleted.
-  - "Zero .bat executed" holds for pack-created servers only. Servers created earlier, and terraria (tModLoader), keep the `.bat`. Re-deriving old entries is a separate step.
-  - Priority: no JS def sets a process priority in its `.bat`, so nothing is lost in the direct path (priority stays a windowless-mode setting). Window titles are not carried.
-  - Sanitiser removal (item 7) and deleting the JS defs wait until real-game smoke passes.
-  - 5-game real smoke (Minecraft, Valheim, ARK, Palworld, Abiotic Factor) needs a real install.
+- **JS defs deleted (2026-11-16).** `src/server/data/games/*.js` and their 87 tests are gone (backup on `origin/main`). The panel reads `src/server/games/modules.js` = pack modules (`packTemplate.js`) plus the one kept JS def, `src/server/games/legacy/terraria.js` (tModLoader). Tests now compare packs with golden fixtures taken from the JS defs before deletion (`tests/fixtures/games-golden.json`, `pack-variants-golden.json`, `web-install-golden.json`); `golden/23-templates.json` was re-recorded because templates are now listed in id order (content identical).
+- **Carried to later stages:**
+  - Servers created before the packs, and terraria (tModLoader), still run the `.bat`. The creation hook still writes a `.bat` (now from the pack) as a manual fallback; the panel does not run it for pack games.
+  - `web_install` install step is a logged stub; web downloads use `[install.web]`.
+  - Backup wiring for pack-created servers, Linux creation hook and Linux exe names: S2.
+  - Sanitiser removal (item 7): the cmd-escape helpers went with the JS defs; field validation stays in the packs.
 
 ## Real-game smoke (2026-11-16)
 Real installs in `C:\GodlyScratch` (SteamCMD, web installs), created through `createServer`, started and stopped through `serverControl` with the pack-derived launch. No `.bat` ran in any of them.

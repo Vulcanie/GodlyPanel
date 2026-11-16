@@ -1,10 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadAllPacks, buildLaunch, buildConfigFiles, resolveValues } from "../../src/server/games/packs.js";
-import { deriveLaunch } from "../../src/server/services/batchLaunch.js";
 
 // Parity between each game pack (games/<id>.toml) and its old JS definition (src/server/data/games/<id>.js):
 // the pack's argv must equal the old start script's command line, parsed the way Windows parses it, and the pack's
@@ -73,67 +73,36 @@ function extrasFor(id) {
 	return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { variants: [] };
 }
 
-describe("game packs match their old definitions", { skip: !onWindows && "reads Windows paths" }, () => {
+const golden = JSON.parse(fs.readFileSync(path.join(root, "tests/fixtures/pack-variants-golden.json"), "utf8"));
+const sha = (s) => crypto.createHash("sha1").update(String(s)).digest("hex");
+
+describe("game packs match the recorded output of their old definitions", { skip: !onWindows && "reads Windows paths" }, () => {
 	for (const [id, pack] of packs) {
-		it(`${id}: argv, cwd, exe and config files`, async () => {
-			const old = (await import(`../../src/server/data/games/${id}.js`)).default.template;
+		it(`${id}: argv, cwd, exe and config files`, () => {
+			const rec = golden[id];
+			assert.ok(rec, "no golden record for " + id);
 			const extras = extrasFor(id);
-			const dir = fs.mkdtempSync(path.join(os.tmpdir(), `pack-${id}-`));
-			try {
-				const layout = pack.install?.layout_root ?? "";
-				const base = layout ? path.join(dir, ...layout.split("/")) : dir;
-				const cwd = path.join(base, ...(pack.launch.cwd ? pack.launch.cwd.split("/") : []));
-				fs.mkdirSync(cwd, { recursive: true });
-				const exeName = pack.launch.windows?.exe ?? pack.launch.exe;
-				fs.mkdirSync(path.dirname(path.join(cwd, exeName)), { recursive: true });
-					fs.writeFileSync(path.join(cwd, exeName), "");
-					if (!path.extname(exeName)) fs.writeFileSync(path.join(cwd, `${exeName}.exe`), "");
-				const generated = (pack.field ?? []).filter((x) => x.generate).map((x) => x.key);
-				for (const variant of [...VARIANTS, ...extras.variants]) {
-					// A generated secret is random when left empty, so old and new cannot be byte-compared; skip those variants.
-					if (generated.some((k) => !{ ...BASE, ...(extras.base ?? {}), ...variant }[k])) continue;
-					const raw = { ...BASE, ...(extras.base ?? {}), ...variant, installDir: dir, steamCmdExe: "C:\\steamcmd\\steamcmd.exe", slug: "my-lab-server", instanceSlug: "my-lab-server" };
-					const p = { ...raw, installLayoutRoot: old.installLayoutRoot, startScriptFilename: old.buildStartScriptFilename?.(raw) };
-					const scriptPath = path.join(base, p.startScriptFilename);
-					let oldThrew = null;
-					try {
-						// Opt-in ("validate": true in games/parity/<id>.json): the old resolveParams, not the script, is where this game refuses bad values.
-						if (extras.validate) await old.resolveParams?.(raw);
-						fs.writeFileSync(scriptPath, old.buildStartScript(p));
-						old.buildConfigFile?.(p);
-						old.buildExtraFiles?.(p);
-					} catch (err) {
-						oldThrew = err;
-					}
-					if (oldThrew) {
-						assert.throws(() => buildLaunch(pack, resolveValues(pack, raw), "windows"), undefined, `old code rejects ${JSON.stringify(variant)} (${oldThrew.message}) but the pack accepts it`);
-						continue;
-					}
-					const derived = deriveLaunch(scriptPath, { workingDir: dir });
-					assert.ok(derived.ok, `old script not readable for ${JSON.stringify(variant)}: ${derived.reason}`);
-					const want = derived.launch;
-					const got = buildLaunch(pack, resolveValues(pack, raw), "windows");
-					// A bare `java` in a pack is looked up like the .bat did, which finds java.exe.
-					const gotExe = path.join(base, got.cwd, got.exe);
-					assert.equal(path.normalize(path.extname(got.exe) ? gotExe : `${gotExe}.exe`).toLowerCase(), path.normalize(want.exe).toLowerCase(), "exe");
-					assert.equal(path.normalize(path.join(base, got.cwd)).toLowerCase(), path.normalize(want.cwd).toLowerCase(), "cwd");
-					assert.deepEqual(got.args, splitWindowsArgs(want.args.replace(/%%/g, "%")), `argv for ${JSON.stringify(variant)}`);
-					const byPath = (a, b) => a.path.localeCompare(b.path);
-					// Old config paths sit under installDir + installLayoutRoot, old extras under installDir; compare as install-relative.
-					const norm = (x) => x.replace(/\\/g, "/");
-					const join2 = (a, b) => (a ? `${a}/${b}` : b);
-					const cfg = old.buildConfigFile?.(p);
-					const wantFiles = [
-						...(cfg ? [{ path: join2(norm(old.installLayoutRoot ?? ""), norm(cfg.relPath)), content: cfg.content }] : []),
-						...(old.buildExtraFiles?.(p) ?? []).map((x) => ({ path: norm(x.relPath), content: x.content })),
-					].sort(byPath);
-					const gotFiles = buildConfigFiles(pack, resolveValues(pack, raw))
-						.map((x) => ({ path: join2(layout, x.path), content: x.content }))
-						.sort(byPath);
-					assert.deepEqual(gotFiles, wantFiles, `config files for ${JSON.stringify(variant)}`);
+			const all = [...VARIANTS, ...extras.variants];
+			const layout = pack.install?.layout_root ?? "";
+			const base = layout ? path.join("C:/base", ...layout.split("/")) : "C:/base";
+			for (const r of rec) {
+				const variant = all[r.i];
+				const raw = { ...BASE, ...(extras.base ?? {}), ...variant, installDir: "C:\\base", steamCmdExe: "C:\steamcmd\steamcmd.exe", slug: "my-lab-server", instanceSlug: "my-lab-server" };
+				if (r.threw) {
+					assert.throws(() => buildLaunch(pack, resolveValues(pack, raw), "windows"), undefined, `old code rejects ${JSON.stringify(variant)} but the pack accepts it`);
+					continue;
 				}
-			} finally {
-				fs.rmSync(dir, { recursive: true, force: true });
+				const got = buildLaunch(pack, resolveValues(pack, raw), "windows");
+				const gotExe = path.join(base, got.cwd, got.exe);
+				const rel = (p) => path.relative(path.normalize(base), path.normalize(p)).split(String.fromCharCode(92)).join("/").toLowerCase();
+				assert.equal(rel(path.extname(got.exe) ? gotExe : gotExe + ".exe"), r.exe, "exe");
+				assert.equal(rel(path.join(base, got.cwd)), r.cwd, "cwd");
+				assert.deepEqual(got.args, r.args, `argv for ${JSON.stringify(variant)}`);
+				const join2 = (a, b) => (a ? `${a}/${b}` : b);
+				const gotFiles = buildConfigFiles(pack, resolveValues(pack, raw))
+					.map((x) => ({ path: join2(layout, x.path), sha: sha(x.content), len: String(x.content).length }))
+					.sort((a, b) => a.path.localeCompare(b.path));
+				assert.deepEqual(gotFiles, r.files, `config files for ${JSON.stringify(variant)}`);
 			}
 		});
 	}

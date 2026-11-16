@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Stationeers' dedicated server (rocketstation_DedicatedServer.exe). The panel starts it headless with a save called Panel (made the first time, from the world type you pick, and loaded every time after) and sets the name, the password and the two ports on the launch line. Unconfirmed: whether a restart keeps the saved world, where the save is kept, and how to stop it cleanly. Back up the world by hand before you update."
 id = "stationeers"
 name = "Stationeers"
 type = "stationeers"
@@ -100,3 +101,8 @@ type = "text"
 [ui.field_meta.serverPassword]
 label = "Server Password (leave empty for an open server; no spaces)"
 type = "text"
+
+[entry]
+start_script = "Start_Stationeers.bat"
+session_name = "{sessionName}"
+query_port = true

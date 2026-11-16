@@ -1,4 +1,4 @@
-import { GAME_MODULES } from "./games/index.js";
+import { GAME_MODULES } from "../games/modules.js";
 // Where each game keeps what is worth backing up: its world, saves and settings.
 //
 // `base` says what `rel` is relative to: the server's working folder, its install

@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Killing Floor 2's dedicated server, for Windows. The panel installs it with SteamCMD using an anonymous Steam login and starts it with the map, the game port and the query port. The server's name and password are set in the Settings tab after its first start, because the game writes its settings files the first time it runs."
 id = "killingfloor2"
 name = "Killing Floor 2"
 type = "killingfloor2"
@@ -52,3 +53,12 @@ fields = []
 map_choices = [
   { code = "kf-bioticslab", label = "BioticsLab (kf-bioticslab)" },
 ]
+
+[entry]
+start_script = "Start_KF2.bat"
+config_path = "KFGame/Config/PCServer-KFGame.ini"
+session_name = "{name}"
+query_port = true
+
+[entry.config_paths]
+"PCServer-KFGame.ini" = "KFGame/Config/PCServer-KFGame.ini"

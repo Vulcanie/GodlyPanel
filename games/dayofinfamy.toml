@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Day of Infamy's dedicated server (a Source-engine WWII shooter). The panel installs it with SteamCMD and starts it with the map and the game port. Whether the server installs with an anonymous Steam login is unverified: the community Docker template leaves the login blank, and no page confirms it. Players join with the server's address and port."
 id = "dayofinfamy"
 name = "Day of Infamy"
 type = "dayofinfamy"
@@ -68,3 +69,12 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_DOI.bat"
+config_path = "doi/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "doi/cfg/server.cfg"

@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Half-Life 2: Deathmatch's dedicated server (srcds). It installs with an anonymous Steam login. A Steam login token is optional: Valve's page only mentions one when the server stops with error 18 or 106. Friends join from the in-game console with connect <your address>:<port>."
 id = "hl2dm"
 name = "Half-Life 2: Deathmatch"
 type = "hl2dm"
@@ -106,3 +108,12 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 320). Valve says one is only needed if the server stops with error 18 or 106."
 type = "text"
+
+[entry]
+start_script = "Start_HL2DM.bat"
+config_path = "hl2mp/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "hl2mp/cfg/server.cfg"

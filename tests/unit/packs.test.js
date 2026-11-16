@@ -281,3 +281,47 @@ create = ["// hi", 'ServerName="{n}"']
 	assert.throws(() => pack(base.replace("cfg/Server.cfg", "../Server.cfg")), /\.\./);
 	assert.throws(() => pack(base.replace('"{n}"\', MaxPlayers', '"{zz}"\', MaxPlayers')), /zz|unknown/i);
 });
+
+test("[entry], [mods], hidden and description validate", () => {
+	const base = `schema = 1
+[game]
+id = "x"
+name = "X"
+type = "x"
+method = "steamcmd"
+hidden = true
+description = "One line."
+[[field]]
+key = "n"
+label = "N"
+type = "text"
+[launch]
+cwd = "."
+exe = "x"
+[entry]
+start_script = "Start_X.bat"
+config_path = "cfg/{n}.ini"
+session_name = "{n}"
+query_port = true
+[entry.config_paths]
+main = "cfg/a.ini"
+[entry.extra]
+beaconPort = "{n}"
+[mods]
+adapter = "folder"
+label = "Mods"
+dir = { base = "working", rel = "mods" }
+`;
+	const pk = parsePack;
+	const p = pk(base);
+	assert.equal(p.game.hidden, true);
+	assert.equal(p.entry.start_script, "Start_X.bat");
+	assert.throws(() => pk(base.replace("Start_X.bat", "a/b.bat")), /start_script/);
+	assert.throws(() => pk(base.replace("cfg/a.ini", "../a.ini")), /\.\./);
+	assert.throws(() => pk(base.replace("beaconPort", "port")), /extra|reserved/i);
+	assert.throws(() => pk(base.replace('"{n}"\n[mods]', '"{zz}"\n[mods]')), /zz|unknown/i);
+	assert.throws(() => pk(base.replace("query_port = true", "query_port = 1")), /query_port/);
+	assert.throws(() => pk(base.replace("[entry.extra]", "[entry.extra]\nbogus_key = 'x'\n[entry.nope]\nz = 1")), /entry/);
+	assert.throws(() => pk(base.replace('adapter = "folder"', 'adapter = "nope"')), /adapter/);
+	assert.throws(() => pk(base.replace("hidden = true", 'hidden = "yes"')), /hidden/);
+});

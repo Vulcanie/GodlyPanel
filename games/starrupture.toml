@@ -80,3 +80,11 @@ fields = ["sessionName"]
 [ui.field_meta.sessionName]
 label = "World Name (also its save folder, up to 20 characters)"
 type = "text"
+
+[entry]
+start_script = "Start_StarRupture.bat"
+config_path = "DSSettings.txt"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"DSSettings.txt" = "DSSettings.txt"

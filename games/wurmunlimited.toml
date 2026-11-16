@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Wurm Unlimited's dedicated server, a standalone sandbox server run by a Java launcher. A world (a folder in the server's folder) must be made first with the game's own launcher; the panel can only name one that exists. THE PANEL CANNOT SHUT IT DOWN CLEANLY: the launcher's own Shutdown server command has to be used in its window first. Stop closes the window and ends the process after 15 seconds. Mods need a community modloader that is not managed here."
 id = "wurmunlimited"
 name = "Wurm Unlimited"
 type = "wurmunlimited"
@@ -83,7 +85,7 @@ guard = "{mapCode}/wurm.ini"
 text = "Wurm Unlimited cannot be stopped cleanly from the panel. Use Shutdown server in the launcher's window first (it asks for seconds and a reason), wait for the window to close, and only then press Stop or update. Stop closes the window and ends the process after 15 seconds."
 
 [[warning]]
-text = "The world is made on the first start by copying the template that ships with the server (dist/<world>) into the server's folder. A world with another name must already exist there, made with the game's own launcher."
+text = "The world \"{mapCode}\" is made on the first start by copying the template that ships with the server (dist/{mapCode}) into the server's folder. A world with another name must already exist there, made with the game's own launcher."
 
 [[warning]]
 text = "The game port is TCP (players connect through it) and the query port is UDP. The panel's firewall check opens UDP only, so also allow the game port's TCP in Windows Firewall and forward it on your router."
@@ -119,3 +121,16 @@ type = "text"
 [ui.field_meta.adminPassword]
 label = "Admin Password (optional: unlocks the in-game admin commands; one word, no spaces)"
 type = "text"
+
+[entry]
+start_script = "Start_WurmUnlimited.bat"
+config_path = "Creative/wurm.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"wurm.ini" = "Creative/wurm.ini"
+
+[entry.extra]
+world = "Creative"

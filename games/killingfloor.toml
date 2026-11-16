@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+description = "Killing Floor's dedicated server (the 2009 game, Windows). The panel starts it with the map and the game port, and writes the server name and the password into System\\KillingFloor.ini. The Stop request is not confirmed, so the panel ends the server after 15 seconds."
+hidden = true
 id = "killingfloor"
 name = "Killing Floor"
 type = "killingfloor"
@@ -57,18 +59,21 @@ exe = "ucc.exe"
 [[install_step]]
 type = "ini_set"
 path = "System/KillingFloor.ini"
+create = true
 section = "URL"
 set = { Port = "{port}" }
 
 [[install_step]]
 type = "ini_set"
 path = "System/KillingFloor.ini"
+create = true
 section = "Engine.GameReplicationInfo"
 set = { ServerName = "{sessionName}" }
 
 [[install_step]]
 type = "ini_set"
 path = "System/KillingFloor.ini"
+create = true
 section = "Engine.AccessControl"
 set = { GamePassword = "{serverPassword}" }
 
@@ -80,3 +85,12 @@ label = "Server settings (KillingFloor.ini)"
 kind = "file"
 path = "System/server.log"
 label = "Server log"
+
+[entry]
+start_script = "Start_KF.bat"
+config_path = "System/KillingFloor.ini"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"KillingFloor.ini" = "System/KillingFloor.ini"

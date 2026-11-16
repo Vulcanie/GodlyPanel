@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+hidden = true
 id = "eco"
 name = "Eco"
 type = "eco"
@@ -83,3 +84,11 @@ label = "Saved world"
 [[backup]]
 path = "Configs"
 label = "Server settings"
+
+[entry]
+start_script = "Start_Eco.bat"
+config_path = "Configs/Network.eco"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"Network.eco" = "Configs/Network.eco"

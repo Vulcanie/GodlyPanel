@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "HumanitZ's dedicated server (HumanitZServer.exe). The panel starts it with the game port and the Steam query port, and copies the game's settings file into HumanitZServer the first time. The game answers no Steam query (A2S) on either port on a fresh install, so a server browser may not list it until RCON is enabled in the settings file. Closing its window may not save the world."
 id = "humanitz"
 name = "HumanitZ"
 type = "humanitz"
@@ -54,3 +55,23 @@ label = "Server log"
 
 [ui]
 fields = []
+
+[entry]
+start_script = "Start_HumanitZ.bat"
+config_path = "HumanitZServer/GameServerSettings.ini"
+session_name = "{name}"
+query_port = true
+
+[entry.config_paths]
+"GameServerSettings.ini" = "HumanitZServer/GameServerSettings.ini"
+
+[mods]
+adapter = "folder"
+label = "Mods"
+accepts = [".pak"]
+sources = ["github", "url"]
+note = "Drop .pak mod files here. Every player needs the same mods. Stop the server and back up its Saved folder before changing mods."
+
+[mods.dir]
+base = "working"
+rel = "HumanitZServer/Content/Paks/~mods"

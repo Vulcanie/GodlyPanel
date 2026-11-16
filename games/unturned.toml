@@ -1,12 +1,12 @@
 schema = 1
 
 [game]
+description = "Unturned's dedicated server. Keep the server's folder path short: Workshop maps and plugins create files with long paths, and past about 260 characters in all Windows (and the game) cannot open them. The game then silently skips some of a map's content, and the OpenMod plugin framework fails to start. The panel warns when the folder path plus the server's folder name goes over about 90 characters."
 id = "unturned"
 name = "Unturned"
 type = "unturned"
 method = "process"
 process_name = "Unturned.exe"
-window_mode = "minimized"
 launch_options = "false"
 
 [install]
@@ -169,3 +169,13 @@ type = "text"
 [ui.field_meta.mods]
 label = "Steam Workshop file ids or links, comma-separated (optional). Players download them when they join. Keep this server's folder path short: long paths break Workshop maps (the panel warns above about 90 characters)."
 type = "text"
+
+[entry]
+start_script = "Start_Unturned.bat"
+config_path = "Servers/server/Server/Commands.dat"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"Commands.dat" = "Servers/server/Server/Commands.dat"
+"WorkshopDownloadConfig.json" = "Servers/server/WorkshopDownloadConfig.json"

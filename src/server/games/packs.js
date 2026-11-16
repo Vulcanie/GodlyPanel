@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
+import { validateModBlock } from "../data/modBlock.js";
 
 export const SCHEMA_VERSION = 1;
 const OSES = ["windows", "linux"];
@@ -26,6 +27,8 @@ const WORKSHOP_LAYOUTS = ["vpk", "folder"];
 const BUILTINS = ["name", "installDir", "steamCmdExe", "slug"];
 const KEY_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g;
+// Server-entry keys the panel sets itself; [entry.extra] may not override them.
+const ENTRY_RESERVED = ["name", "type", "method", "host", "port", "queryPort", "sessionName", "serverPassword", "configPath", "configPaths", "startScriptPath", "workingDir", "processName", "steamCmdPath", "installDir", "updateAppId", "autoUpdate"];
 
 export class PackError extends Error {
 	constructor(file, problems) {
@@ -325,6 +328,45 @@ export function validatePack(pack) {
 	if (isObj(game)) {
 		for (const k of ["process_name", "window_mode", "launch_options"]) if (game[k] !== undefined && typeof game[k] !== "string") bad.push(`game.${k} must be a string`);
 		if (game.requires_eula !== undefined && typeof game.requires_eula !== "boolean") bad.push("game.requires_eula must be true or false");
+		if (game.hidden !== undefined && typeof game.hidden !== "boolean") bad.push("game.hidden must be true or false");
+		if (game.description !== undefined && typeof game.description !== "string") bad.push("game.description must be a string");
+	}
+	// [entry]: how the saved server entry is built from the settings (see packTemplate.js).
+	if (pack.entry !== undefined) {
+		const en = pack.entry;
+		const ENTRY_KEYS = ["start_script", "config_path", "config_paths", "session_name", "query_port", "server_password", "working_dir", "extra"];
+		const pathTemplate = (where, text) => {
+			checkTemplate(where, text);
+			if (typeof text === "string") {
+				const pp = relPathProblem(text.replace(/\{[^{}]*\}/g, "x"));
+				if (pp) bad.push(`${where} ${pp}`);
+			}
+		};
+		if (!isObj(en)) bad.push("[entry] must be a table");
+		else {
+			for (const k of Object.keys(en)) if (!ENTRY_KEYS.includes(k)) bad.push(`entry.${k} is not a known key`);
+			if (typeof en.start_script !== "string" || !/^[^\\/:*?"<>|\u0000-\u001f]+$/.test(en.start_script)) bad.push("entry.start_script must be a file name");
+			for (const k of ["config_path", "working_dir"]) if (en[k] !== undefined) pathTemplate(`entry.${k}`, en[k]);
+			if (en.session_name !== undefined) checkTemplate("entry.session_name", en.session_name);
+			for (const k of ["query_port", "server_password"]) if (en[k] !== undefined && typeof en[k] !== "boolean") bad.push(`entry.${k} must be true or false`);
+			if (en.config_paths !== undefined) {
+				if (!isObj(en.config_paths)) bad.push("entry.config_paths must be a table");
+				else for (const [k, v] of Object.entries(en.config_paths)) pathTemplate(`entry.config_paths.${k}`, v);
+			}
+			if (en.extra !== undefined) {
+				if (!isObj(en.extra)) bad.push("entry.extra must be a table");
+				else {
+					for (const [k, v] of Object.entries(en.extra)) {
+						if (!KEY_RE.test(k)) bad.push(`entry.extra key ${k} is not a plain name`);
+						else if (ENTRY_RESERVED.includes(k)) bad.push(`entry.extra.${k} is set by the panel`);
+						checkTemplate(`entry.extra.${k}`, v);
+					}
+				}
+			}
+		}
+	}
+	if (pack.mods !== undefined) {
+		for (const m of validateModBlock(pack.mods)) bad.push(`mods: ${m}`);
 	}
 	if (isObj(pack.install) && pack.install.web !== undefined) bad.push(...webInstallProblems(pack.install.web));
 	if (isObj(pack.install)) {
@@ -395,6 +437,7 @@ export function validatePack(pack) {
 		if (st.type === "ini_set") {
 			if (!isObj(st.set)) bad.push(`${where}.set must be a table of Key = "value"`);
 			else for (const [k, v] of Object.entries(st.set)) checkTemplate(`${where}.set.${k}`, v);
+			if (st.create !== undefined && typeof st.create !== "boolean") bad.push(`${where}.create must be true or false`);
 		}
 	}
 	return bad;
@@ -575,6 +618,35 @@ export function buildWarnings(pack, values) {
 	return (pack.warning ?? []).filter((w) => condOk(w, values)).map((w) => fill(w.text, values));
 }
 
+/**
+ * What the saved server entry holds beyond the panel's own keys, from `[entry]` (paths install-relative, forward slashes):
+ * { startScript, configPath, configPaths, sessionName, queryPort, serverPassword, workingDir, extra }.
+ * `sessionName` is a string only when `session_name` is set (an empty result falls back to the server name);
+ * `extra` values from a whole-value `"{key}"` template keep that value's type.
+ */
+export function buildEntryFields(pack, values) {
+	const en = pack.entry;
+	if (!en) return null;
+	const configPaths = en.config_paths ? Object.fromEntries(Object.entries(en.config_paths).map(([k, v]) => [k, fill(v, values)])) : null;
+	const extra = {};
+	for (const [k, t] of Object.entries(en.extra ?? {})) {
+		const whole = /^\{([A-Za-z_][A-Za-z0-9_]*)\}$/.exec(t);
+		extra[k] = whole && values[whole[1]] !== undefined ? values[whole[1]] : fill(t, values);
+	}
+	let sessionName;
+	if (en.session_name !== undefined) sessionName = fill(en.session_name, values).trim() || String(values.name ?? "");
+	return {
+		startScript: en.start_script,
+		configPath: en.config_path !== undefined ? fill(en.config_path, values) : null,
+		configPaths,
+		sessionName,
+		queryPort: Boolean(en.query_port),
+		serverPassword: Boolean(en.server_password),
+		workingDir: en.working_dir !== undefined ? fill(en.working_dir, values) : "",
+		extra,
+	};
+}
+
 /** The save-before-stop console of a pack: { telnetPort, telnetSaveCommand }, or null when the pack has no `[stop]`. */
 export function buildStop(pack, values) {
 	if (!pack.stop) return null;
@@ -597,7 +669,7 @@ export function buildInstallSteps(pack, values) {
 			if (s.type === "ini_set") {
 				const set = {};
 				for (const [k, v] of Object.entries(s.set ?? {})) set[k] = fill(v, values);
-				return { type: s.type, path: fill(s.path, values), section: s.section, set };
+				return { type: s.type, path: fill(s.path, values), section: s.section, set, ...(s.create ? { create: true } : {}) };
 			}
 			if (s.type === "line_set") {
 				const set = {};

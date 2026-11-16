@@ -654,9 +654,7 @@ async function runJob(jobId, template, params, deps = {}) {
 				if (plan.secretsPending.length) {
 					log(`Pack launch not used: ${plan.secretsPending.join(", ")} would be generated separately from the script.`);
 				} else {
-					// While the JS definition postWrite still downloads Workshop items, the pack step must not do it twice.
-					const steps = template.postWrite ? plan.steps.filter((s) => s.type !== "workshop_download") : plan.steps;
-					await applyInstallSteps({ ...plan, steps }, installRoot, log, {
+					await applyInstallSteps(plan, installRoot, log, {
 						steamCmdExe: p.steamCmdExe,
 						warn: (text) => postWriteWarnings.push(text),
 					});

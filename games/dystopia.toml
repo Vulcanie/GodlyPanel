@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Dystopia's dedicated server (srcds). It installs with an anonymous Steam login. A Steam login token is optional; a server without one still shows in the server browser. Friends join from the in-game console with connect <your address>:<port>."
 id = "dystopia"
 name = "Dystopia"
 type = "dystopia"
@@ -57,7 +59,7 @@ lines = [
 ]
 
 [[backup]]
-path = "dystopia/cfg"
+path = "bin/win32/dystopia/cfg"
 label = "Server settings and map list"
 
 [ui]
@@ -69,3 +71,13 @@ map_choices = [
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_Dystopia.bat"
+config_path = "dystopia/cfg/server.cfg"
+working_dir = "bin/win32"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "dystopia/cfg/server.cfg"

@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Mojang's own Minecraft Java Edition server, pinned to version 1.21.11. The panel downloads server.jar from Mojang and checks it against Mojang's published SHA-1. It needs Java 21 or newer installed on this PC (the start script runs `java`, so Java must be on the Windows PATH). Accepting Mojang's EULA is required before the server starts. Vanilla has no mods; datapacks go in the world folder."
 id = "minecraft-vanilla"
 name = "Minecraft (Java, vanilla)"
 type = "minecraft-vanilla"
@@ -104,3 +106,11 @@ type = "text"
 [ui.field_meta.eulaAccepted]
 label = "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it."
 type = "checkbox"
+
+[entry]
+start_script = "Start_Minecraft.bat"
+config_path = "server.properties"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"server.properties" = "server.properties"

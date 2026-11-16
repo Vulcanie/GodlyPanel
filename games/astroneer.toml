@@ -143,3 +143,12 @@ type = "text"
 [ui.field_meta.publicIp]
 label = "Public IP address (required; the address players join with, without a port)"
 type = "text"
+
+[entry]
+start_script = "Start_Astroneer.bat"
+config_path = "Astro/Saved/Config/WindowsServer/AstroServerSettings.ini"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"AstroServerSettings.ini" = "Astro/Saved/Config/WindowsServer/AstroServerSettings.ini"
+"Engine.ini" = "Astro/Saved/Config/WindowsServer/Engine.ini"

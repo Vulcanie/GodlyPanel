@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Operation: Harsh Doorstop's dedicated server (a Windows program in HarshDoorstop\\Binaries\\Win64). The panel starts it with the map, the server name and two ports. The Windows program name, the port protocols and the Stop behaviour are not confirmed yet, so check the first start by hand."
 id = "ohd"
 name = "Operation: Harsh Doorstop"
 type = "ohd"
@@ -65,3 +66,8 @@ type = "text"
 [ui.field_meta.mapCode]
 label = "Map (case-sensitive, such as Jaziira_AASSmall)"
 type = "text"
+
+[entry]
+start_script = "Start_OHD.bat"
+session_name = "{sessionName}"
+query_port = true

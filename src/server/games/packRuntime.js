@@ -17,6 +17,12 @@ export function getPack(id) {
 	return cache.get(id) ?? null;
 }
 
+/** Every pack, by id (loaded once). */
+export function loadAllPacksCached() {
+	cache ??= loadAllPacks(GAMES_DIR);
+	return cache;
+}
+
 /** For tests: drop the loaded packs. */
 export function resetPackCache() {
 	cache = null;

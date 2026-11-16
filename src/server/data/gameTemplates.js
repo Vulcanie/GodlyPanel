@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { GAME_MODULES } from "./games/index.js";
+import { GAME_MODULES } from "../games/modules.js";
 import { asaConfigSync } from "./configSync.js";
 
 // Recipes for one-click server creation. Each template knows everything

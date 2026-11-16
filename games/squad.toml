@@ -1,12 +1,12 @@
 schema = 1
 
 [game]
+description = "Squad's dedicated server (about 15 GB). Close the Steam program on this PC before starting it, or the server will not start; the game's wiki also lists the Visual C++ 2013 and 2015 runtimes and DirectX June 2010 as requirements. A server made here has no license from the game's makers, so according to the wiki it is listed in the in-game Custom Servers browser. There is no join password to set up: the game's own Server.cfg has no key for it. Workshop mods can be added now; players need the same ones."
 id = "squad"
 name = "Squad"
 type = "squad"
 method = "process"
 process_name = "SquadGameServer.exe"
-window_mode = "minimized"
 launch_options = "true"
 
 # Dedicated server tool 403240; the Workshop items belong to the game, app 393380.
@@ -128,3 +128,11 @@ type = "text"
 [ui.field_meta.mods]
 label = "Steam Workshop mod ids or links, comma-separated (optional). They are downloaded once, now, which can take a long time. Mods are for the game's own app, and every player needs the same ones."
 type = "text"
+
+[entry]
+start_script = "Start_Squad.bat"
+session_name = "{sessionName}"
+query_port = true
+
+[entry.extra]
+beaconPort = "{beaconPort}"

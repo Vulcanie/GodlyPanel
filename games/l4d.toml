@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Left 4 Dead's dedicated server (srcds, the 2008 game; Left 4 Dead 2 is a separate server). It installs with a Steam login that is expected to be anonymous, which is not yet confirmed for this game. A Steam login token is optional: Valve's page says one is only needed if the server stops with error 18 or 106. Friends join from the in-game console with connect <your address>:<port>."
 id = "l4d"
 name = "Left 4 Dead"
 type = "l4d"
@@ -90,3 +92,23 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 500). Valve says one is only needed if the server stops with error 18 or 106."
 type = "text"
+
+[entry]
+start_script = "Start_L4D.bat"
+config_path = "left4dead/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "left4dead/cfg/server.cfg"
+
+[mods]
+adapter = "folder"
+label = "Add-ons"
+accepts = [".vpk"]
+sources = ["github", "url"]
+note = "Drop .vpk add-on files here. Restart the server after a change."
+
+[mods.dir]
+base = "working"
+rel = "left4dead/addons"

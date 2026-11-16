@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+launch_options = "true"
 id = "scum"
 name = "SCUM"
 type = "scum"
@@ -9,6 +10,7 @@ method = "process"
 [install]
 steam_app_id = "3792580"
 store_app_id = "513710"
+estimated_bytes = 15400000000
 shared = false
 layout_root = ""
 
@@ -67,6 +69,7 @@ section = "General"
 
 [[backup]]
 path = "SCUM/Saved/SaveFiles"
+exclude = ["Logs"]
 label = "Saved world and players"
 
 [[backup]]
@@ -84,3 +87,16 @@ fields = ["sessionName", "serverPassword"]
 [ui.field_meta.sessionName]
 label = "Server Name (shown in the server browser)"
 type = "text"
+
+[entry]
+start_script = "Start_SCUM.bat"
+config_path = "SCUM/Saved/Config/WindowsServer/ServerSettings.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"ServerSettings.ini" = "SCUM/Saved/Config/WindowsServer/ServerSettings.ini"
+
+[[warning]]
+text = "SCUM replaces its settings file with the game's own defaults on its very first start. Start the server once, stop it, check the name, password and player limit on the Settings tab, and start it again; from the second start they are kept."

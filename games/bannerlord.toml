@@ -1,6 +1,7 @@
 schema = 1
 
 [game]
+description = "Mount & Blade II: Bannerlord's dedicated server (a Steam tool, anonymous install). A login token made in the game is needed for the server to be listed publicly; without one the server may run but not appear in the public list. The panel cannot stop the server cleanly: Stop closes its window and ends the process after 15 seconds."
 id = "bannerlord"
 name = "Mount & Blade II: Bannerlord"
 type = "bannerlord"
@@ -66,7 +67,7 @@ lines = [
 
 [[backup]]
 path = "Modules/Native"
-label = "Server settings (the config file in Modules/Native)"
+label = "Server settings (the config file in Modules\\Native)"
 
 [[log]]
 kind = "dir"
@@ -87,3 +88,21 @@ type = "text"
 [ui.field_meta.authToken]
 label = "Login token (optional; made in the game with customserver.gettoken, needed for a public listing; it expires after 3 months)"
 type = "text"
+
+[entry]
+start_script = "Start_Bannerlord.bat"
+config_path = "Modules/Native/ds_config_server.txt"
+session_name = "{sessionName}"
+
+[entry.config_paths]
+"ds_config_server.txt" = "Modules/Native/ds_config_server.txt"
+
+[[warning]]
+text = "The server cannot be stopped cleanly from the panel: no stop command is documented. Stop closes the server's window and ends the process after 15 seconds. Keep the window (it is minimized on the taskbar), and close it yourself first if you can."
+
+[[warning]]
+text = "The panel registers no map: the research found no map file name for the official build. Without a map in ds_config_server.txt the server may have nothing to play; add one by hand with the server stopped, once you know your install's map names."
+
+[[warning]]
+unless = "authToken"
+text = "No login token was given, so the server is not listed publicly. It can still run and be joined by its address, if the game lets it."

@@ -1,6 +1,8 @@
 # Games still on JS definitions
 
-87 of 88 games have packs. The 1 below stays in `src/server/data/games/<id>.js` until its blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a logged stub; web downloads are declared with `[install.web]` and run by the existing template-level installer).
+The old `src/server/data/games/*.js` files were deleted at the end of S1 (backup on `origin/main`); only terraria (tModLoader) remains, in `src/server/games/legacy/`.
+
+87 of 88 games have packs. The 1 below stays a JS definition in `src/server/games/legacy/<id>.js` until its blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a logged stub; web downloads are declared with `[install.web]` and run by the existing template-level installer).
 
 ## Unconverted
 

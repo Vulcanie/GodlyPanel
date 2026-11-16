@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "BrainBread 2's dedicated server (srcds). It installs with the Steam login the setup guide uses, anonymous, which is not yet confirmed for this game. A Steam login token is optional. The vendor guide says the port can be moved only within 27015 to 27020, so this server's default port is one to test first. Friends join from the in-game console with connect <your address>:<port>."
 id = "brainbread2"
 name = "BrainBread 2"
 type = "brainbread2"
@@ -94,3 +96,12 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 346330). Valve says one is only needed if the server stops with error 18 or 106."
 type = "text"
+
+[entry]
+start_script = "Start_BB2.bat"
+config_path = "brainbread2/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "brainbread2/cfg/server.cfg"

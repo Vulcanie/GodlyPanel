@@ -1,6 +1,8 @@
 schema = 1
 
 [game]
+launch_options = "true"
+description = "Zombie Panic! Source's dedicated server. It installs with an anonymous Steam login. A Steam login token is optional: Valve's page says one is only needed if the server stops with error 18 or 106. The first start downloads more files and can take a long time. Friends join from the in-game console with connect <your address>:<port>."
 id = "zps"
 name = "Zombie Panic! Source"
 type = "zps"
@@ -105,3 +107,12 @@ type = "text"
 [ui.field_meta.gslt]
 label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 17500). Valve says one is only needed if the server stops with error 18 or 106."
 type = "text"
+
+[entry]
+start_script = "Start_ZPS.bat"
+config_path = "zps/cfg/server.cfg"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.config_paths]
+"server.cfg" = "zps/cfg/server.cfg"
