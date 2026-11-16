@@ -41,7 +41,8 @@
 		"jsonwebtoken": "^9.0.3",
 		"multer": "^2.5.0",
 		"nodemailer": "^10.3.1",
-		"rcon-client": "^4.2.5"
+		"rcon-client": "^4.2.5",
+		"smol-toml": "^1.6.0"
 	},
 	"build": {
 		"appId": "com.godlypanel.app",

@@ -1,0 +1,28 @@
+# Game pack schema v1
+
+A pack is one TOML file, `games/<id>.toml`. The loader and validator are `src/server/games/packs.js` (the source of truth; if this page and the validator disagree, the validator wins). `games/abiotic.toml` is the reference example.
+
+All paths are relative to the install folder (install dir plus `install.layout_root`), use forward slashes, and never contain `..`.
+
+## Tables
+
+- `schema = 1` (required).
+- `[game]`: `id` (lowercase, digits, dashes; same as the old JS file name), `name`, `type`, `method` (all required).
+- `[install]`: `steam_app_id`, `store_app_id`, `shared`, `layout_root` (mirrors the old `updateAppId`, `storeAppId`, `sharedInstall`, `installLayoutRoot`).
+- `[[field]]`: `key`, `label`, `type` = `text | password | int | bool | enum`. Optional: `default`, `default_from` (another key used when the value is empty), `min`, `max` (int: below min gives `default`, above max gives max, non-numbers give `default`), `values` (enum), `pattern`.
+- `[[port]]`: `key`, `label`, `default`, `proto` = `udp | tcp`.
+- `[launch]`: `cwd`, `exe` (or `[launch.windows]` / `[launch.linux]` with their own `exe`, optional `args`, `args_if`, `env`), `args` (list of templates, each becomes exactly one argv element), `args_if` (list of `{ when = "<key>", arg = "<template>" }`; appended only when the value is non-empty, non-zero, not false), `[launch.env]` (templates).
+- `[[config_file]]`: `path`, `kind = "ini"`, `section`, `[config_file.defaults]` (ordered `Key = "value"` strings, templates allowed), optional `eol = "lf"` (default CRLF). Written when a server is created.
+- `[[backup]]`: `path`, `label`. `[[log]]`: `kind = "dir" | "file"`, `path`, `label`.
+
+## Templates
+
+`{key}` is replaced by a field, port, or built-in value (`name`, `installDir`, `steamCmdExe`, `slug`). `{{` and `}}` are literal braces. There is no shell: the result is an argv array, so quotes, spaces and `%` in a value need no escaping and cannot change what runs. Control characters are stripped from text and password values.
+
+## Not covered yet (needs a step type, see S1 stage note)
+
+SteamCMD workshop or mod download, web installs, copy-if-missing, in-place ini edits, generated secrets, computed values (`derive`), nested conditions. A game that needs one of these stays on its JS definition until the step type exists; note it in `games/UNCONVERTED.md`.
+
+## Parity
+
+`tests/unit/packsParity.test.js` runs every pack against its old JS definition: argv equals the old start script's command line (parsed with Windows rules, via `deriveLaunch`), config file bytes are identical. Extra settings and variants for a game go in `games/parity/<id>.json` as `{ "base": {...}, "variants": [{...}] }`.

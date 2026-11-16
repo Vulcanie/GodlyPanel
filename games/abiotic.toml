@@ -1,0 +1,134 @@
+schema = 1
+
+[game]
+id = "abiotic"
+name = "Abiotic Factor"
+type = "abiotic"
+method = "process"
+
+[install]
+steam_app_id = "2857200"
+store_app_id = "427410"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+[[field]]
+key = "adminPassword"
+type = "password"
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 24
+default = 6
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 8950
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 8952
+proto = "udp"
+
+[launch]
+cwd = "AbioticFactor/Binaries/Win64"
+args = [
+  "-log",
+  "-useperfthreads",
+  "-MaxServerPlayers={maxPlayers}",
+  "-PORT={port}",
+  "-QueryPort={queryPort}",
+  "-SteamServerName={sessionName}",
+  "-WorldSaveName=Cascade",
+  "-SandboxIniPath=Config/WindowsServer/SandboxSettings.ini",
+]
+args_if = [
+  { when = "serverPassword", arg = "-ServerPassword={serverPassword}" },
+  { when = "adminPassword", arg = "-AdminPassword={adminPassword}" },
+]
+
+[launch.windows]
+exe = "AbioticFactorServer-Win64-Shipping.exe"
+
+[[config_file]]
+path = "AbioticFactor/Saved/Config/WindowsServer/SandboxSettings.ini"
+kind = "ini"
+section = "SandboxSettings"
+
+[config_file.defaults]
+GameDifficulty = "1"
+HardcoreMode = "False"
+LootRespawnEnabled = "False"
+PowerSocketsOffAtNight = "True"
+DayNightCycleState = "0"
+DayNightCycleSpeedMultiplier = "1.0"
+WeatherFrequency = "3"
+SinkRefillRate = "1.0"
+FoodSpoilSpeedMultiplier = "1.0"
+RefrigerationEffectivenessMultiplier = "1.0"
+EnemySpawnRate = "1.0"
+EnemyHealthMultiplier = "1.0"
+EnemyPlayerDamageMultiplier = "1.0"
+EnemyDeployableDamageMultiplier = "1.0"
+DamageToAlliesMultiplier = "0.5"
+HungerSpeedMultiplier = "1.0"
+ThirstSpeedMultiplier = "1.0"
+FatigueSpeedMultiplier = "1.0"
+ContinenceSpeedMultiplier = "1.0"
+DetectionSpeedMultiplier = "1.0"
+BonusPerkPoints = "0"
+PlayerXPGainMultiplier = "1.0"
+ItemStackSizeMultiplier = "1.0"
+ItemWeightMultiplier = "1.0"
+ItemDurabilityMultiplier = "1.0"
+DurabilityLossOnDeathMultiplier = "0.1"
+ShowDeathMessages = "True"
+AllowRecipeSharing = "True"
+AllowPagers = "True"
+AllowTransmog = "True"
+DisableResearchMinigame = "False"
+DeathPenalties = "1"
+FirstTimeStartingWeapon = "0"
+HostAccessPlayerCorpses = "True"
+StorageByTag = "True"
+StructuralSupportLimit = "5"
+AllowCharacterReset = "True"
+BridgeSupports = "2"
+HomeWorlds = "True"
+InvisibleRadiation = "False"
+BaseInventorySize = "12"
+TaintedSinkWater = "False"
+RadiationDealsDamage = "False"
+PlayerFurnitureDestruction = "False"
+AllowIronMode = "True"
+EnemyAccuracy = "2"
+ApocalypticAbilities = "False"
+MaximizeEnemySpawns = "False"
+
+[[backup]]
+path = "AbioticFactor/Saved/SaveGames"
+label = "Saved worlds and admin list"
+
+[[backup]]
+path = "AbioticFactor/Saved/Config/WindowsServer/SandboxSettings.ini"
+label = "World rules (sandbox settings)"
+
+[[log]]
+kind = "dir"
+path = "AbioticFactor/Saved/Logs"
+label = "Game log"
