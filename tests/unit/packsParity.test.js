@@ -85,7 +85,10 @@ describe("game packs match their old definitions", { skip: !onWindows && "reads 
 				const exeName = pack.launch.windows?.exe ?? pack.launch.exe;
 				fs.mkdirSync(path.dirname(path.join(cwd, exeName)), { recursive: true });
 					fs.writeFileSync(path.join(cwd, exeName), "");
+				const generated = (pack.field ?? []).filter((x) => x.generate).map((x) => x.key);
 				for (const variant of [...VARIANTS, ...extras.variants]) {
+					// A generated secret is random when left empty, so old and new cannot be byte-compared; skip those variants.
+					if (generated.some((k) => !{ ...BASE, ...(extras.base ?? {}), ...variant }[k])) continue;
 					const raw = { ...BASE, ...(extras.base ?? {}), ...variant, installDir: dir, steamCmdExe: "C:\\steamcmd\\steamcmd.exe", slug: "my-lab-server", instanceSlug: "my-lab-server" };
 					const p = { ...raw, installLayoutRoot: old.installLayoutRoot, startScriptFilename: old.buildStartScriptFilename?.(raw) };
 					const scriptPath = path.join(dir, p.startScriptFilename);

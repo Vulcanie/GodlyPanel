@@ -1,24 +1,25 @@
 # Games still on JS definitions
 
-71 of 88 games have packs. The 17 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are already expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
+79 of 88 games have packs. The 9 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
 
-## Install-time steps (pack data validated, executor not built)
+## Unconverted
 
-| Feature | Games |
+| Game | Blocker |
 |---|---|
-| copy-if-missing | humanitz, motortown, wreckfest, wurmunlimited, soulmask (also DLL copy) |
-| in-place ini edit | killingfloor, redorchestra, squad (also Workshop download) |
-| random secret (`generate`, now supported) | icarus, soulmask |
-| SteamCMD `app_set_config` mod / Workshop collection | hlds, garrysmod, l4d2 |
-| web or zip install, hash checks | minecraft-vanilla, terraria, terraria-vanilla |
-| install branch (`-beta`) | theisle (evrima) |
+| wurmunlimited | folder copy conditioned on an enum value (world seeding) |
+| squad | Workshop download step, sectionless `Server.cfg` patching |
+| hlds, garrysmod, l4d2 | SteamCMD `app_set_config` mod / Workshop collection |
+| minecraft-vanilla, terraria, terraria-vanilla | web or zip install, hash checks |
+| theisle | install branch (`-beta`) beyond `[install] branch` plus its install flow |
 
-## Other
+## Converted but executor pending
 
-killingfloor2: `start ... /D` line unreadable by the parity harness (pack itself expressible).
+Packs carrying `[[install_step]]` (copy_if_missing: humanitz, motortown, wreckfest, soulmask incl. DLLs; ini_set: killingfloor, redorchestra). Wreckfest copies once at install, the old code copied per start.
 
 ## Known deviations in converted packs
 
+- killingfloor, killingfloor2: no port range check, no window title; kf2 invalid mapCode throws (old code fell back).
+- Port relations (motortown `queryPort >= port + 2`) and ports derived from another port are not enforced.
 - Telnet save-on-stop hook (`telnetSaveCommand`: empyrion `saveandexit 0`, soulmask `saveworld 1`) is not expressible; the launcher or schema needs a stop-hook field before Stop is safe for these.
 - eco, starbound, unturned, medievalengineers, spaceengineers, empyrion: port range checks and some name refusals become fallbacks; unturned drops the path-length warning and name minimum; xml filter escapes apostrophes (`&apos;`); added form fields maxPlayers/worldName where the old code read an undeclared setting.
 - Ports declare one proto (atlas, colonysurvival are TCP+UDP in the old defs).

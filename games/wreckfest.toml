@@ -1,0 +1,58 @@
+schema = 1
+
+[game]
+id = "wreckfest"
+name = "Wreckfest"
+type = "wreckfest"
+method = "process"
+process_name = "Wreckfest_x64.exe"
+launch_options = "false"
+
+[install]
+steam_app_id = "361580"
+store_app_id = "228380"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 33540
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 33542
+proto = "udp"
+
+[[port]]
+key = "steamPort"
+label = "Steam Port (UDP)"
+default = 33544
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-s", "server_config=server_config.cfg", "-server_set", "game_port={port}", "query_port={queryPort}", "steam_port={steamPort}"]
+
+[launch.windows]
+exe = "Wreckfest_x64.exe"
+
+[[install_step]]
+type = "copy_if_missing"
+from = "initial_server_config.cfg"
+to = "server_config.cfg"
+
+[[backup]]
+path = "server_config.cfg"
+label = "Server settings"
+
+[[backup]]
+path = "savestemp"
+label = "Save data"
+
+[[log]]
+kind = "file"
+path = "log.txt"
+label = "Server log"

@@ -1,0 +1,53 @@
+schema = 1
+
+[game]
+id = "humanitz"
+name = "HumanitZ"
+type = "humanitz"
+method = "process"
+process_name = "HumanitZServer.exe"
+launch_options = "false"
+
+[install]
+steam_app_id = "2728330"
+store_app_id = "1766060"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27090
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Query Port (UDP)"
+default = 27092
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-log", "-port={port}", "-queryport={queryPort}"]
+
+[launch.windows]
+exe = "HumanitZServer.exe"
+
+[[install_step]]
+type = "copy_if_missing"
+from = "HumanitZServer/REF_GameServerSettings.ini"
+to = "HumanitZServer/GameServerSettings.ini"
+
+[[backup]]
+path = "HumanitZServer/Saved"
+label = "Saved worlds and settings"
+exclude = ["Logs"]
+
+[[backup]]
+path = "HumanitZServer/GameServerSettings.ini"
+label = "Server settings"
+
+[[log]]
+kind = "file"
+path = "HumanitZServer/Saved/Logs/HumanitZServer.log"
+label = "Server log"

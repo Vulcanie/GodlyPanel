@@ -1,0 +1,10 @@
+{
+  "base": {},
+  "variants": [
+    { "mapCode": "bad map" },
+    { "mapCode": "KF-BioticsLab.ROM" },
+    { "mapCode": "x.rom.rom" },
+    { "mapCode": "  KF-Stalingrad  " },
+    { "mapCode": "   " }
+  ]
+}

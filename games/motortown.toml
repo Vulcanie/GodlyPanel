@@ -1,0 +1,52 @@
+schema = 1
+
+[game]
+id = "motortown"
+name = "Motor Town: Behind The Wheel"
+type = "motortown"
+method = "process"
+process_name = "MotorTownServer-Win64-Shipping.exe"
+launch_options = "false"
+
+[install]
+steam_app_id = "2223650"
+store_app_id = "1369670"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Game Port (TCP and UDP)"
+default = 9600
+proto = ["tcp", "udp"]
+
+[[port]]
+key = "queryPort"
+label = "Steam Query Port (UDP)"
+default = 9602
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["Jeju_World?listen?", "-server", "-log", "-useperfthreads", "-Port={port}", "-QueryPort={queryPort}"]
+
+[launch.windows]
+exe = "MotorTown/Binaries/Win64/MotorTownServer-Win64-Shipping.exe"
+
+[[install_step]]
+type = "copy_if_missing"
+from = "DedicatedServerConfig_Sample.json"
+to = "DedicatedServerConfig.json"
+
+[[backup]]
+path = "DedicatedServerConfig.json"
+label = "Server settings"
+
+[[backup]]
+path = "MotorTown/Saved/SaveGames"
+label = "Saved worlds"
+
+[[log]]
+kind = "dir"
+path = "MotorTown/Saved/Logs"
+label = "Server log"

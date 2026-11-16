@@ -1,0 +1,78 @@
+schema = 1
+
+[game]
+id = "redorchestra"
+name = "Red Orchestra: Ostfront 41-45"
+type = "redorchestra"
+method = "process"
+process_name = "ucc.exe"
+launch_options = "false"
+
+[install]
+steam_app_id = "223240"
+store_app_id = "1200"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Red Orchestra Server"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map file (such as RO-Konigsplatz)"
+type = "text"
+default = "RO-Konigsplatz"
+replace = { pattern = '[.][Rr][Oo][Mm]$', with = "" }
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 7757
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["server", "{mapCode}.rom?game=ROEngine.ROTeamGame", "-log=ServerLog.log"]
+
+[launch.windows]
+exe = "system/ucc.exe"
+
+# The panel writes the port, the name and the join password into the game's own settings file (system\RedOrchestra.ini): created
+# with just these when it is missing, otherwise only these three values change. Same order as the old patchInstalledConfig.
+[[install_step]]
+type = "ini_set"
+path = "system/RedOrchestra.ini"
+section = "URL"
+set = { Port = "{port}" }
+
+[[install_step]]
+type = "ini_set"
+path = "system/RedOrchestra.ini"
+section = "Engine.GameReplicationInfo"
+set = { ServerName = "{sessionName}" }
+
+[[install_step]]
+type = "ini_set"
+path = "system/RedOrchestra.ini"
+section = "Engine.AccessControl"
+set = { GamePassword = "{serverPassword}" }
+
+[[backup]]
+path = "system/RedOrchestra.ini"
+label = "Server settings (RedOrchestra.ini, with the map list)"
+
+[[log]]
+kind = "file"
+path = "system/ServerLog.log"
+label = "Server log"

@@ -254,20 +254,26 @@ function parseStart(line, tokens, cwd, state, scriptDir, scriptPath, depth) {
 	let priority;
 	let launchCwd = cwd;
 
-	// start's own flags.
-	while (i < tokens.length && tokens[i].raw.startsWith("/")) {
-		const flag = tokens[i].raw.toLowerCase();
-		if (flag === "/d") {
-			launchCwd = path.resolve(cwd, unquote(expand(tokens[i + 1].raw, state.env, scriptDir)));
-			i += 2;
-			continue;
+	// start's own flags; they may also follow the quoted window title.
+	const readFlags = () => {
+		while (i < tokens.length && tokens[i].raw.startsWith("/")) {
+			const flag = tokens[i].raw.toLowerCase();
+			if (flag === "/d") {
+				launchCwd = path.resolve(cwd, unquote(expand(tokens[i + 1].raw, state.env, scriptDir)));
+				i += 2;
+				continue;
+			}
+			if (PRIORITY_FLAGS[flag]) priority = PRIORITY_FLAGS[flag];
+			if (flag === "/wait") throw new Unsupported("waits for the server to exit (start /wait)");
+			i += 1;
 		}
-		if (PRIORITY_FLAGS[flag]) priority = PRIORITY_FLAGS[flag];
-		if (flag === "/wait") throw new Unsupported("waits for the server to exit (start /wait)");
-		i += 1;
-	}
+	};
+	readFlags();
 	// The first quoted argument is the window title, when something follows it.
-	if (i < tokens.length - 1 && tokens[i].raw.startsWith('"')) i += 1;
+	if (i < tokens.length - 1 && tokens[i].raw.startsWith('"')) {
+		i += 1;
+		readFlags();
+	}
 	if (i >= tokens.length) throw new Unsupported("has a start command with no program");
 
 	const exeToken = tokens[i];

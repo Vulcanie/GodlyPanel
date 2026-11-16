@@ -1,0 +1,82 @@
+schema = 1
+
+[game]
+id = "killingfloor"
+name = "Killing Floor"
+type = "killingfloor"
+method = "process"
+process_name = "ucc.exe"
+launch_options = "false"
+
+[install]
+steam_app_id = "215350"
+store_app_id = "1250"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Killing Floor Server"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map file (such as KF-BioticsLab.rom)"
+type = "text"
+default = "KF-BioticsLab"
+replace = { pattern = '[.][Rr][Oo][Mm]$', with = "" }
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 7707
+proto = "udp"
+
+[[implicit_port]]
+offset = 1
+label = "the game's second port, beside the Game Port (7708 in the dossier)"
+
+[launch]
+cwd = "System"
+args = ["server", "{mapCode}.rom?game=KFmod.KFGameType?VACSecured=true?MaxPlayers=6", "-log=server.log"]
+
+[launch.windows]
+exe = "ucc.exe"
+
+# The panel writes the port, the name and the password into the game's settings file (System\KillingFloor.ini). The game makes
+# that file on its first run; when it is missing these three settings create it, otherwise only these three values change.
+[[install_step]]
+type = "ini_set"
+path = "System/KillingFloor.ini"
+section = "URL"
+set = { Port = "{port}" }
+
+[[install_step]]
+type = "ini_set"
+path = "System/KillingFloor.ini"
+section = "Engine.GameReplicationInfo"
+set = { ServerName = "{sessionName}" }
+
+[[install_step]]
+type = "ini_set"
+path = "System/KillingFloor.ini"
+section = "Engine.AccessControl"
+set = { GamePassword = "{serverPassword}" }
+
+[[backup]]
+path = "System/KillingFloor.ini"
+label = "Server settings (KillingFloor.ini)"
+
+[[log]]
+kind = "file"
+path = "System/server.log"
+label = "Server log"

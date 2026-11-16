@@ -1,0 +1,174 @@
+schema = 1
+
+[game]
+id = "soulmask"
+name = "Soulmask"
+type = "soulmask"
+method = "process"
+process_name = "WSServer-Win64-Shipping.exe"
+launch_options = "true"
+
+[install]
+steam_app_id = "3017310"
+store_app_id = "2646460"
+shared = false
+layout_root = ""
+
+# The old launch line wrapped these values in double quotes, where a quote cannot be escaped: quotes were dropped, a trailing backslash
+# too (it would swallow the closing quote). The pack applies the same cleaning.
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list)"
+type = "text"
+default_from = "name"
+replace = [
+  { pattern = '"', with = "" },
+  { pattern = '\\+$', with = "" },
+]
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "enum"
+values = ["Level01_Main", "DLC_Level01_Main"]
+default = "Level01_Main"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (empty for an open server)"
+type = "password"
+replace = [
+  { pattern = '"', with = "" },
+  { pattern = '\\+$', with = "" },
+]
+
+# Made when empty, once, when the server is created (12 characters), so the admin commands are never open.
+[[field]]
+key = "adminPassword"
+label = "Admin Password (in the game press ~ and type: gm key followed by this password)"
+type = "password"
+generate = 12
+replace = [
+  { pattern = '"', with = "" },
+  { pattern = '\\+$', with = "" },
+]
+
+# The old launch line read this value (default 20, 1 to 9999; anything else gives 20); it was not in the form, so it is declared here.
+[[field]]
+key = "maxPlayers"
+label = "Max Players"
+type = "int"
+min = 1
+max = 9999
+overflow = "default"
+default = 20
+
+# Steam Workshop mods: -mod="id,id" on the line, only when the field is filled.
+[[field]]
+key = "mods"
+label = "Steam Workshop mod ids or links, comma-separated (optional). The server downloads them when it starts; every player must subscribe to the same mods."
+type = "ids"
+max_items = 100
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 8777
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 8779
+proto = "udp"
+
+# The local text console, reachable from this PC only. The old panel used it to save before a stop: that stop hook is not in the schema.
+[[port]]
+key = "echoPort"
+label = "Console Port (TCP, this PC only)"
+default = 18888
+proto = "tcp"
+
+# -pve is the mode the wiki's examples use. -serverpm=2 turns the ban list on: without it every permission list is off after a restart.
+[launch]
+cwd = ""
+args = [
+  "{mapCode}",
+  "-log",
+  "-server",
+  "-UTF8Output",
+  "-PORT={port}",
+  "-QueryPort={queryPort}",
+  "-EchoPort={echoPort}",
+  "-forcepassthrough",
+  "-SteamServerName={sessionName}",
+  "-MaxPlayers={maxPlayers}",
+  { when = "serverPassword", arg = "-PSW={serverPassword}" },
+  "-adminpsw={adminPassword}",
+  "-pve",
+  "-saving=600",
+  "-backup=900",
+  "-serverpm=2",
+]
+args_if = [
+  { when = "mods", arg = "-mod={mods}" },
+]
+
+[launch.env]
+SteamAppId = "2646460"
+
+[launch.windows]
+exe = "WS/Binaries/Win64/WSServer-Win64-Shipping.exe"
+
+# The three Steam DLLs the guides copy next to the Shipping program (its Steam side will not start without them).
+[[install_step]]
+type = "copy_if_missing"
+from = "steamclient64.dll"
+to = "WS/Binaries/Win64/steamclient64.dll"
+
+[[install_step]]
+type = "copy_if_missing"
+from = "tier0_s64.dll"
+to = "WS/Binaries/Win64/tier0_s64.dll"
+
+[[install_step]]
+type = "copy_if_missing"
+from = "vstdlib_s64.dll"
+to = "WS/Binaries/Win64/vstdlib_s64.dll"
+
+[[backup]]
+path = "WS/Saved/Worlds"
+label = "Saved worlds"
+
+[[backup]]
+path = "WS/Saved/GameplaySettings"
+label = "Gameplay settings (GameXishu.json)"
+
+[[backup]]
+path = "WS/Saved/Config/WindowsServer/Engine.ini"
+label = "Engine.ini"
+
+[[backup]]
+path = "WS/Saved/BlackAccountList.txt"
+label = "Banned accounts"
+
+[[backup]]
+path = "WS/Saved/WhiteAccountList.txt"
+label = "Allowed accounts"
+
+[[backup]]
+path = "WS/Saved/BlackIPList.txt"
+label = "Banned IP addresses"
+
+[[backup]]
+path = "WS/Saved/WhiteIPList.txt"
+label = "Allowed IP addresses"
+
+[[backup]]
+path = "WS/Saved/BanSpeek.txt"
+label = "Muted players"
+
+[[log]]
+kind = "dir"
+path = "WS/Saved/Logs"
+label = "Game log"

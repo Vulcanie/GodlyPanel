@@ -1,0 +1,15 @@
+{
+  "base": {},
+  "variants": [
+    { "mapCode": "DLC_Level01_Main" },
+    { "mapCode": "bogus" },
+    { "maxPlayers": 10000 },
+    { "maxPlayers": 0 },
+    { "maxPlayers": "abc" },
+    { "mods": "123456,234567" },
+    { "serverPassword": "pa\"ss" },
+    { "sessionName": "x\\" },
+    { "sessionName": "quote\"and%pct" },
+    { "adminPassword": "a\"b" }
+  ]
+}

@@ -1,0 +1,118 @@
+schema = 1
+
+[game]
+id = "icarus"
+name = "Icarus"
+type = "icarus"
+method = "gamedig"
+process_name = "IcarusServer-Win64-Shipping.exe"
+launch_options = "true"
+
+[install]
+steam_app_id = "2089300"
+store_app_id = "1149460"
+shared = false
+layout_root = ""
+
+# Shown in the server browser and used as -SteamServerName=. The old code cleaned it instead of refusing it: quotes, percent signs and
+# characters cmd acts on are removed, spaces collapsed, and the name cut to 64 characters. A cleaned empty name falls back to the
+# panel's name, then to "Icarus Server".
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser, 64 characters at most)"
+type = "text"
+default_from = "name"
+default = "Icarus Server"
+clean_default = true
+strip = '[\u0000-\u001f"%&|<>^]'
+replace = [
+  { pattern = '^([\s\S]{64})[\s\S]*$', with = "$1" },
+  { pattern = '\s+$', with = "" },
+]
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+# Written to the settings file as the join password. Not on the launch line.
+[[field]]
+key = "adminPassword"
+label = "Admin Password (type /AdminLogin followed by it in the game's chat to become admin)"
+type = "password"
+# Left empty, anyone could type /AdminLogin and become admin, so a random one is made when the server is created (12 characters).
+generate = 12
+
+# The old config writer read this value (default 8, no upper limit); it was not in the form, so it is declared here.
+[[field]]
+key = "maxPlayers"
+label = "Max Players (1 to 8 is what the official page documents)"
+type = "int"
+min = 1
+default = 8
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 17777
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 17779
+proto = "udp"
+
+# -Log shows the log window. No -CreateProspect: the server waits in its lobby (or resumes the last world, as the settings file says)
+# and players pick or create a world there.
+[launch]
+cwd = ""
+args = [
+  "-Log",
+  "-SteamServerName={sessionName}",
+  "-PORT={port}",
+  "-QueryPort={queryPort}",
+]
+
+[launch.windows]
+exe = "Icarus/Binaries/Win64/IcarusServer-Win64-Shipping.exe"
+
+# The official 12-key template with this server's details in it. Written when the server is created.
+[[config_file]]
+path = "Icarus/Saved/Config/WindowsServer/ServerSettings.ini"
+kind = "ini"
+section = "/Script/Icarus.DedicatedServerSettings"
+
+[config_file.defaults]
+SessionName = "{sessionName}"
+JoinPassword = "{serverPassword}"
+MaxPlayers = "{maxPlayers}"
+AdminPassword = "{adminPassword}"
+ShutdownIfNotJoinedFor = "300.000000"
+ShutdownIfEmptyFor = "300.000000"
+AllowNonAdminsToLaunchProspects = "True"
+AllowNonAdminsToDeleteProspects = "False"
+LoadProspect = ""
+CreateProspect = ""
+ResumeProspect = "True"
+LastProspectName = ""
+
+[[backup]]
+path = "Icarus/Saved/PlayerData/DedicatedServer/Prospects"
+label = "Saved worlds (prospects)"
+
+[[backup]]
+path = "Icarus/Saved/Config/WindowsServer"
+label = "Server settings"
+
+[[backup]]
+path = "Icarus/Saved/PlayerBanList.txt"
+label = "Ban list"
+
+[[backup]]
+path = "Icarus/Saved/AdminWhitelist.txt"
+label = "Admin list"
+
+[[log]]
+kind = "dir"
+path = "Icarus/Saved/Logs"
+label = "Game log"

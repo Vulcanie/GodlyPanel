@@ -1,0 +1,48 @@
+schema = 1
+
+[game]
+id = "killingfloor2"
+name = "Killing Floor 2"
+type = "killingfloor2"
+method = "process"
+process_name = "KFServer.exe"
+launch_options = "false"
+
+[install]
+steam_app_id = "232130"
+store_app_id = "232090"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "mapCode"
+label = "Map (BioticsLab: kf-bioticslab)"
+type = "text"
+default = "kf-bioticslab"
+choices = ["kf-bioticslab"]
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 7811
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP, the Steam server query)"
+default = 7813
+proto = "udp"
+
+[launch]
+cwd = "Binaries/Win64"
+args = ["{mapCode}?Port={port}?QueryPort={queryPort}"]
+
+[launch.windows]
+exe = "KFServer.exe"
+
+# Nothing is written when the server is created: the game writes its own settings on its first start, and the name and password
+# are set in the Settings tab after that (KFGame\Config\PCServer-KFGame.ini). No log file is listed: the dossier names none.
+[[backup]]
+path = "KFGame/Config"
+label = 'Server settings (KFGame\Config)'
