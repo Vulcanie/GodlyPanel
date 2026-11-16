@@ -81,3 +81,17 @@ label = "Server settings and ban lists"
 kind = "file"
 path = "cstrike/console.log"
 label = "Console log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "de_dust2", label = "Dust II (de_dust2)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 240). Valve says one is only needed if the server stops with error 18 or 106."
+type = "text"

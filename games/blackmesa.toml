@@ -66,3 +66,22 @@ lines = [
 [[backup]]
 path = "bms/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "dm_bounce", label = "dm_bounce" },
+  { code = "dm_chopper", label = "dm_chopper" },
+  { code = "dm_crossfire", label = "dm_crossfire" },
+  { code = "dm_gasworks", label = "dm_gasworks" },
+  { code = "dm_lambdabunker", label = "dm_lambdabunker" },
+  { code = "dm_power", label = "dm_power" },
+  { code = "dm_stack", label = "dm_stack" },
+  { code = "dm_stalkyard", label = "dm_stalkyard" },
+  { code = "dm_subtransit", label = "dm_subtransit" },
+  { code = "dm_undertow", label = "dm_undertow" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

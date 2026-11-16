@@ -45,3 +45,10 @@ lines = [
 [[backup]]
 path = "ageofchivalry/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

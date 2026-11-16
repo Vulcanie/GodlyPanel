@@ -72,3 +72,18 @@ label = "Server settings (UDKGame Config folder)"
 [[backup]]
 path = "UDKGame/CookedSDK"
 label = "Mod files (CookedSDK folder)"
+
+[ui]
+fields = ["sessionName", "adminPassword", "mapCode"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (lets you run admin commands in the game; required)"
+type = "text"
+
+[ui.field_meta.mapCode]
+label = "Map (the map's file name, such as AOCFFA-Arena3_p)"
+type = "text"

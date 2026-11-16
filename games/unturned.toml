@@ -147,3 +147,25 @@ exclude = ["*/Workshop/Steam"]
 kind = "dir"
 path = "Logs"
 label = "Server logs"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt", "mods"]
+map_choices = [
+  { code = "PEI", label = "PEI" },
+  { code = "Washington", label = "Washington" },
+  { code = "Yukon", label = "Yukon" },
+  { code = "Russia", label = "Russia" },
+  { code = "Germany", label = "Germany" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list, 5 to 50 characters)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers for app 304930). Without one the game does not list the server in the Internet server list."
+type = "text"
+
+[ui.field_meta.mods]
+label = "Steam Workshop file ids or links, comma-separated (optional). Players download them when they join. Keep this server's folder path short: long paths break Workshop maps (the panel warns above about 90 characters)."
+type = "text"

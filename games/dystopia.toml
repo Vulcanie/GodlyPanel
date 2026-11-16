@@ -59,3 +59,13 @@ lines = [
 [[backup]]
 path = "dystopia/cfg"
 label = "Server settings and map list"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "dys_vaccine", label = "dys_vaccine (the guide's example)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

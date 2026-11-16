@@ -26,7 +26,7 @@ type = "password"
 
 [[port]]
 key = "port"
-label = "Game Port (UDP; the next port up is kept free too)"
+label = "Game Port (UDP; the next port up is kept free too; see the notes on the game port)"
 default = 25956
 proto = "udp"
 
@@ -49,3 +49,14 @@ args_if = [
 
 [launch.windows]
 exe = "BattalionServer.exe"
+
+[ui]
+fields = ["sessionName", "adminPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser, 60 characters at most)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (optional; lets a player use the in-game admin login; 20 characters at most)"
+type = "text"

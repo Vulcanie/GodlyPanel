@@ -85,3 +85,24 @@ label = "Custom maps added by hand"
 kind = "file"
 path = "hl2mp/console.log"
 label = "Console log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "dm_lockdown", label = "Lockdown (dm_lockdown)" },
+  { code = "dm_overwatch", label = "Overwatch (dm_overwatch)" },
+  { code = "dm_powerhouse", label = "Powerhouse (dm_powerhouse)" },
+  { code = "dm_resistance", label = "Resistance (dm_resistance)" },
+  { code = "dm_runoff", label = "Runoff (dm_runoff)" },
+  { code = "dm_steamlab", label = "Steamlab (dm_steamlab)" },
+  { code = "dm_underpass", label = "Underpass (dm_underpass)" },
+  { code = "halls3", label = "Halls 3 (halls3)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 320). Valve says one is only needed if the server stops with error 18 or 106."
+type = "text"

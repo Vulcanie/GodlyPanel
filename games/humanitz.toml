@@ -51,3 +51,6 @@ label = "Server settings"
 kind = "file"
 path = "HumanitZServer/Saved/Logs/HumanitZServer.log"
 label = "Server log"
+
+[ui]
+fields = []

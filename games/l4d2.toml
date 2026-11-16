@@ -108,3 +108,34 @@ label = "Console log"
 kind = "dir"
 path = "left4dead2/logs"
 label = "Game log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt", "mods"]
+map_choices = [
+  { code = "c1m1_hotel", label = "Dead Center (c1m1_hotel)" },
+  { code = "c2m1_highway", label = "Dark Carnival (c2m1_highway)" },
+  { code = "c3m1_plankcountry", label = "Swamp Fever (c3m1_plankcountry)" },
+  { code = "c4m1_milltown_a", label = "Hard Rain (c4m1_milltown_a)" },
+  { code = "c5m1_waterfront", label = "The Parish (c5m1_waterfront)" },
+  { code = "c6m1_riverbank", label = "The Passing (c6m1_riverbank)" },
+  { code = "c7m1_docks", label = "The Sacrifice (c7m1_docks)" },
+  { code = "c8m1_apartments", label = "No Mercy (c8m1_apartments)" },
+  { code = "c9m1_alleys", label = "Crash Course (c9m1_alleys)" },
+  { code = "c10m1_caves", label = "Death Toll (c10m1_caves)" },
+  { code = "c11m1_greenhouse", label = "Dead Air (c11m1_greenhouse)" },
+  { code = "c12m1_hilltop", label = "Blood Harvest (c12m1_hilltop)" },
+  { code = "c13m1_alpinecreek", label = "Cold Stream (c13m1_alpinecreek)" },
+  { code = "c14m1_junkyard", label = "The Last Stand (c14m1_junkyard)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 550). Third-party guides say the server works without one; with one it can be listed and use VAC."
+type = "text"
+
+[ui.field_meta.mods]
+label = "Steam Workshop addon ids or links (optional, separated by commas). Each must be a public addon, not a collection; they are downloaded once, now. Every player needs the same addons."
+type = "text"

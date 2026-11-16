@@ -65,3 +65,13 @@ lines = [
 [[backup]]
 path = "empires/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "con_district402", label = "con_district402" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

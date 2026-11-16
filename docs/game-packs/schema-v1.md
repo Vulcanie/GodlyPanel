@@ -39,6 +39,7 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 
 - **`[install.web]`** (`resolver` = `mojangServerJar | terrariaServerZip`, `version`, `label`, `kind` = `file | zip`, `file_name` for `file`, `expect` list, and `[[install.web.extra]]` entries with `label`, `why`, `hosts`, `url`, `kind`, `bytes`, `sha256`, `signer`, `pick` regex, `expect`, `into`): a download the person must agree to before it runs. `webInstallFromPack(pack)` builds the template-shaped `webInstall` the panel already uses; the resolver fixes the allowed hosts. **`game.requires_eula`** asks for the EULA tick before creation.
 - **`[[port]]` `min` / `max`**: a port outside the range throws (minecraft-vanilla: 1 to 65534).
+- **`[ui]`** (optional; feeds `GET /templates` through `listingFromPack`, and a pack without it is listed from its old JS definition): `fields` (ordered list of field keys the create form shows), `session_is_address` (bool), `map_choices` (list of `{ code, label }`), and `[ui.field_meta.<key>]` with `label` and `type` (the form control, e.g. `text`, `checkbox`). Ports in the listing come from `[[port]]` (`key`, `label`, `default`); `[[implicit_port]]` entries, including `precaution = true`, become the listing's `implicitPorts`. The web-install label and hosts come from `[install.web]`. `tests/unit/packsListing.test.js` checks the pack listing equals the JS listing for every game that has a `[ui]`.
 
 ## Not covered yet
 

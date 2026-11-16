@@ -70,3 +70,13 @@ lines = [
 [[backup]]
 path = "cstrike/server.cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "de_dust2", label = "Dust II (de_dust2)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

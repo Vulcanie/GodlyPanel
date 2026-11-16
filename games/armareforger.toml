@@ -161,3 +161,18 @@ label = "Game log"
 kind = "dir"
 path = "profile/logs"
 label = "Game log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "adminPassword", "scenarioId"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser, up to 100 characters)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (type #login <password> in the in-game chat to get admin rights; no spaces)"
+type = "text"
+
+[ui.field_meta.scenarioId]
+label = "Scenario (optional; the scenario's .conf path, such as {ECC61978EDCC2B5A}Missions/23_Campaign.conf. Leave blank for that one. The -listScenarios launch option prints the list in the server log)"
+type = "text"

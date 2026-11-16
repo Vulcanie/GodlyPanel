@@ -41,3 +41,10 @@ label = "Server settings, admin and map lists"
 kind = "file"
 path = "serverlogs/log-Server.txt"
 label = "Server log"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list)"
+type = "text"

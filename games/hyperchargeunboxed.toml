@@ -30,3 +30,6 @@ args = ["Unboxed", "Garage?Game=WV", "-Port={port}", "-QueryPort={queryPort}"]
 
 [launch.windows]
 exe = "UnboxedServer.exe"
+
+[ui]
+fields = []

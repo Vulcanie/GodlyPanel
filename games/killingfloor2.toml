@@ -46,3 +46,9 @@ exe = "KFServer.exe"
 [[backup]]
 path = "KFGame/Config"
 label = 'Server settings (KFGame\Config)'
+
+[ui]
+fields = []
+map_choices = [
+  { code = "kf-bioticslab", label = "BioticsLab (kf-bioticslab)" },
+]

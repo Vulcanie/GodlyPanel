@@ -60,6 +60,7 @@ proto = "udp"
 [[implicit_port]]
 offset = 1
 label = "a companion port"
+precaution = true
 
 [[implicit_port]]
 offset = 2
@@ -173,3 +174,18 @@ label = "Server log"
 kind = "file"
 path = "data/DoNotStarveTogether/Cluster_1/Master/server_chat_log.txt"
 label = "Chat log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "clusterToken", "mods"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list). This version runs the overworld only, no Caves."
+type = "text"
+
+[ui.field_meta.clusterToken]
+label = "Klei cluster token (get one at accounts.klei.com: Games, Don't Starve Together, Game Servers). Leave empty to make an offline server for your own network."
+type = "text"
+
+[ui.field_meta.mods]
+label = "Steam Workshop mod ids or links, comma-separated (optional). Only mods the server runs; client-only mods are installed by each player."
+type = "text"

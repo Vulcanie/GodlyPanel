@@ -76,3 +76,17 @@ lines = [
 [[backup]]
 path = "dod/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "dod_anzio", label = "Anzio (dod_anzio)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (for the public server list, from steamcommunity.com/dev/managegameservers, game id 232290)"
+type = "text"

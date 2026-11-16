@@ -41,6 +41,10 @@ label = "Query Port (UDP)"
 default = 7880
 proto = "udp"
 
+[[implicit_port]]
+offset = 2
+label = "its TCP port"
+
 [launch]
 cwd = ""
 args = ["-log", "-port={port}", "-QueryPort={queryPort}", "-MaxPlayers={maxPlayers}"]
@@ -73,3 +77,10 @@ label = "Server settings and player lists"
 kind = "dir"
 path = "SCUM/Saved/Logs"
 label = "Game log"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

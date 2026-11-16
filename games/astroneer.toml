@@ -120,3 +120,26 @@ label = "Saved worlds"
 [[backup]]
 path = "Astro/Saved/Config/WindowsServer"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "ownerName", "ownerGuid", "publicIp"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser, 60 characters at most)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Server Password (letters, numbers, - and _ only; empty = anyone can join)"
+type = "text"
+
+[ui.field_meta.ownerName]
+label = "Owner's Steam name (required; spelled exactly as other players see it)"
+type = "text"
+
+[ui.field_meta.ownerGuid]
+label = "Owner's SteamID64 (17 digits; empty or 0 = filled in when the owner first joins)"
+type = "text"
+
+[ui.field_meta.publicIp]
+label = "Public IP address (required; the address players join with, without a port)"
+type = "text"

@@ -51,3 +51,10 @@ label = "Gametype configs"
 kind = "file"
 path = "basewf/wfconsole.log"
 label = "Server log"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list)"
+type = "text"

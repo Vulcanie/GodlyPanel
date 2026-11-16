@@ -112,3 +112,22 @@ label = "Addons added by hand"
 kind = "file"
 path = "garrysmod/console.log"
 label = "Console log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt", "mods"]
+map_choices = [
+  { code = "gm_construct", label = "gm_construct" },
+  { code = "gm_flatgrass", label = "gm_flatgrass" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Game Server Login Token (recommended, from steamcommunity.com/dev/managegameservers, app 4000). Without one the server ranks very low in the server list; an invalid one stops it from starting."
+type = "text"
+
+[ui.field_meta.mods]
+label = "Steam Workshop collection id or link (optional). The collection must be Public or Unlisted; the server downloads its addons every time it starts."
+type = "text"

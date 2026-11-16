@@ -15,7 +15,7 @@ Packs carrying `[[install_step]]` (workshop_download: l4d2; copy_if_missing: hum
 
 ## Known deviations in converted packs
 
-- minecraft-vanilla, terraria-vanilla: `[install.web]` and `requires_eula` are carried; the panel still runs the download from the JS template until the `/templates` listing reads packs.
+- minecraft-vanilla, terraria-vanilla: `[install.web]` and `requires_eula` are carried; the `/templates` listing now reads them from the pack, but creation still runs the download and install from the JS template.
 
 - killingfloor, killingfloor2: no port range check, no window title; kf2 invalid mapCode throws (old code fell back).
 - Port relations (motortown `queryPort >= port + 2`) and ports derived from another port are not enforced.

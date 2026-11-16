@@ -63,3 +63,10 @@ label = "Server config and saved worlds"
 kind = "file"
 path = "Data/MedievalEngineersDedicated.log"
 label = "Server log"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list; also names the world)"
+type = "text"

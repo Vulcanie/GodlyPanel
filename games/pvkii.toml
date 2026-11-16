@@ -66,3 +66,13 @@ lines = [
 [[backup]]
 path = "pvkii/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "bt_island", label = "bt_island (LinuxGSM's default map)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

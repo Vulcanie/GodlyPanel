@@ -69,3 +69,14 @@ label = "Game.ini and Engine.ini settings"
 kind = "file"
 path = "TheIsle/Saved/Logs/TheIsle.log"
 label = "Server log (startup and configuration errors)"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the in-game server browser)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Server Password (players type it to join; empty = anyone can join)"
+type = "text"

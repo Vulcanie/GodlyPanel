@@ -100,3 +100,10 @@ label = "Server log"
 [stop]
 telnet_port = "telnetPort"
 telnet_command = "saveandexit 0"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server name (shown in the server browser)"
+type = "text"

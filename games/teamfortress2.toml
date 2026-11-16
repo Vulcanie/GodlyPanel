@@ -79,3 +79,17 @@ label = "Server settings, map rotation and custom-content lists"
 kind = "file"
 path = "tf/console.log"
 label = "Console log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "ctf_2fort", label = "2Fort (ctf_2fort)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 440). Without it the server may not show in the public browser."
+type = "text"

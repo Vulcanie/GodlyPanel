@@ -76,3 +76,18 @@ label = "Server settings and mode settings"
 [[backup]]
 path = "game/csgo/addons"
 label = "Plugins and their settings (if any are installed)"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "de_dust2", label = "Dust II (de_dust2)" },
+  { code = "de_inferno", label = "Inferno (de_inferno)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 730). Without one the server is LAN-only and is not listed publicly."
+type = "text"

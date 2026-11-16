@@ -79,3 +79,18 @@ label = 'Server settings (Mordhau\Saved\Config\WindowsServer)'
 kind = "file"
 path = "Mordhau/Saved/Logs/Mordhau.log"
 label = "Game log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "adminPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser, 40 characters at most)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Join Password (optional; 20 characters at most)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (optional; lets a player use AdminLogin in the game; 20 characters at most)"
+type = "text"

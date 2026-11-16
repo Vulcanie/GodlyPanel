@@ -50,3 +50,10 @@ exe = "Hurtworld.exe"
 kind = "file"
 path = "gamelog.txt"
 label = "Server log"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

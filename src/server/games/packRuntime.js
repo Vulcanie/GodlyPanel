@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { buildInstallSteps, buildLaunch, buildStop, buildWarnings, loadAllPacks, resolveValues } from "./packs.js";
 import { runInstallSteps } from "./packInstall.js";
 import { mojangServerJar, terrariaServerZip } from "../services/webResolvers.js";
+import { implicitPortsOf } from "../data/portRules.js";
 
 // Packs ship in the repo's games/ folder (inside app.asar when packaged; plain fs reads work there).
 const GAMES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "games");
@@ -119,4 +120,30 @@ export function webInstallFromPack(pack) {
 /** Run the pack's install steps inside `installRoot`. */
 export function applyInstallSteps(plan, installRoot, log, extra = {}) {
 	return runInstallSteps(plan.steps, installRoot, { log, ...extra });
+}
+
+/**
+ * What GET /templates lists for a pack game: the same shape the JS definitions give (see serverCreationService.listTemplates).
+ * Needs the pack's [ui] table; returns null for a pack without one.
+ */
+export function listingFromPack(pack) {
+	const ui = pack?.ui;
+	if (!ui) return null;
+	const ports = (pack.port ?? []).map((p) => ({ key: p.key, label: p.label, default: p.default }));
+	const web = webInstallFromPack(pack);
+	return {
+		id: pack.game.id,
+		displayName: pack.game.name,
+		type: pack.game.type,
+		sharedInstall: Boolean(pack.install?.shared),
+		fields: ui.fields,
+		ports,
+		implicitPorts: ports.some((p) => p.key === "port") ? implicitPortsOf({ implicitPorts: pack.implicit_port ?? [] }) : [],
+		mapChoices: ui.map_choices ?? null,
+		fieldMeta: ui.field_meta ?? null,
+		requiresEula: Boolean(pack.game.requires_eula),
+		sessionIsAddress: Boolean(ui.session_is_address),
+		zipInstall: null,
+		webInstall: web ? { label: web.label, hosts: web.hosts } : null,
+	};
 }

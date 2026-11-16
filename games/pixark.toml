@@ -108,3 +108,18 @@ label = "Server settings"
 [[backup]]
 path = "ShooterGame/Saved/CubeServers"
 label = "Saved world and server data"
+
+[ui]
+fields = ["sessionName", "serverPassword", "adminPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Join Password (leave blank for a public server)"
+type = "password"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (for in-game admin commands)"
+type = "password"

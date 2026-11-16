@@ -107,6 +107,22 @@ function webInstallProblems(w) {
 	return bad;
 }
 
+/** [ui]: what the create-server form shows for this game (field order, labels, map list). */
+function uiProblems(ui) {
+	const bad = [];
+	if (!isObj(ui)) return ["[ui] must be a table"];
+	if (!(Array.isArray(ui.fields) && ui.fields.every((k) => typeof k === "string" && KEY_RE.test(k)))) bad.push("ui.fields must be a list of field keys");
+	if (ui.session_is_address !== undefined && typeof ui.session_is_address !== "boolean") bad.push("ui.session_is_address must be true or false");
+	if (ui.field_meta !== undefined) {
+		if (!isObj(ui.field_meta)) bad.push("ui.field_meta must be a table");
+		else for (const [k, m] of Object.entries(ui.field_meta)) if (!isObj(m) || typeof m.label !== "string" || typeof m.type !== "string") bad.push(`ui.field_meta.${k} needs a label and a type`);
+	}
+	if (ui.map_choices !== undefined) {
+		if (!(Array.isArray(ui.map_choices) && ui.map_choices.every((c) => isObj(c) && typeof c.code === "string" && typeof c.label === "string"))) bad.push("ui.map_choices must be a list of { code, label }");
+	}
+	return bad;
+}
+
 /** Validate a parsed pack. Returns the list of problems (empty when valid). */
 export function validatePack(pack) {
 	const bad = [];
@@ -321,6 +337,7 @@ export function validatePack(pack) {
 	for (const [i, p] of (pack.implicit_port ?? []).entries()) {
 		if (!Number.isInteger(p?.offset) || typeof p?.label !== "string") bad.push(`implicit_port[${i}] needs an integer offset and a label`);
 	}
+	if (pack.ui !== undefined) bad.push(...uiProblems(pack.ui));
 	for (const [i, w] of (pack.warning ?? []).entries()) {
 		if (!isObj(w)) bad.push(`warning[${i}] must be a table`);
 		else {

@@ -80,3 +80,17 @@ label = "Server settings and ban lists"
 [[backup]]
 path = "brainbread2/custom"
 label = "Custom maps and content"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "bbc_termoil", label = "bbc_termoil (the guide's example map)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 346330). Valve says one is only needed if the server stops with error 18 or 106."
+type = "text"

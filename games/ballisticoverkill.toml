@@ -57,3 +57,10 @@ lines = [
 [[backup]]
 path = "config.txt"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

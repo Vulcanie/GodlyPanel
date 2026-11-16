@@ -56,3 +56,6 @@ label = "Save data"
 kind = "file"
 path = "log.txt"
 label = "Server log"
+
+[ui]
+fields = []

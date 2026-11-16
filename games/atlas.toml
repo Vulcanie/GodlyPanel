@@ -66,3 +66,14 @@ lines = [
 path = "ShooterGame/Saved"
 label = "Settings and saved worlds"
 exclude = ["Logs"]
+
+[ui]
+fields = ["serverPassword", "adminPassword"]
+
+[ui.field_meta.serverPassword]
+label = "Join Password (leave blank for a public server)"
+type = "password"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (for in-game admin commands)"
+type = "password"

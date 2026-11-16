@@ -99,3 +99,10 @@ label = "Game log"
 kind = "dir"
 path = "DedicatedServer64/logs"
 label = "Steam and Workshop logs"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list; it also names the world, made the first time the server starts)"
+type = "text"

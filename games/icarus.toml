@@ -116,3 +116,14 @@ label = "Admin list"
 kind = "dir"
 path = "Icarus/Saved/Logs"
 label = "Game log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "adminPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser, 64 characters at most)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (type /AdminLogin followed by it in the game's chat to become admin)"
+type = "text"

@@ -29,7 +29,7 @@ pattern = '^[^\u0000-\u001f]*$'
 
 [[port]]
 key = "port"
-label = "Game Port (TCP; the port players connect to)"
+label = "Game Port (the port players connect to)"
 default = 25936
 proto = "tcp"
 
@@ -89,3 +89,14 @@ label = "Server pause and time settings"
 kind = "dir"
 path = "gamedata/logs/server"
 label = "Server log"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Join password (leave empty for an open server)"
+type = "password"

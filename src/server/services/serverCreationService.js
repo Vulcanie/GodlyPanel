@@ -16,7 +16,7 @@ import { assertStorageHeadroom } from "./storageService.js";
 import { inspectFolder } from "./folderCheck.js";
 import { resolveResource } from "../../shared/resources.js";
 import { deriveLaunch } from "./batchLaunch.js";
-import { applyInstallSteps, getPack, planPack } from "../games/packRuntime.js";
+import { applyInstallSteps, getPack, listingFromPack, planPack } from "../games/packRuntime.js";
 import { writeMarker } from "./serverRemoval.js";
 import { implicitPortsOf, usageOf, firstSafePort, blockLayout, firstFreeRun } from "../data/portRules.js";
 import { portBusy } from "../util/portProbe.js";
@@ -59,9 +59,17 @@ function setStatus(jobId, patch) {
 	saveJobState(jobId, job);
 }
 
-export function listTemplates() {
+/**
+ * What the create form is told about each game. A game with a pack (games/<id>.toml with a [ui] table) is listed from the pack;
+ * the rest from their JS definitions. `fromPacks: false` lists every game from the JS definitions (the parity test compares the two).
+ */
+export function listTemplates({ fromPacks = true } = {}) {
+	return GAME_TEMPLATES.map((t) => (fromPacks && listingFromPack(getPack(t.id))) || listingFromTemplate(t));
+}
+
+function listingFromTemplate(t) {
 	// Strip the generator functions — only the frontend-relevant metadata.
-	return GAME_TEMPLATES.map((t) => ({
+	return ({
 		id: t.id,
 		displayName: t.displayName,
 		type: t.type,
@@ -77,7 +85,7 @@ export function listTemplates() {
 		zipInstall: t.zipInstall ? { repo: t.zipInstall.repo, asset: t.zipInstall.asset } : null,
 		// The same for a game downloaded from its maker's website (Minecraft, Terraria): what it is called and the hosts it may come from.
 		webInstall: t.webInstall ? { label: t.webInstall.label, hosts: t.webInstall.hosts } : null,
-	}));
+	});
 }
 
 // What createServer hands out: the server's slug and a time. Anything else asked for (it arrives in the address of the request)
@@ -638,7 +646,7 @@ async function runJob(jobId, template, params, deps = {}) {
 		}
 		// A game with a pack (games/<id>.toml) launches from the pack's argv, not from the script just written;
 		// its install steps (copy_if_missing, ini_set) run here. Games without a pack keep the derived launch above.
-		const pack = process.platform === "win32" ? getPack(templateId) : null;
+		const pack = process.platform === "win32" ? getPack(template.id) : null;
 		if (pack) {
 			try {
 				const installRoot = path.join(installDir, pack.install?.layout_root ?? "");

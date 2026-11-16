@@ -72,3 +72,18 @@ label = "Server settings (the config file in Modules/Native)"
 kind = "dir"
 path = "logs"
 label = "Server log"
+
+[ui]
+fields = ["sessionName", "adminPassword", "authToken"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (optional; protects the server's web admin panel)"
+type = "text"
+
+[ui.field_meta.authToken]
+label = "Login token (optional; made in the game with customserver.gettoken, needed for a public listing; it expires after 3 months)"
+type = "text"

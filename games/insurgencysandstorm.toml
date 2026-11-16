@@ -81,3 +81,18 @@ label = "Server settings (Insurgency/Saved/Config/WindowsServer)"
 [[backup]]
 path = "Insurgency/Config/Server"
 label = "Admin, map cycle and message lists (Insurgency/Config/Server)"
+
+[ui]
+fields = ["sessionName", "serverPassword", "gslt"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Join Password (optional; players type it to join)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional; made for app 581320 at steamcommunity.com/dev/managegameservers)"
+type = "text"

@@ -22,7 +22,7 @@ strip = '[\u0000-\u001f\[\];=#"]'
 
 [[port]]
 key = "port"
-label = "Game Port (written into ServerSetting.ini)"
+label = "Game Port (TCP and UDP)"
 default = 27980
 proto = "udp"
 
@@ -88,3 +88,10 @@ label = "Saved worlds and players"
 [[backup]]
 path = "ServerSetting.ini"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (the world name shown to players)"
+type = "text"

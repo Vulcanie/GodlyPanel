@@ -66,3 +66,13 @@ lines = [
 [[backup]]
 path = "vietnam/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "mcv_bridge", label = "mcv_bridge (the dossier's default map)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

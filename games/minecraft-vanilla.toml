@@ -89,3 +89,18 @@ label = "Operators"
 [[backup]]
 path = "whitelist.json"
 label = "Whitelist"
+
+[ui]
+fields = ["sessionName", "maxMemoryGB", "eulaAccepted"]
+
+[ui.field_meta.sessionName]
+label = "Server Message (shown under the name in the server list; about 59 characters or fewer)"
+type = "text"
+
+[ui.field_meta.maxMemoryGB]
+label = "Max Memory (GB)"
+type = "text"
+
+[ui.field_meta.eulaAccepted]
+label = "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it."
+type = "checkbox"

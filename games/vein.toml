@@ -75,3 +75,14 @@ label = "Saved worlds and settings"
 kind = "dir"
 path = "Vein/Saved/Logs"
 label = "Game log"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser, 64 characters at most)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Join Password (case-sensitive; leave empty for an open server)"
+type = "text"

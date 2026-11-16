@@ -74,3 +74,18 @@ label = "Server settings (ROGame Config folder)"
 kind = "file"
 path = "ROGame/Logs/Launch.log"
 label = "Server log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Join Password (leave empty for an open server)"
+type = "text"
+
+[ui.field_meta.mapCode]
+label = "Map (such as VNSU-SongBe)"
+type = "text"

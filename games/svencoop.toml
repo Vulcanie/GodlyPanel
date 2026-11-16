@@ -109,3 +109,13 @@ label = "Custom maps and content added by hand"
 kind = "dir"
 path = "svencoop/logs"
 label = "Server log"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "stadium4", label = "stadium4" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser; about 40 characters is the most the wiki suggests)"
+type = "text"

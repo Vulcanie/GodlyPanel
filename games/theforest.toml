@@ -107,3 +107,14 @@ lines = [
 [[backup]]
 path = "TheForestDedicatedServer_Data"
 label = "Server settings and saves (TheForestDedicatedServer_Data)"
+
+[ui]
+fields = ["sessionName", "serverPassword", "adminPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (optional: unlocks the in-game admin commands; written on the start command)"
+type = "text"

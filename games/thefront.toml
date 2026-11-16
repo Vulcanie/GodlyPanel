@@ -32,6 +32,18 @@ label = "Game Port (UDP)"
 default = 7900
 proto = "udp"
 
+[[implicit_port]]
+offset = 1
+label = "its beacon port"
+
+[[implicit_port]]
+offset = 2
+label = "its query port"
+
+[[implicit_port]]
+offset = 3
+label = "its shutdown service port"
+
 [[derive]]
 key = "beaconPort"
 from = "port"
@@ -88,3 +100,14 @@ label = "Server settings"
 kind = "file"
 path = "ProjectWar/Saved/Logs/ProjectWar.log"
 label = "Server log"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Join Password (leave empty for a public server)"
+type = "text"

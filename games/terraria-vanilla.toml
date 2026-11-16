@@ -108,3 +108,14 @@ label = "Worlds"
 [[backup]]
 path = "banlist.txt"
 label = "Ban list"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "World name (also its file name; made if it does not exist yet. Letters, digits, spaces, - _ . only, 27 characters at most)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Server Password (leave empty for none; it is written in serverconfig.txt)"
+type = "text"

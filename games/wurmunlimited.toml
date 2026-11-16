@@ -104,3 +104,18 @@ label = "Adventure world (database, map and settings)"
 kind = "file"
 path = "numplayers.log"
 label = "Player statistics log (numplayers.log)"
+
+[ui]
+fields = ["sessionName", "serverPassword", "adminPassword", "mapCode"]
+map_choices = [
+  { code = "Creative", label = "Creative" },
+  { code = "Adventure", label = "Adventure" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser; 64 characters at most, plain English letters and digits)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (optional: unlocks the in-game admin commands; one word, no spaces)"
+type = "text"

@@ -91,3 +91,17 @@ label = "Map rotation"
 [[backup]]
 path = "zps/maplist.txt"
 label = "Map list"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "zpo_biotec", label = "zpo_biotec (the guide's example map)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game app 17500). Valve says one is only needed if the server stops with error 18 or 106."
+type = "text"

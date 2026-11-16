@@ -67,3 +67,13 @@ lines = [
 [[backup]]
 path = "dab/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "da_rooftops", label = "da_rooftops" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

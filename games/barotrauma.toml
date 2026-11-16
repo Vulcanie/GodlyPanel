@@ -102,3 +102,14 @@ label = "Server logs (saved at the end of each round and on a clean shutdown)"
 kind = "file"
 path = "servercrashreport.log"
 label = "Crash report"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list, 60 characters at most)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Server Password (leave empty for none; it is written on the launch line of the start script)"
+type = "text"

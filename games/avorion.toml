@@ -147,3 +147,18 @@ text = "No admin was set, so nobody has admin rights yet. Put a player's 17-digi
 [[warning]]
 when = "mods"
 text = "The Workshop mods in modconfig.lua are downloaded by the server when it next starts. Disabling a mod later can corrupt the save, so back up the galaxy first."
+
+[ui]
+fields = ["galaxyName", "adminSteamId", "mods"]
+
+[ui.field_meta.galaxyName]
+label = "Galaxy name (the save folder under galaxy; made on the first start. Letters, digits, _ and - only, 40 characters at most, no spaces)"
+type = "text"
+
+[ui.field_meta.adminSteamId]
+label = "Admin Steam ID (optional: the 17-digit Steam64 id of the player who becomes server admin. Without it nobody is admin.)"
+type = "text"
+
+[ui.field_meta.mods]
+label = "Steam Workshop mod ids or links, comma-separated (optional). They are written to modconfig.lua and the server downloads them at its next start. Every player gets offered the same mods."
+type = "text"

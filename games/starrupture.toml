@@ -73,3 +73,10 @@ label = "Join password"
 kind = "dir"
 path = "StarRupture/Saved/Logs"
 label = "Game log"
+
+[ui]
+fields = ["sessionName"]
+
+[ui.field_meta.sessionName]
+label = "World Name (also its save folder, up to 20 characters)"
+type = "text"

@@ -73,3 +73,18 @@ lines = [
 [[backup]]
 path = "fof/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode", "gslt"]
+map_choices = [
+  { code = "fof_fistful", label = "Fistful (fof_fistful)" },
+  { code = "fof_revenge", label = "Revenge (fof_revenge)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.gslt]
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, game id 295230)"
+type = "text"

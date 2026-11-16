@@ -177,3 +177,22 @@ label = "Game log"
 [stop]
 telnet_port = "echoPort"
 telnet_command = "saveworld 1"
+
+[ui]
+fields = ["sessionName", "mapCode", "serverPassword", "adminPassword", "mods"]
+map_choices = [
+  { code = "Level01_Main", label = "Cloud Mist Forest (base game)" },
+  { code = "DLC_Level01_Main", label = "Shifting Sands (needs the DLC)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server list)"
+type = "text"
+
+[ui.field_meta.adminPassword]
+label = "Admin Password (in the game press ~ and type: gm key followed by this password)"
+type = "text"
+
+[ui.field_meta.mods]
+label = "Steam Workshop mod ids or links, comma-separated (optional). The server downloads them when it starts; every player must subscribe to the same mods."
+type = "text"

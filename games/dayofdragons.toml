@@ -44,3 +44,6 @@ label = "Saved worlds and settings"
 kind = "file"
 path = "Dragons/Saved/Logs/Dragons.log"
 label = "Server log"
+
+[ui]
+fields = []

@@ -72,3 +72,14 @@ label = "Mods added by hand"
 kind = "dir"
 path = "logs"
 label = "Server logs"
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "World name (the save the server loads; it is made if it does not exist. Letters, digits, spaces, - _ . only)"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Server Password (leave empty for none; it is written on the launch line of the start script)"
+type = "text"

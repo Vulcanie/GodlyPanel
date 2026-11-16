@@ -23,3 +23,6 @@ args = ["{port}", "--acceptEULA", "--useDefault"]
 
 [launch.windows]
 exe = "LocalAdmin.exe"
+
+[ui]
+fields = []

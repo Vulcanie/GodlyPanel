@@ -66,3 +66,13 @@ lines = [
 [[backup]]
 path = "iosoccer/cfg"
 label = "Server settings"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "8v8_vienna", label = "Vienna 8v8 (8v8_vienna)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

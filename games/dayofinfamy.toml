@@ -58,3 +58,13 @@ lines = [
 [[backup]]
 path = "doi/cfg"
 label = "Server settings (cfg folder)"
+
+[ui]
+fields = ["sessionName", "serverPassword", "mapCode"]
+map_choices = [
+  { code = "sicily", label = "Sicily (sicily)" },
+]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"

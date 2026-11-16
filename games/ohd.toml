@@ -54,3 +54,14 @@ label = "Server settings (WindowsServer config folder)"
 kind = "file"
 path = "HarshDoorstop/Saved/Logs/HarshDoorstop.log"
 label = "Server log"
+
+[ui]
+fields = ["sessionName", "mapCode"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.mapCode]
+label = "Map (case-sensitive, such as Jaziira_AASSmall)"
+type = "text"
