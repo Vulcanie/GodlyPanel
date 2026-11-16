@@ -17,10 +17,23 @@ function insideRoot(installRoot, rel) {
 async function copyIfMissing(step, installRoot, emit) {
 	const from = insideRoot(installRoot, step.from);
 	const to = insideRoot(installRoot, step.to);
-	if (fs.existsSync(to)) return;
+	// `guard` (optional) is the path whose absence triggers the copy; it defaults to the destination.
+	const guard = step.guard ? insideRoot(installRoot, step.guard) : to;
+	if (fs.existsSync(guard)) return;
+	let stat;
 	try {
-		await fs.promises.mkdir(path.dirname(to), { recursive: true });
-		await fs.promises.copyFile(from, to);
+		stat = await fs.promises.stat(from);
+	} catch (e) {
+		emit(`(Couldn't copy ${step.from}: ${e.code === "ENOENT" ? "it isn't there" : e.message}. The game uses its built-in copy.)`);
+		return;
+	}
+	try {
+		if (stat.isDirectory()) {
+			await fs.promises.cp(from, to, { recursive: true, force: false, errorOnExist: false });
+		} else {
+			await fs.promises.mkdir(path.dirname(to), { recursive: true });
+			await fs.promises.copyFile(from, to);
+		}
 		emit(`Copied ${step.from} to ${step.to}`);
 	} catch (e) {
 		emit(`(Couldn't copy ${step.from}: ${e.message}. The game uses its built-in copy.)`);

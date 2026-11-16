@@ -1,0 +1,106 @@
+schema = 1
+
+[game]
+id = "wurmunlimited"
+name = "Wurm Unlimited"
+type = "wurmunlimited"
+method = "process"
+process_name = "WurmServerLauncher.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "402370"
+store_app_id = "366220"
+shared = false
+layout_root = ""
+estimated_bytes = 500000000
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser; 64 characters at most, plain English letters and digits)"
+type = "text"
+default_from = "name"
+max_len = 64
+pattern = '^[^\u0000-\u001f"%&|<>^!\\\u0080-￿]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^[!-~]*$'
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (optional: unlocks the in-game admin commands; one word, no spaces)"
+type = "password"
+pattern = '^[!-~]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+choices = ["Creative", "Adventure"]
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+default = "Creative"
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 200
+overflow = "default"
+default = 25
+
+[[port]]
+key = "port"
+label = "Game Port (TCP, players connect here)"
+default = 3724
+proto = "tcp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Query Port (UDP; one of 27016 to 27030)"
+default = 27020
+proto = "udp"
+
+# Wurm's own arguments are key=value with no dash. The world is a folder in the install folder.
+[launch]
+cwd = ""
+exe = "WurmServerLauncher.exe"
+args = ["start={mapCode}", "externalport={port}", "queryport={queryPort}", "maxplayers={maxPlayers}", "servername={sessionName}"]
+args_if = [
+  { when = "serverPassword", arg = "serverpassword={serverPassword}" },
+  { when = "adminPassword", arg = "adminpwd={adminPassword}" },
+]
+
+# Steam only ships the world templates under dist\<world>; the first start copies the template over.
+[[install_step]]
+type = "copy_if_missing"
+from = "dist/{mapCode}"
+to = "{mapCode}"
+guard = "{mapCode}/wurm.ini"
+
+[[warning]]
+text = "Wurm Unlimited cannot be stopped cleanly from the panel. Use Shutdown server in the launcher's window first (it asks for seconds and a reason), wait for the window to close, and only then press Stop or update. Stop closes the window and ends the process after 15 seconds."
+
+[[warning]]
+text = "The world is made on the first start by copying the template that ships with the server (dist/<world>) into the server's folder. A world with another name must already exist there, made with the game's own launcher."
+
+[[warning]]
+text = "The game port is TCP (players connect through it) and the query port is UDP. The panel's firewall check opens UDP only, so also allow the game port's TCP in Windows Firewall and forward it on your router."
+
+[[warning]]
+unless = "adminPassword"
+text = "No admin password was set, so the in-game admin commands are locked. Add adminpwd=<password> to the launch line in Launch options to unlock them."
+
+[[backup]]
+path = "Creative"
+label = "Creative world (database, map and settings)"
+
+[[backup]]
+path = "Adventure"
+label = "Adventure world (database, map and settings)"
+
+[[log]]
+kind = "file"
+path = "numplayers.log"
+label = "Player statistics log (numplayers.log)"

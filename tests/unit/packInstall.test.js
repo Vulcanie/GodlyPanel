@@ -48,6 +48,22 @@ describe("copy_if_missing", () => {
 			assert.match(lines[0], /^\(Couldn't copy nope\.txt: .+\. The game uses its built-in copy\.\)$/);
 		}));
 
+	it("copies a whole folder, and a guard path decides whether to copy", () =>
+		withRoot(async (root) => {
+			write(root, "dist/Creative/wurm.ini", "ini");
+			write(root, "dist/Creative/db/x.db", "db");
+			const step = { type: "copy_if_missing", from: "dist/Creative", to: "Creative", guard: "Creative/wurm.ini" };
+			// A world folder that exists without its wurm.ini still gets the template.
+			fs.mkdirSync(path.join(root, "Creative"));
+			const lines = await runInstallSteps([step], root);
+			assert.equal(read(root, "Creative/wurm.ini"), "ini");
+			assert.equal(read(root, "Creative/db/x.db"), "db");
+			assert.deepEqual(lines, ["Copied dist/Creative to Creative"]);
+			write(root, "Creative/wurm.ini", "mine");
+			assert.deepEqual(await runInstallSteps([step], root), []);
+			assert.equal(read(root, "Creative/wurm.ini"), "mine");
+		}));
+
 	it("refuses a path that escapes the install folder", () =>
 		withRoot(async (root) => {
 			write(root, "pack/a.txt", "x");

@@ -284,7 +284,7 @@ export function validatePack(pack) {
 		}
 		checkCond(where, st);
 		for (const k of need) if (st[k] === undefined) bad.push(`${where}.${k} is required`);
-		for (const k of ["path", "from", "to"]) if (st[k] !== undefined) {
+		for (const k of ["path", "from", "to", "guard"]) if (st[k] !== undefined) {
 			const pp = relPathProblem(st[k]);
 			if (pp) bad.push(`${where}.${k} ${pp}`);
 		}
@@ -487,7 +487,7 @@ export function buildInstallSteps(pack, values) {
 	return (pack.install_step ?? [])
 		.filter((s) => condOk(s, values))
 		.map((s) => {
-			if (s.type === "copy_if_missing") return { type: s.type, from: fill(s.from, values), to: fill(s.to, values) };
+			if (s.type === "copy_if_missing") return { type: s.type, from: fill(s.from, values), to: fill(s.to, values), ...(s.guard ? { guard: fill(s.guard, values) } : {}) };
 			if (s.type === "ini_set") {
 				const set = {};
 				for (const [k, v] of Object.entries(s.set ?? {})) set[k] = fill(v, values);

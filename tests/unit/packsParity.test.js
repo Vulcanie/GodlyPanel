@@ -94,6 +94,8 @@ describe("game packs match their old definitions", { skip: !onWindows && "reads 
 					const scriptPath = path.join(dir, p.startScriptFilename);
 					let oldThrew = null;
 					try {
+						// Opt-in ("validate": true in games/parity/<id>.json): the old resolveParams, not the script, is where this game refuses bad values.
+						if (extras.validate) await old.resolveParams?.(raw);
 						fs.writeFileSync(scriptPath, old.buildStartScript(p));
 						old.buildConfigFile?.(p);
 						old.buildExtraFiles?.(p);
