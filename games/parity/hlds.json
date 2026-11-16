@@ -1,0 +1,17 @@
+{
+  "base": {},
+  "variants": [
+    {
+      "serverPassword": "pw"
+    },
+    {
+      "sessionName": "My Server"
+    },
+    {
+      "maxPlayers": 99
+    },
+    {
+      "mapCode": "cs_italy"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+schema = 1
+
+[game]
+id = "hlds"
+name = "Half-Life Dedicated Server"
+type = "hlds"
+method = "process"
+process_name = "hlds.exe"
+window_mode = "minimized"
+
+# App 90 holds many mods; SteamCMD must run app_set_config 90 mod cstrike first, which update_mod does.
+[install]
+steam_app_id = "90"
+update_mod = "cstrike"
+store_app_id = "10"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "de_dust2"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["de_dust2"]
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 32
+default = 32
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25944
+proto = "udp"
+
+[launch]
+cwd = ""
+exe = "hlds.exe"
+args = ["-console", "-game", "cstrike", "-port", "{port}", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "-exec", "server.cfg"]
+
+# The engine reads server.cfg from the game folder, not from cstrike/cfg.
+[[config_file]]
+path = "cstrike/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "cstrike/server.cfg"
+label = "Server settings"

@@ -1,0 +1,114 @@
+schema = 1
+
+[game]
+id = "garrysmod"
+name = "Garry's Mod"
+type = "garrysmod"
+method = "process"
+process_name = "srcds.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "4020"
+store_app_id = "4000"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "gm_construct"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["gm_construct", "gm_flatgrass"]
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 128
+default = 16
+overflow = "default"
+
+[[field]]
+key = "gslt"
+label = "Game Server Login Token (recommended, from steamcommunity.com/dev/managegameservers, app 4000). Without one the server ranks very low in the server list; an invalid one stops it from starting."
+type = "text"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[field]]
+key = "mods"
+label = "Steam Workshop collection id or link (optional). The collection must be Public or Unlisted; the server downloads its addons every time it starts."
+type = "ids"
+max_items = 1
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 27145
+proto = "udp"
+
+[launch]
+cwd = ""
+exe = "srcds.exe"
+args = ["-console", "-game", "garrysmod", "-port", "{port}", "-strictportbind", "+maxplayers", "{maxPlayers}", "+gamemode", "sandbox", "+map", "{mapCode}", "-condebug"]
+args_if = [
+  { when = "gslt", arg = ["+sv_setsteamaccount", "{gslt}"] },
+  { when = "mods", arg = ["+host_workshop_collection", "{mods}"] },
+]
+
+# autoexec.cfg, not server.cfg: server.cfg ships with the game and an update with validate would put it back.
+[[config_file]]
+path = "garrysmod/cfg/autoexec.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+]
+
+[[warning]]
+unless = "gslt"
+text = "No Game Server Login Token was given. Facepunch says every Garry's Mod server should have one (steamcommunity.com/dev/managegameservers, app 4000): without it the server ranks very low in the server list. Add it with the Login token argument in the Settings tab's Launch options, then restart."
+
+[[warning]]
+when = "mods"
+text = "A Workshop collection was added. The server mounts its addons, but players only download an addon's content from your server if the addon is marked for download in a Lua file (resource.AddWorkshop in garrysmod/lua/autorun/server) or is the current map or gamemode. The panel does not write that file."
+
+[[backup]]
+path = "garrysmod/data"
+label = "Saved data and persistent props"
+
+[[backup]]
+path = "garrysmod/cfg"
+label = "Server settings"
+
+[[backup]]
+path = "garrysmod/settings/users.txt"
+label = "Admin list"
+
+[[backup]]
+path = "garrysmod/lua/autorun/server"
+label = "Server-side Lua scripts"
+
+[[backup]]
+path = "garrysmod/addons"
+label = "Addons added by hand"
+
+[[log]]
+kind = "file"
+path = "garrysmod/console.log"
+label = "Console log"

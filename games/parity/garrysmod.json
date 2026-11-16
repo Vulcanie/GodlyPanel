@@ -1,0 +1,11 @@
+{
+  "validate": true,
+  "base": { "mods": "157384458", "gslt": "ABC123" },
+  "variants": [
+    { "serverPassword": "pw" },
+    { "sessionName": "My Server" },
+    { "maxPlayers": 500 },
+    { "mods": "abc" },
+    { "gslt": "bad token" }
+  ]
+}
