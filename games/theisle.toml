@@ -1,0 +1,71 @@
+schema = 1
+
+[game]
+id = "theisle"
+name = "The Isle (Evrima)"
+type = "theisle"
+method = "process"
+process_name = "TheIsleServer.exe"
+window_mode = "minimized"
+launch_options = "false"
+
+# Only the evrima beta branch runs this server; installs and every update use -beta evrima.
+[install]
+steam_app_id = "412680"
+branch = "evrima"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the in-game server browser)"
+type = "text"
+default_from = "name"
+clean_default = true
+strip = '["\u0000-\u001f\u007f]'
+default = "The Isle Server"
+
+[[field]]
+key = "serverPassword"
+label = "Server Password (players type it to join; empty = anyone can join)"
+type = "text"
+strip = '["\u0000-\u001f\u007f]'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the query uses it too)"
+default = 25920
+proto = "udp"
+
+# Started from the install folder. -log opens the server's console window.
+[launch]
+cwd = ""
+exe = "TheIsleServer.exe"
+args = ["?Port={port}", "-log"]
+
+[[config_file]]
+path = "TheIsle/Saved/Config/WindowsServer/Game.ini"
+kind = "lines"
+lines = [
+  "[/Script/TheIsle.TIGameSession]",
+  'ServerName="{sessionName}"',
+  "MapName=Gateway",
+  { text = "bServerPassword=true", when = "serverPassword" },
+  { text = "bServerPassword=false", unless = "serverPassword" },
+  'ServerPassword="{serverPassword}"',
+]
+
+[[warning]]
+text = "The server does not start without Epic Online Services credentials in Engine.ini (it exits at once with \"Unable to initialize EOS platform\"). The panel does not write them: add them by hand while the server is stopped."
+
+[[warning]]
+text = "The panel stops the server by closing its window, and the game documents no save command, so a stop may lose the time since the game last saved."
+
+[[backup]]
+path = "TheIsle/Saved/Config/WindowsServer"
+label = "Game.ini and Engine.ini settings"
+
+[[log]]
+kind = "file"
+path = "TheIsle/Saved/Logs/TheIsle.log"
+label = "Server log (startup and configuration errors)"

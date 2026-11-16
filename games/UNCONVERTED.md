@@ -1,6 +1,6 @@
 # Games still on JS definitions
 
-80 of 88 games have packs. The 8 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a stub).
+81 of 88 games have packs. The 7 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a stub).
 
 ## Unconverted
 
@@ -9,7 +9,6 @@
 | squad | Workshop download step, sectionless `Server.cfg` patching |
 | hlds, garrysmod, l4d2 | SteamCMD `app_set_config` mod / Workshop collection |
 | minecraft-vanilla, terraria, terraria-vanilla | web or zip install, hash checks |
-| theisle | install branch (`-beta`) beyond `[install] branch` plus its install flow |
 
 ## Install steps (executed at creation)
 
