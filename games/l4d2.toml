@@ -1,0 +1,110 @@
+schema = 1
+
+[game]
+id = "l4d2"
+name = "Left 4 Dead 2"
+type = "l4d2"
+method = "process"
+process_name = "srcds.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "222860"
+store_app_id = "550"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "c1m1_hotel"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["c1m1_hotel", "c2m1_highway", "c3m1_plankcountry", "c4m1_milltown_a", "c5m1_waterfront", "c6m1_riverbank", "c7m1_docks", "c8m1_apartments", "c9m1_alleys", "c10m1_caves", "c11m1_greenhouse", "c12m1_hilltop", "c13m1_alpinecreek", "c14m1_junkyard"]
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 32
+default = 4
+overflow = "default"
+
+[[field]]
+key = "gslt"
+label = "Steam login token (optional, from steamcommunity.com/dev/managegameservers, app 550). Third-party guides say the server works without one; with one it can be listed and use VAC."
+type = "text"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[field]]
+key = "mods"
+label = "Steam Workshop addon ids or links (optional, separated by commas). Each must be a public addon, not a collection; they are downloaded once, now. Every player needs the same addons."
+type = "ids"
+max_items = 30
+
+[[port]]
+key = "port"
+label = "Game Port (UDP, and TCP for the remote console; the next port up is kept free too)"
+default = 27245
+proto = "udp"
+
+[launch]
+cwd = ""
+exe = "srcds.exe"
+args = ["-console", "-game", "left4dead2", "-port", "{port}", "-strictportbind", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "+exec", "server.cfg", "-condebug"]
+args_if = [
+  { when = "gslt", arg = ["+sv_setsteamaccount", "{gslt}"] },
+]
+
+# The game ships no server.cfg, so the panel writes it. sv_allow_lobby_connect_only 0 lets friends join with `connect`.
+[[config_file]]
+path = "left4dead2/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "// 0 lets friends join with the console command connect <address>:<port>; the game's own default (1) allows only matchmaking lobbies.",
+  "sv_allow_lobby_connect_only 0",
+  "sv_lan 0",
+]
+
+[[install_step]]
+type = "workshop_download"
+when = "mods"
+app_id = "550"
+ids = "mods"
+to = "left4dead2/addons"
+layout = "vpk"
+note = "Workshop addons were put in left4dead2/addons. Every player needs the same addons (subscribe to them on Steam) or is refused with a missing-file message; Valve's updates or the addon authors' updates can also stop an addon from working. SourceMod and Metamod are not installed by the panel."
+
+[[backup]]
+path = "left4dead2/cfg"
+label = "Server settings and ban lists"
+
+[[backup]]
+path = "left4dead2/addons"
+label = "Addons (Workshop downloads and files added by hand)"
+
+[[log]]
+kind = "file"
+path = "left4dead2/console.log"
+label = "Console log"
+
+[[log]]
+kind = "dir"
+path = "left4dead2/logs"
+label = "Game log"

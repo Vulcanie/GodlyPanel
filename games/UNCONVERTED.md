@@ -1,18 +1,17 @@
 # Games still on JS definitions
 
-83 of 88 games have packs. The 5 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a stub).
+84 of 88 games have packs. The 4 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a stub).
 
 ## Unconverted
 
 | Game | Blocker |
 |---|---|
 | squad | Workshop download step, sectionless `Server.cfg` patching |
-| l4d2 | Workshop addon download install step (`workshop_download`) |
 | minecraft-vanilla, terraria, terraria-vanilla | web or zip install, hash checks |
 
 ## Install steps (executed at creation)
 
-Packs carrying `[[install_step]]` (copy_if_missing: humanitz, motortown, wreckfest, soulmask incl. DLLs; ini_set: killingfloor, redorchestra). Wreckfest copies once at install, the old code copied per start.
+Packs carrying `[[install_step]]` (workshop_download: l4d2; copy_if_missing: humanitz, motortown, wreckfest, soulmask incl. DLLs; ini_set: killingfloor, redorchestra). Wreckfest copies once at install, the old code copied per start.
 
 ## Known deviations in converted packs
 

@@ -1,0 +1,13 @@
+{
+  "validate": true,
+  "base": { "gslt": "ABC123" },
+  "variants": [
+    { "serverPassword": "pw" },
+    { "sessionName": "My Server" },
+    { "maxPlayers": 99 },
+    { "maxPlayers": 8 },
+    { "mapCode": "c2m1_highway" },
+    { "mods": "3815658696" },
+    { "gslt": "bad token" }
+  ]
+}

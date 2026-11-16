@@ -150,3 +150,79 @@ describe("other steps", () => {
 			await assert.rejects(runInstallSteps([{ type: "bogus" }], root), /Unknown install step type: bogus/);
 		}));
 });
+
+describe("workshop_download", () => {
+	const VPK = Buffer.from([0x34, 0x12, 0xaa, 0x55, 1, 2, 3]);
+	const exe = "steamcmd.exe";
+
+	// A stand-in for SteamCMD: writes what a download would leave under the +force_install_dir it was given.
+	function fake(files) {
+		const calls = [];
+		const runSteamCmd = async (_exe, args) => {
+			calls.push(args);
+			const dir = args[args.indexOf("+force_install_dir") + 1];
+			for (const [rel, data] of Object.entries(files)) {
+				const full = path.join(dir, "steamapps", "workshop", "content", "550", rel);
+				fs.mkdirSync(path.dirname(full), { recursive: true });
+				fs.writeFileSync(full, data);
+			}
+			return { output: "", error: null };
+		};
+		return { runSteamCmd, calls };
+	}
+	const vpkStep = { type: "workshop_download", app_id: "550", ids: "111,222", to: "l4d2/addons", layout: "vpk", expect: [], note: "Remember the note." };
+
+	it("vpk layout copies packages that start with the VPK magic and warns for an item with none", () =>
+		withRoot(async (root) => {
+			const { runSteamCmd, calls } = fake({ "111/a_legacy.bin": VPK, "111/readme.txt": "x" });
+			const warnings = [];
+			await runInstallSteps([vpkStep], root, { steamCmdExe: exe, runSteamCmd, warn: (w) => warnings.push(w) });
+			assert.deepEqual(calls[0].slice(2), ["+login", "anonymous", "+workshop_download_item", "550", "111", "+workshop_download_item", "550", "222", "+quit"]);
+			assert.deepEqual(fs.readFileSync(path.join(root, "l4d2/addons/111.vpk")), VPK);
+			assert.ok(!fs.existsSync(path.join(root, "l4d2/addons/222.vpk")));
+			assert.equal(warnings.length, 2);
+			assert.match(warnings[0], /item 222 was not added/);
+			assert.equal(warnings[1], "Remember the note.");
+		}));
+
+	it("vpk layout ignores a .bin that is not a package", () =>
+		withRoot(async (root) => {
+			const { runSteamCmd } = fake({ "111/x.bin": "not a vpk" });
+			const warnings = [];
+			await runInstallSteps([{ ...vpkStep, ids: "111" }], root, { steamCmdExe: exe, runSteamCmd, warn: (w) => warnings.push(w) });
+			assert.ok(!fs.existsSync(path.join(root, "l4d2/addons/111.vpk")));
+			assert.match(warnings[0], /item 111 was not added/);
+			assert.equal(warnings.length, 1, "no note when nothing was installed");
+		}));
+
+	it("folder layout moves each item, warns when expected names are missing, and cleans up", () =>
+		withRoot(async (root) => {
+			const { runSteamCmd, calls } = fake({ "7/Content/a.pak": "x", "8/Deep/Content/a.pak": "x" });
+			const step = { type: "workshop_download", app_id: "550", ids: "7,8", to: "mods", layout: "folder", expect: ["Content", "*.uplugin"], note: "" };
+			const warnings = [];
+			await runInstallSteps([step], root, { steamCmdExe: exe, runSteamCmd, warn: (w) => warnings.push(w) });
+			assert.equal(calls.length, 2, "one SteamCMD call per item");
+			assert.ok(fs.existsSync(path.join(root, "mods/7/Content/a.pak")));
+			assert.ok(fs.existsSync(path.join(root, "mods/8/Deep/Content/a.pak")));
+			assert.equal(warnings.length, 1);
+			assert.match(warnings[0], /mods\/8/);
+			assert.ok(!fs.existsSync(path.join(root, "steamapps/workshop")));
+		}));
+
+	it("does nothing for no ids, and warns when SteamCMD is unknown", () =>
+		withRoot(async (root) => {
+			const warnings = [];
+			let ran = false;
+			const runSteamCmd = async () => ((ran = true), { output: "" });
+			await runInstallSteps([{ ...vpkStep, ids: "" }], root, { steamCmdExe: exe, runSteamCmd, warn: (w) => warnings.push(w) });
+			assert.equal(ran, false);
+			assert.deepEqual(warnings, []);
+			await runInstallSteps([vpkStep], root, { warn: (w) => warnings.push(w) });
+			assert.match(warnings[0], /SteamCMD/);
+		}));
+
+	it("refuses a destination outside the install folder", () =>
+		withRoot(async (root) => {
+			await assert.rejects(runInstallSteps([{ ...vpkStep, to: "../x" }], root, { steamCmdExe: exe, runSteamCmd: async () => ({ output: "" }) }), /outside the install folder/);
+		}));
+});

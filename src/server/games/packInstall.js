@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 // Runs the install steps a pack resolves to (see buildInstallSteps in packs.js) against a game's install folder.
@@ -105,19 +107,154 @@ async function iniSet(step, installRoot, emit) {
 	emit(`Updated ${step.path} [${step.section}].`);
 }
 
+// ---- workshop_download ----------------------------------------------------------------------------------------------------------------
+
+/** The first bytes of a Source package (.vpk); a legacy Workshop item's .bin starts with them too. */
+const VPK_MAGIC = Buffer.from([0x34, 0x12, 0xaa, 0x55]);
+
+function runSteamCmd(steamCmdExe, args, timeoutMs) {
+	return new Promise((resolve) => {
+		execFile(steamCmdExe, args, { windowsHide: true, timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 }, (error, stdout) => {
+			// SteamCMD's exit code is not reliable (non-zero after a self-update); the files it left are what count.
+			resolve({ output: String(stdout ?? ""), error });
+		});
+	});
+}
+
+async function filesUnder(dir, depth = 4) {
+	const found = [];
+	for (const entry of await fs.promises.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+		const full = path.join(dir, entry.name);
+		if (entry.isDirectory() && depth > 0) found.push(...(await filesUnder(full, depth - 1)));
+		else if (entry.isFile()) found.push(full);
+	}
+	return found.sort();
+}
+
+async function isVpk(file) {
+	const handle = await fs.promises.open(file, "r").catch(() => null);
+	if (!handle) return false;
+	try {
+		const head = Buffer.alloc(4);
+		const { bytesRead } = await handle.read(head, 0, 4, 0);
+		return bytesRead === 4 && head.equals(VPK_MAGIC);
+	} finally {
+		await handle.close();
+	}
+}
+
+function whyItFailed(output, id) {
+	const lines = String(output ?? "").split(/\r?\n/).reverse();
+	const line = lines.find((l) => l.includes(id) && /error|fail|denied|timeout|no subscription/i.test(l));
+	return line ? ` (${line.trim().slice(0, 160)})` : "";
+}
+
+function matchesExpect(entries, expect) {
+	if (!expect.length) return true;
+	return entries.some((e) => {
+		const name = e.name.toLowerCase();
+		return expect.some((want) => (want.startsWith("*") ? name.endsWith(want.slice(1).toLowerCase()) : name === want.toLowerCase()));
+	});
+}
+
+/**
+ * Downloads Steam Workshop items with SteamCMD (anonymous login). An item that cannot be fetched is a warning, never fatal.
+ *  layout "vpk": all items go to a scratch folder in one call; each item's package files (.vpk or .bin starting with the
+ *    VPK magic) are copied to `to/<id>.vpk` (`<id>_2.vpk` for a further one).
+ *  layout "folder": one call per item into the install folder; the item's folder is moved to `to/<id>`, and `expect`
+ *    (names, or `*.ext`) is checked at its top level, because a mod one folder too deep is not loaded.
+ */
+async function workshopDownload(step, installRoot, emit, ctx) {
+	const ids = String(step.ids ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+	if (ids.length === 0) return;
+	if (!ctx.steamCmdExe) {
+		ctx.warn("Workshop items were not downloaded: SteamCMD's location is not known.");
+		return;
+	}
+	const run = ctx.runSteamCmd ?? runSteamCmd;
+	const dest = insideRoot(installRoot, step.to);
+	const done = [];
+	if (step.layout === "vpk") {
+		const scratch = await fs.promises.mkdtemp(path.join(os.tmpdir(), "gp-workshop-"));
+		try {
+			const args = ["+force_install_dir", scratch, "+login", "anonymous"];
+			for (const id of ids) args.push("+workshop_download_item", step.app_id, id);
+			args.push("+quit");
+			emit(`Downloading ${ids.length} Workshop item(s) with SteamCMD...`);
+			const { output } = await run(ctx.steamCmdExe, args, 30 * 60_000);
+			await fs.promises.mkdir(dest, { recursive: true });
+			for (const id of ids) {
+				const files = await filesUnder(path.join(scratch, "steamapps", "workshop", "content", step.app_id, id));
+				const packages = [];
+				for (const file of files) if (/\.(vpk|bin)$/i.test(file) && (await isVpk(file))) packages.push(file);
+				if (packages.length === 0) {
+					ctx.warn(`Workshop item ${id} was not added: Steam gave no addon file for it${whyItFailed(output, id)}. Check the number is an addon (not a collection) and that it is public.`);
+					continue;
+				}
+				for (const [i, file] of packages.entries()) {
+					const name = i === 0 ? `${id}.vpk` : `${id}_${i + 1}.vpk`;
+					await fs.promises.copyFile(file, path.join(dest, name));
+					done.push(name);
+					emit(`Added ${name} to ${step.to}.`);
+				}
+			}
+		} finally {
+			await fs.promises.rm(scratch, { recursive: true, force: true }).catch(() => {});
+		}
+	} else {
+		const root = path.resolve(installRoot);
+		const content = path.join(root, "steamapps", "workshop", "content", step.app_id);
+		try {
+			await fs.promises.mkdir(dest, { recursive: true });
+			for (const id of ids) {
+				emit(`Downloading Workshop item ${id} with SteamCMD (this can take a long time for a big one)...`);
+				const args = ["+force_install_dir", root, "+login", "anonymous", "+workshop_download_item", step.app_id, id, "+quit"];
+				const { output } = await run(ctx.steamCmdExe, args, 90 * 60_000);
+				const from = path.join(content, id);
+				const found = await fs.promises.readdir(from).catch(() => []);
+				if (found.length === 0) {
+					ctx.warn(`Workshop item ${id} was not added: Steam gave no files for it${whyItFailed(output, id)}. Check the number is the item's own page (not a collection) and that it is public.`);
+					continue;
+				}
+				const to = path.join(dest, id);
+				await fs.promises.rm(to, { recursive: true, force: true });
+				try {
+					await fs.promises.rename(from, to);
+				} catch {
+					await fs.promises.cp(from, to, { recursive: true });
+				}
+				done.push(id);
+				emit(`Added item ${id} to ${step.to}.`);
+				const top = await fs.promises.readdir(to, { withFileTypes: true }).catch(() => []);
+				if (!matchesExpect(top, step.expect ?? [])) {
+					ctx.warn(`Item ${id} was put in ${step.to}/${id}, but its top level has none of: ${step.expect.join(", ")}. The game will not load an item that sits one folder too deep, so open that folder and check.`);
+				}
+			}
+		} finally {
+			// Only items were downloaded here; SteamCMD's bookkeeping for them is no use once they are moved.
+			await fs.promises.rm(path.join(root, "steamapps", "workshop"), { recursive: true, force: true }).catch(() => {});
+		}
+	}
+	if (done.length > 0 && step.note) ctx.warn(step.note);
+}
+
 /**
  * Runs resolved install steps in order. Returns the log lines (also passed to `log` as they happen).
  * Throws on a path that leaves installRoot or an unknown step type; a missing or uncopyable source is logged and skipped.
+ * Options: `log`; `steamCmdExe` (for workshop_download); `warn(text)` receives notes the person should see with the finished
+ * server (a Workshop item that could not be fetched); `runSteamCmd(exe, args, timeoutMs)` replaces SteamCMD in tests.
  */
-export async function runInstallSteps(steps, installRoot, { log = () => {} } = {}) {
+export async function runInstallSteps(steps, installRoot, { log = () => {}, steamCmdExe, warn = () => {}, runSteamCmd: runner } = {}) {
 	const out = [];
 	const emit = (line) => {
 		out.push(line);
 		log(line);
 	};
+	const ctx = { steamCmdExe, warn, runSteamCmd: runner };
 	for (const step of steps ?? []) {
 		if (step.type === "copy_if_missing") await copyIfMissing(step, installRoot, emit);
 		else if (step.type === "ini_set") await iniSet(step, installRoot, emit);
+		else if (step.type === "workshop_download") await workshopDownload(step, installRoot, emit, ctx);
 		else if (step.type === "web_install") emit("(web_install is not run by this step runner yet.)");
 		else throw new Error(`Unknown install step type: ${step.type}`);
 	}

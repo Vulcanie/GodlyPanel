@@ -18,7 +18,9 @@ const INSTALL_STEP_TYPES = {
 	copy_if_missing: ["from", "to"],
 	ini_set: ["path", "section", "set"],
 	web_install: ["resolver", "file_name"],
+	workshop_download: ["app_id", "ids", "to", "layout"],
 };
+const WORKSHOP_LAYOUTS = ["vpk", "folder"];
 // Names the panel supplies for every server, usable in templates without declaring a field.
 const BUILTINS = ["name", "installDir", "steamCmdExe", "slug"];
 const KEY_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
@@ -288,6 +290,16 @@ export function validatePack(pack) {
 			const pp = relPathProblem(st[k]);
 			if (pp) bad.push(`${where}.${k} ${pp}`);
 		}
+		if (st.type === "workshop_download") {
+			if (!/^\d{1,10}$/.test(String(st.app_id))) bad.push(`${where}.app_id must be a Steam app number`);
+			if (!WORKSHOP_LAYOUTS.includes(st.layout)) bad.push(`${where}.layout must be one of ${WORKSHOP_LAYOUTS.join(", ")}`);
+			const idsField = (pack.field ?? []).find((f) => f.key === st.ids);
+			if (!idsField || idsField.type !== "ids") bad.push(`${where}.ids must name a field of type ids`);
+			if (st.expect !== undefined && !(Array.isArray(st.expect) && st.expect.every((x) => typeof x === "string" && x && !/[\/]/.test(x)))) {
+				bad.push(`${where}.expect must be a list of file or folder names (a leading * allowed)`);
+			}
+			if (st.note !== undefined && typeof st.note !== "string") bad.push(`${where}.note must be text`);
+		}
 		if (st.type === "ini_set") {
 			if (!isObj(st.set)) bad.push(`${where}.set must be a table of Key = "value"`);
 			else for (const [k, v] of Object.entries(st.set)) checkTemplate(`${where}.set.${k}`, v);
@@ -480,7 +492,8 @@ export function buildStop(pack, values) {
 
 /**
  * The install steps to run once the game is installed, with templates filled and conditions applied:
- * copy_if_missing { from, to }, ini_set { path, section, set: { key: value } }, web_install { resolver, file_name }.
+ * copy_if_missing { from, to }, ini_set { path, section, set: { key: value } }, web_install { resolver, file_name },
+ * workshop_download { app_id, ids: "12,34", to, layout: "vpk" | "folder", expect, note }.
  * Paths are relative to the install folder (forward slashes).
  */
 export function buildInstallSteps(pack, values) {
@@ -492,6 +505,9 @@ export function buildInstallSteps(pack, values) {
 				const set = {};
 				for (const [k, v] of Object.entries(s.set ?? {})) set[k] = fill(v, values);
 				return { type: s.type, path: fill(s.path, values), section: s.section, set };
+			}
+			if (s.type === "workshop_download") {
+				return { type: s.type, app_id: String(s.app_id), ids: String(values[s.ids] ?? ""), to: fill(s.to, values), layout: s.layout, expect: s.expect ?? [], note: s.note ?? "" };
 			}
 			return { type: s.type, resolver: s.resolver, file_name: s.file_name };
 		});

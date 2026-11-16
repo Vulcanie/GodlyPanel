@@ -79,6 +79,6 @@ export function planPack(pack, params, { installRoot, os = process.platform === 
 }
 
 /** Run the pack's install steps inside `installRoot`. */
-export function applyInstallSteps(plan, installRoot, log) {
-	return runInstallSteps(plan.steps, installRoot, { log });
+export function applyInstallSteps(plan, installRoot, log, extra = {}) {
+	return runInstallSteps(plan.steps, installRoot, { log, ...extra });
 }

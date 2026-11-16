@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildConfigFiles, buildLaunch, buildWarnings, parsePack, resolveValues } from "../../src/server/games/packs.js";
+import { buildConfigFiles, buildInstallSteps, buildLaunch, buildWarnings, parsePack, resolveValues } from "../../src/server/games/packs.js";
 
 const HEAD = `schema = 1
 [game]
@@ -231,4 +231,30 @@ exe = "x"
 args = ["{s}"]`);
 	assert.equal(values(p, { name: " ab ; cd efgh" }).s, "ab_cd_");
 	assert.equal(values(p, { s: "typed", name: "zz" }).s, "typed");
+});
+
+test("workshop_download validates and resolves its ids", () => {
+	const base = `
+[[field]]
+key = "mods"
+label = "Mods"
+type = "ids"
+[launch]
+exe = "x"
+[[install_step]]
+type = "workshop_download"
+app_id = "550"
+ids = "mods"
+to = "addons"
+layout = "vpk"
+when = "mods"
+`;
+	const p = pack(base);
+	const [step] = buildInstallSteps(p, values(p, { mods: "12, 34" }));
+	assert.deepEqual(step, { type: "workshop_download", app_id: "550", ids: "12,34", to: "addons", layout: "vpk", expect: [], note: "" });
+	assert.deepEqual(buildInstallSteps(p, values(p, {})), []);
+	assert.throws(() => pack(base.replace('layout = "vpk"', 'layout = "zip"')), /layout/);
+	assert.throws(() => pack(base.replace('app_id = "550"', 'app_id = "x"')), /app_id/);
+	assert.throws(() => pack(base.replace('ids = "mods"', 'ids = "nope"')), /ids must name a field of type ids/);
+	assert.throws(() => pack(base + 'expect = ["a/b"]\n'), /expect/);
 });
