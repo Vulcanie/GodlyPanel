@@ -44,3 +44,14 @@ Source: [[game-defs-survey-a]] (44 games) and [[game-defs-survey-b]] (44 games);
   - Computed launch parts: theforest and thefront (port fallbacks), pixark (URL from conditional parts), wurmunlimited (xcopy seed), wreckfest (copy-if-missing).
 - **Answer to D-06:** the claim "few games need logic" holds only after the declarative schema covers the common patterns above. Lua (or a native Rust hook) is then needed for about 15 of 89 games, mostly download steps. Prefer a small set of built-in step types (`steamcmd_workshop`, `web_install`, `copy_if_missing`, `ini_set`, `random_secret`) so Lua is only the last resort. The schema design (ADR-003) must include these step types.
 - **Caveat:** the converter in scope item 3 cannot be fully automatic. Expect semi-manual conversion with the parity suite as the safety net.
+
+## Status (2026-11-16)
+- **Done:** schema v1 (validator + `docs/game-packs/pack-schema-v1.json`), 87 of 88 packs, parity suite green, `/templates` listing read from packs, install steps (`copy_if_missing`, `ini_set`, `line_set`, `workshop_download`).
+- **Converter (item 3): superseded.** Conversion was semi-manual with the parity suite as the safety net, as the survey predicted. Nothing to build.
+- **Launcher (item 4), pack games:** servers created from a pack carry `launch.fromPack`; `serverControl.launchServer` then starts the program directly. No-window mode spawns it as before; minimized/hidden modes use `resources/scripts/launch-direct.ps1` (PowerShell `Start-Process` on the exe with its argument line, folder and env, no cmd, no .bat). Games without a pack still use the `.bat` path. Tests: `tests/unit/directLaunch.test.js`.
+- **Still open:**
+  - The manual `.bat` is still generated from the JS template, not from the pack's argv.
+  - "Zero .bat executed" holds for pack-created servers only. Servers created earlier, and terraria (tModLoader), keep the `.bat`. Re-deriving old entries is a separate step.
+  - Priority and window-title are not applied in the direct windowed path.
+  - Sanitiser removal (item 7) and deleting the JS defs wait until real-game smoke passes.
+  - 5-game real smoke (Minecraft, Valheim, ARK, Palworld, Abiotic Factor) needs a real install.

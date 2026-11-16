@@ -5,7 +5,8 @@ import { sleep } from "../util/async.js";
 import { findServerProcesses, ownedProgramGone } from "./serverProcesses.js";
 import { resolveResource } from "../../shared/resources.js";
 import { effectiveWindowMode, hideWindows, markHidingStarted } from "./serverWindows.js";
-import { launchWindowless, getRecordedPid, forgetPid } from "./windowlessLauncher.js";
+import { launchWindowless, getRecordedPid, forgetPid, launchProblem, writeScriptFiles } from "./windowlessLauncher.js";
+import { isDirectLaunch, directLaunchArgs } from "./directLaunch.js";
 import { getSaveCommand, stopCommandFor } from "./gameCommands.js";
 import { setIntent } from "../data/serverIntent.js";
 import { applyServerConfig, adoptMissingConfig } from "./perServerConfig.js";
@@ -79,7 +80,9 @@ async function launchServer(server) {
 		return { success: true, message: `${server.name} is starting (no window)...` };
 	}
 
-	if (!server.startScriptPath) {
+	// A game with a pack has its program, arguments and environment as data: it is started directly (no .bat, no cmd).
+	const direct = isDirectLaunch(server);
+	if (!direct && !server.startScriptPath) {
 		throw new Error("The panel doesn't know how to start this server, because it has no start script. Add one in the server's settings.");
 	}
 
@@ -123,16 +126,14 @@ async function launchServer(server) {
 	// extracted from a downloaded zip carries the mark-of-the-web and is
 	// refused. Without this, every server start fails on a machine we don't
 	// control. -NonInteractive stops a prompt from hanging a headless launch.
-	const psArgs = [
-		"-NoProfile",
-		"-NonInteractive",
-		"-ExecutionPolicy",
-		"Bypass",
-		"-File",
-		LAUNCH_HIDDEN_SCRIPT,
-		"-ScriptPath",
-		server.startScriptPath,
-	];
+	const psArgs = direct
+		? directLaunchArgs(server, windowMode)
+		: ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", LAUNCH_HIDDEN_SCRIPT, "-ScriptPath", server.startScriptPath];
+	if (direct) {
+		const problem = launchProblem(server.launch);
+		if (problem) throw new Error(problem);
+		writeScriptFiles(server.launch);
+	}
 	// Subsistence's launcher refuses to run with a forced working directory.
 	// This used to be decided by looking for "subsistence" in the server's
 	// NAME, which meant the behaviour depended on what someone happened to
@@ -140,7 +141,7 @@ async function launchServer(server) {
 	// have required a code change. It's a property of the server now.
 	const skipWorkingDir =
 		server.skipWorkingDir ?? server.type === "subsistence";
-	if (!skipWorkingDir && server.workingDir) {
+	if (!direct && !skipWorkingDir && server.workingDir) {
 		psArgs.push("-WorkingDir", server.workingDir);
 	}
 
@@ -158,6 +159,7 @@ async function launchServer(server) {
 	return new Promise((resolve, reject) => {
 		const child = spawn("powershell.exe", psArgs, {
 			windowsHide: true,
+			env: direct ? { ...process.env, ...(server.launch.env ?? {}) } : process.env,
 		});
 		child.unref();
 

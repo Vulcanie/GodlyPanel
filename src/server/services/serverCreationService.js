@@ -661,6 +661,8 @@ async function runJob(jobId, template, params, deps = {}) {
 						warn: (text) => postWriteWarnings.push(text),
 					});
 					const { argv: _argv, ...fromPack } = plan.launch;
+					// Started directly from this data (no .bat) wherever the panel launches it.
+					fromPack.fromPack = true;
 					entry.launch = { ...(entry.launch ?? {}), ...fromPack };
 					if (plan.stop) Object.assign(entry, plan.stop);
 					log("Launch recorded from the game pack.");

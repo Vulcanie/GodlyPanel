@@ -227,7 +227,7 @@ export function cmdSafe(text) {
  * Files the start script writes before it launches the program (Steam's steam_appid.txt, say), which a direct
  * launch would otherwise skip. Only inside the program's own folder, and only when they differ from what is there.
  */
-function writeScriptFiles(launch) {
+export function writeScriptFiles(launch) {
 	const folder = path.resolve(launch.cwd || path.dirname(launch.exe)).toLowerCase() + path.sep;
 	for (const file of Array.isArray(launch.files) ? launch.files : []) {
 		if (typeof file?.path !== "string" || typeof file?.text !== "string") continue;
