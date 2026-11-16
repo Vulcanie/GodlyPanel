@@ -1,0 +1,132 @@
+{
+	"name": "minecraft-backups",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/server/Golden%20Minecraft/backups"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"directory": "<DATA_DIR>\\backups\\Golden-Minecraft-917fa2",
+			"freeBytes": "<NUM>",
+			"source": "default",
+			"specs": [
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\world",
+					"label": "World",
+					"exists": false,
+					"exclude": [
+						"session.lock",
+						"*DistantHorizons*"
+					],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\world_nether",
+					"label": "Nether",
+					"exists": false,
+					"exclude": [
+						"session.lock",
+						"*DistantHorizons*"
+					],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\world_the_end",
+					"label": "The End",
+					"exists": false,
+					"exclude": [
+						"session.lock",
+						"*DistantHorizons*"
+					],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\config",
+					"label": "Mod settings",
+					"exists": false,
+					"exclude": [],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\defaultconfigs",
+					"label": "Default mod settings",
+					"exists": false,
+					"exclude": [],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\server.properties",
+					"label": "Server settings",
+					"exists": true,
+					"exclude": [],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\ops.json",
+					"label": "Operators",
+					"exists": false,
+					"exclude": [],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\whitelist.json",
+					"label": "Whitelist",
+					"exists": false,
+					"exclude": [],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\banned-players.json",
+					"label": "Bans",
+					"exists": false,
+					"exclude": [],
+					"shared": false
+				},
+				{
+					"path": "<DATA_DIR>-servers\\golden-minecraft\\banned-ips.json",
+					"label": "IP bans",
+					"exists": false,
+					"exclude": [],
+					"shared": false
+				}
+			],
+			"needsSetup": false,
+			"mode": "auto",
+			"effectiveMode": "stop",
+			"keepCount": null,
+			"keepDays": null,
+			"keepDaily": null,
+			"keepWeekly": null,
+			"keepMonthly": null,
+			"keepManual": null,
+			"skipUnchanged": null,
+			"beforeUpdate": null,
+			"format": null,
+			"level": null,
+			"effectiveFormat": "zip",
+			"effectiveLevel": "balanced",
+			"effectiveKeepDaily": 0,
+			"effectiveKeepWeekly": 0,
+			"effectiveKeepMonthly": 0,
+			"effectiveKeepManual": 0,
+			"effectiveSkipUnchanged": true,
+			"effectiveBeforeUpdate": true,
+			"canSaveOnCommand": false,
+			"totalBytes": 0,
+			"savedBytes": 0,
+			"maxTotalBytes": null,
+			"backups": [],
+			"replication": {},
+			"destinations": []
+		}
+	}
+}

@@ -1,0 +1,848 @@
+{
+	"name": "settings",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/settings"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"config": {
+				"schemaVersion": 1,
+				"http": {
+					"port": "<NUM>",
+					"bindAll": false
+				},
+				"network": {
+					"publicAddress": "",
+					"allowCgnat": true,
+					"allowLinkLocal": true,
+					"extraAllowedCidrs": [],
+					"extraAllowedHosts": []
+				},
+				"paths": {
+					"serversRoot": "",
+					"steamCmdPath": "",
+					"jcmdPath": ""
+				},
+				"portAllocation": {
+					"gameStart": 8000,
+					"gameStep": 3,
+					"rconStart": 26000,
+					"rconStep": -1,
+					"reservedPorts": []
+				},
+				"polling": {
+					"serversMs": "<NUM>",
+					"systemStatsMs": "<NUM>",
+					"serverStatsMs": "<NUM>",
+					"buildCheckMs": "<NUM>",
+					"uploadSweepMs": "<NUM>",
+					"enableServerStats": false,
+					"enableHeapStats": true,
+					"enableBuildCheck": false
+				},
+				"storage": {
+					"quotaBytes": 0,
+					"enforce": "warn",
+					"scanIntervalMs": "<NUM>",
+					"scanConcurrency": 2
+				},
+				"servers": {
+					"defaultRconPasswordMode": "generate",
+					"defaultWindowMode": "hidden"
+				},
+				"discord": {
+					"enabled": false,
+					"adminRoleId": "",
+					"botEnabled": false,
+					"botApplicationId": "",
+					"botGuildId": ""
+				},
+				"backups": {
+					"dir": "",
+					"format": "zip",
+					"level": "balanced",
+					"keepCount": 10,
+					"keepDays": 0,
+					"keepDaily": 0,
+					"keepWeekly": 0,
+					"keepMonthly": 0,
+					"keepManual": 0,
+					"skipUnchanged": true,
+					"beforeUpdate": true,
+					"minFreeGB": 2
+				},
+				"gameUpdates": {
+					"healthTimeoutMin": 10
+				},
+				"startup": {
+					"openAtLogin": false,
+					"startHidden": true,
+					"autoStartDelaySec": "<NUM>"
+				},
+				"metrics": {
+					"enabled": true,
+					"sampleSec": "<NUM>"
+				},
+				"updates": {
+					"check": true,
+					"includePrereleases": true,
+					"repo": "Vulcanie/GodlyPanel"
+				},
+				"notifications": {
+					"desktop": true,
+					"events": [
+						"server.crashed",
+						"server.gave_up",
+						"server.unresponsive",
+						"server.restart_failed",
+						"server.start_failed",
+						"backup.failed",
+						"backup.restore_failed",
+						"backup.restart_failed",
+						"schedule.failed",
+						"disk.low",
+						"panel.update_available",
+						"panel.update_failed",
+						"update.failed"
+					],
+					"diskLowGB": 10,
+					"destinationStaleHours": 24,
+					"email": {
+						"enabled": false,
+						"host": "",
+						"port": "<NUM>",
+						"secure": false,
+						"from": "",
+						"to": "",
+						"user": ""
+					}
+				},
+				"recovery": {
+					"graceSec": "<NUM>",
+					"maxRestarts": "<NUM>",
+					"windowMin": 15,
+					"startupGraceMin": 10
+				}
+			},
+			"resolved": {
+				"schemaVersion": 1,
+				"http": {
+					"port": "<NUM>",
+					"bindAll": false
+				},
+				"network": {
+					"publicAddress": "",
+					"allowCgnat": true,
+					"allowLinkLocal": true,
+					"extraAllowedCidrs": [],
+					"extraAllowedHosts": []
+				},
+				"paths": {
+					"serversRoot": "<DATA_DIR>\\servers",
+					"steamCmdPath": "<DATA_DIR>\\tools\\steamcmd\\steamcmd.exe",
+					"jcmdPath": ""
+				},
+				"portAllocation": {
+					"gameStart": 8000,
+					"gameStep": 3,
+					"rconStart": 26000,
+					"rconStep": -1,
+					"reservedPorts": []
+				},
+				"polling": {
+					"serversMs": "<NUM>",
+					"systemStatsMs": "<NUM>",
+					"serverStatsMs": "<NUM>",
+					"buildCheckMs": "<NUM>",
+					"uploadSweepMs": "<NUM>",
+					"enableServerStats": false,
+					"enableHeapStats": true,
+					"enableBuildCheck": false
+				},
+				"storage": {
+					"quotaBytes": 0,
+					"enforce": "warn",
+					"scanIntervalMs": "<NUM>",
+					"scanConcurrency": 2
+				},
+				"servers": {
+					"defaultRconPasswordMode": "generate",
+					"defaultWindowMode": "hidden"
+				},
+				"discord": {
+					"enabled": false,
+					"adminRoleId": "",
+					"botEnabled": false,
+					"botApplicationId": "",
+					"botGuildId": ""
+				},
+				"backups": {
+					"dir": "<DATA_DIR>\\backups",
+					"format": "zip",
+					"level": "balanced",
+					"keepCount": 10,
+					"keepDays": 0,
+					"keepDaily": 0,
+					"keepWeekly": 0,
+					"keepMonthly": 0,
+					"keepManual": 0,
+					"skipUnchanged": true,
+					"beforeUpdate": true,
+					"minFreeGB": 2
+				},
+				"gameUpdates": {
+					"healthTimeoutMin": 10
+				},
+				"startup": {
+					"openAtLogin": false,
+					"startHidden": true,
+					"autoStartDelaySec": "<NUM>"
+				},
+				"metrics": {
+					"enabled": true,
+					"sampleSec": "<NUM>"
+				},
+				"updates": {
+					"check": true,
+					"includePrereleases": true,
+					"repo": "Vulcanie/GodlyPanel"
+				},
+				"notifications": {
+					"desktop": true,
+					"events": [
+						"server.crashed",
+						"server.gave_up",
+						"server.unresponsive",
+						"server.restart_failed",
+						"server.start_failed",
+						"backup.failed",
+						"backup.restore_failed",
+						"backup.restart_failed",
+						"schedule.failed",
+						"disk.low",
+						"panel.update_available",
+						"panel.update_failed",
+						"update.failed"
+					],
+					"diskLowGB": 10,
+					"destinationStaleHours": 24,
+					"email": {
+						"enabled": false,
+						"host": "",
+						"port": "<NUM>",
+						"secure": false,
+						"from": "",
+						"to": "",
+						"user": ""
+					}
+				},
+				"recovery": {
+					"graceSec": "<NUM>",
+					"maxRestarts": "<NUM>",
+					"windowMin": 15,
+					"startupGraceMin": 10
+				}
+			},
+			"fields": [
+				{
+					"path": "http.port",
+					"type": "int",
+					"min": 1024,
+					"max": 65535,
+					"restart": true,
+					"label": "Web port",
+					"help": "The port the panel is served on. Changing this restarts the API."
+				},
+				{
+					"path": "http.bindAll",
+					"type": "bool",
+					"restart": true,
+					"label": "Allow access from your network",
+					"help": "Off means only this computer can open the panel."
+				},
+				{
+					"path": "network.publicAddress",
+					"type": "string",
+					"restart": false,
+					"label": "Public address of this PC",
+					"help": "Your public IP address (or a domain name that points at it). Each server's address is shown as this plus its game port, for example 203.0.113.9:7777, on the dashboard and in Discord. Leave blank to show nothing of the kind."
+				},
+				{
+					"path": "network.allowCgnat",
+					"type": "bool",
+					"restart": false,
+					"label": "Allow mesh VPN addresses",
+					"help": "Tailscale and ZeroTier use the 100.64.0.0/10 range. Turn off to allow only ordinary local addresses."
+				},
+				{
+					"path": "network.allowLinkLocal",
+					"type": "bool",
+					"restart": false,
+					"label": "Allow link-local addresses",
+					"help": "Used when two machines are connected directly with no router."
+				},
+				{
+					"path": "network.extraAllowedCidrs",
+					"type": "stringArray",
+					"restart": false,
+					"label": "Additional allowed networks",
+					"help": "Extra IP ranges to accept, e.g. 10.8.0.0/24 for a VPN."
+				},
+				{
+					"path": "network.extraAllowedHosts",
+					"type": "stringArray",
+					"restart": false,
+					"label": "Additional allowed names",
+					"help": "Names you type in the address bar to reach the panel, besides its IP address and the computer's own name — e.g. a name your router gives it."
+				},
+				{
+					"path": "paths.serversRoot",
+					"type": "string",
+					"restart": false,
+					"label": "Server install folder",
+					"help": "Where new game servers are installed. Blank uses a folder inside your data directory."
+				},
+				{
+					"path": "paths.steamCmdPath",
+					"type": "string",
+					"restart": false,
+					"label": "SteamCMD location",
+					"help": "Blank downloads and manages SteamCMD automatically."
+				},
+				{
+					"path": "paths.jcmdPath",
+					"type": "string",
+					"restart": false,
+					"label": "jcmd location",
+					"help": "Part of a JDK; used for Minecraft heap stats. Blank uses jcmd from PATH."
+				},
+				{
+					"path": "portAllocation.gameStart",
+					"type": "int",
+					"min": 1024,
+					"max": 65535,
+					"restart": false,
+					"label": "Game ports start at",
+					"help": "A new server's game port, the port after it and its query port are kept together, starting here. Only affects servers created from now on."
+				},
+				{
+					"path": "portAllocation.gameStep",
+					"type": "int",
+					"min": -1000,
+					"max": 1000,
+					"restart": false,
+					"label": "Game ports move by",
+					"help": "How far the next server's game ports are from the last one. Use a negative number to count down. 0 is treated as 1."
+				},
+				{
+					"path": "portAllocation.rconStart",
+					"type": "int",
+					"min": 1024,
+					"max": 65535,
+					"restart": false,
+					"label": "RCON ports start at",
+					"help": "A new server's RCON (and telnet) port starts here."
+				},
+				{
+					"path": "portAllocation.rconStep",
+					"type": "int",
+					"min": -1000,
+					"max": 1000,
+					"restart": false,
+					"label": "RCON ports move by",
+					"help": "How far the next RCON port is from the last one. Use a negative number to count down. 0 is treated as 1."
+				},
+				{
+					"path": "portAllocation.reservedPorts",
+					"type": "intArray",
+					"restart": false,
+					"label": "Reserved ports",
+					"help": "Ports that should never be suggested for a new server."
+				},
+				{
+					"path": "polling.serversMs",
+					"type": "int",
+					"min": 2000,
+					"max": 120000,
+					"restart": false,
+					"label": "Server status interval (ms)"
+				},
+				{
+					"path": "polling.systemStatsMs",
+					"type": "int",
+					"min": 2000,
+					"max": 120000,
+					"restart": false,
+					"label": "System stats interval (ms)"
+				},
+				{
+					"path": "polling.serverStatsMs",
+					"type": "int",
+					"min": 5000,
+					"max": 300000,
+					"restart": false,
+					"label": "Per-server CPU/RAM interval (ms)"
+				},
+				{
+					"path": "polling.buildCheckMs",
+					"type": "int",
+					"min": 60000,
+					"max": 86400000,
+					"restart": false,
+					"label": "Steam update check interval (ms)"
+				},
+				{
+					"path": "polling.uploadSweepMs",
+					"type": "int",
+					"min": 300000,
+					"max": 86400000,
+					"restart": false,
+					"label": "Abandoned upload cleanup interval (ms)"
+				},
+				{
+					"path": "polling.enableServerStats",
+					"type": "bool",
+					"restart": false,
+					"label": "Collect per-server CPU/RAM",
+					"help": "The heaviest recurring check. Turn off on a low-powered machine."
+				},
+				{
+					"path": "polling.enableHeapStats",
+					"type": "bool",
+					"restart": false,
+					"label": "Collect Minecraft heap usage",
+					"help": "Needs a JDK installed. Ignored if jcmd isn't available."
+				},
+				{
+					"path": "polling.enableBuildCheck",
+					"type": "bool",
+					"restart": false,
+					"label": "Check Steam for game updates",
+					"help": "When on, servers with auto-update enabled will update and restart themselves."
+				},
+				{
+					"path": "storage.quotaBytes",
+					"type": "int",
+					"min": 0,
+					"max": "<NUM>",
+					"restart": false,
+					"label": "Storage limit (bytes)",
+					"help": "0 means no limit. Applies to your servers and app data combined."
+				},
+				{
+					"path": "storage.enforce",
+					"type": "enum",
+					"values": [
+						"off",
+						"warn",
+						"block"
+					],
+					"restart": false,
+					"label": "When the limit is reached",
+					"help": "Warn shows it on the dashboard. Block also refuses new installs. Starting a server is never blocked."
+				},
+				{
+					"path": "storage.scanIntervalMs",
+					"type": "int",
+					"min": 300000,
+					"max": 86400000,
+					"restart": false,
+					"label": "Storage recheck interval (ms)"
+				},
+				{
+					"path": "storage.scanConcurrency",
+					"type": "int",
+					"min": 1,
+					"max": 8,
+					"restart": false,
+					"label": "Folders scanned at once"
+				},
+				{
+					"path": "servers.defaultRconPasswordMode",
+					"type": "enum",
+					"values": [
+						"generate",
+						"fixed"
+					],
+					"restart": false,
+					"label": "RCON password for new servers",
+					"help": "Generate a unique random password per server, or reuse one you set."
+				},
+				{
+					"path": "servers.defaultWindowMode",
+					"type": "enum",
+					"values": [
+						"minimized",
+						"hidden",
+						"windowless"
+					],
+					"restart": false,
+					"label": "Server windows",
+					"help": "minimized: a taskbar entry per server. hidden: hidden as soon as it opens. windowless: launched directly with no window. Each server can override this."
+				},
+				{
+					"path": "discord.enabled",
+					"type": "bool",
+					"restart": false,
+					"label": "Post status to Discord"
+				},
+				{
+					"path": "discord.adminRoleId",
+					"type": "string",
+					"restart": false,
+					"label": "Discord admin role mention"
+				},
+				{
+					"path": "discord.botEnabled",
+					"type": "bool",
+					"restart": false,
+					"label": "Discord bot (slash commands)",
+					"help": "Lets people in your Discord server see servers with /servers, /status and /players, and lets the admin role start, stop, restart and back them up."
+				},
+				{
+					"path": "discord.botApplicationId",
+					"type": "string",
+					"restart": false,
+					"label": "Discord bot application ID",
+					"help": "From the Discord developer portal: your application's General Information page."
+				},
+				{
+					"path": "discord.botGuildId",
+					"type": "string",
+					"restart": false,
+					"label": "Discord server (guild) ID",
+					"help": "Turn on Developer Mode in Discord, then right-click your server and choose Copy Server ID. The bot only answers there."
+				},
+				{
+					"path": "backups.dir",
+					"type": "string",
+					"restart": false,
+					"label": "Backup folder",
+					"help": "Where backups are stored. Blank uses a folder inside your data directory. Put it on another drive to survive a disk failure."
+				},
+				{
+					"path": "backups.format",
+					"type": "enum",
+					"values": [
+						"zip",
+						"zstd",
+						"xz"
+					],
+					"restart": false,
+					"label": "Backup file format",
+					"help": "zip opens anywhere. zstd and xz are smaller, but only this panel and modern tools open them. Existing backups are never changed."
+				},
+				{
+					"path": "backups.level",
+					"type": "enum",
+					"values": [
+						"fast",
+						"balanced",
+						"max"
+					],
+					"restart": false,
+					"label": "How hard to compress backups",
+					"help": "fast makes them quickly and a little larger. max makes them smallest and takes longest."
+				},
+				{
+					"path": "backups.keepCount",
+					"type": "int",
+					"min": 1,
+					"max": 500,
+					"restart": false,
+					"label": "Scheduled backups to keep",
+					"help": "Per server. Older scheduled backups are deleted; ones you made by hand never are."
+				},
+				{
+					"path": "backups.keepDays",
+					"type": "int",
+					"min": 0,
+					"max": 3650,
+					"restart": false,
+					"label": "Delete scheduled backups older than (days)",
+					"help": "0 keeps them until the count above pushes them out."
+				},
+				{
+					"path": "backups.keepDaily",
+					"type": "int",
+					"min": 0,
+					"max": 3650,
+					"restart": false,
+					"label": "Keep one backup per day for this many days",
+					"help": "Set any of daily/weekly/monthly above 0 to keep a spread of scheduled backups instead of 'keep the newest N'. Then 'Scheduled backups to keep' and the age limit are ignored."
+				},
+				{
+					"path": "backups.keepWeekly",
+					"type": "int",
+					"min": 0,
+					"max": 3650,
+					"restart": false,
+					"label": "Keep one backup per week for this many weeks",
+					"help": "Weeks start on Monday (UTC). See the daily setting for how these combine."
+				},
+				{
+					"path": "backups.keepMonthly",
+					"type": "int",
+					"min": 0,
+					"max": 3650,
+					"restart": false,
+					"label": "Keep one backup per month for this many months",
+					"help": "Months are counted in UTC. See the daily setting for how these combine."
+				},
+				{
+					"path": "backups.keepManual",
+					"type": "int",
+					"min": 0,
+					"max": 500,
+					"restart": false,
+					"label": "Manual backups to keep",
+					"help": "0 never removes a backup you made by hand. Above 0, the oldest manual backups beyond this many are deleted."
+				},
+				{
+					"path": "backups.skipUnchanged",
+					"type": "bool",
+					"restart": false,
+					"label": "Skip a scheduled backup when nothing has changed",
+					"help": "Saves space and wear when a server sits idle. A backup you ask for by hand is always made."
+				},
+				{
+					"path": "backups.beforeUpdate",
+					"type": "bool",
+					"restart": false,
+					"label": "Back up before updating a game",
+					"help": "Takes a backup of the server's save folders after it has been stopped and before the game files are updated. If that backup fails the update is not run."
+				},
+				{
+					"path": "gameUpdates.healthTimeoutMin",
+					"type": "int",
+					"min": 1,
+					"max": 120,
+					"restart": false,
+					"label": "Wait for a server to come back after an update (minutes)",
+					"help": "After an update-and-reboot the panel waits this long for the server to report online. If it doesn't, the update is marked failed, you're told, and you can roll back from the Update panel."
+				},
+				{
+					"path": "backups.minFreeGB",
+					"type": "int",
+					"min": 0,
+					"max": 100000,
+					"restart": false,
+					"label": "Refuse backups below this much free space (GB)",
+					"help": "A backup that would leave the drive with less than this is not started."
+				},
+				{
+					"path": "startup.openAtLogin",
+					"type": "bool",
+					"restart": false,
+					"label": "Start GodlyPanel when I sign in to Windows"
+				},
+				{
+					"path": "startup.startHidden",
+					"type": "bool",
+					"restart": false,
+					"label": "Start in the tray, without opening the window"
+				},
+				{
+					"path": "startup.autoStartDelaySec",
+					"type": "int",
+					"min": 0,
+					"max": 600,
+					"restart": false,
+					"label": "Delay between starting servers at launch (seconds)",
+					"help": "For servers set to start with the panel."
+				},
+				{
+					"path": "metrics.enabled",
+					"type": "bool",
+					"restart": false,
+					"label": "Keep a history of CPU, memory and players",
+					"help": "One reading every few seconds, stored as one point a minute for a week and one an hour for three months. It is a few megabytes at most."
+				},
+				{
+					"path": "metrics.sampleSec",
+					"type": "int",
+					"min": 5,
+					"max": 600,
+					"restart": false,
+					"label": "Seconds between readings"
+				},
+				{
+					"path": "updates.check",
+					"type": "bool",
+					"restart": false,
+					"label": "Check for new versions of GodlyPanel",
+					"help": "Asks GitHub's public releases list, every few hours. Nothing about you or your servers is sent. It never installs anything."
+				},
+				{
+					"path": "updates.includePrereleases",
+					"type": "bool",
+					"restart": false,
+					"label": "Include pre-release (alpha/beta) versions"
+				},
+				{
+					"path": "updates.repo",
+					"type": "string",
+					"restart": false,
+					"label": "Where releases are published",
+					"help": "owner/name on GitHub."
+				},
+				{
+					"path": "notifications.desktop",
+					"type": "bool",
+					"restart": false,
+					"label": "Show Windows notifications"
+				},
+				{
+					"path": "notifications.events",
+					"type": "stringArray",
+					"restart": false,
+					"label": "Events to tell you about",
+					"help": "Event names, one per line. See the list on this page for what is available."
+				},
+				{
+					"path": "notifications.destinationStaleHours",
+					"type": "int",
+					"min": 0,
+					"max": 8760,
+					"restart": false,
+					"label": "Warn when a backup hasn't reached its off-site destination after (hours, 0 = never)",
+					"help": "A backup this old that still isn't copied to a destination (it is unreachable, full, or its key was revoked) triggers a warning, repeated once a day, and another when it catches up."
+				},
+				{
+					"path": "notifications.diskLowGB",
+					"type": "int",
+					"min": 0,
+					"max": 100000,
+					"restart": false,
+					"label": "Warn when a drive has less free space than (GB)",
+					"help": "0 turns the low-space warning off."
+				},
+				{
+					"path": "notifications.email.enabled",
+					"type": "bool",
+					"restart": false,
+					"label": "Send email"
+				},
+				{
+					"path": "notifications.email.host",
+					"type": "string",
+					"restart": false,
+					"label": "Mail server"
+				},
+				{
+					"path": "notifications.email.port",
+					"type": "int",
+					"min": 1,
+					"max": 65535,
+					"restart": false,
+					"label": "Mail server port"
+				},
+				{
+					"path": "notifications.email.secure",
+					"type": "bool",
+					"restart": false,
+					"label": "Use TLS from the start (port 465)"
+				},
+				{
+					"path": "notifications.email.user",
+					"type": "string",
+					"restart": false,
+					"label": "Mail account name"
+				},
+				{
+					"path": "notifications.email.from",
+					"type": "string",
+					"restart": false,
+					"label": "Send from"
+				},
+				{
+					"path": "notifications.email.to",
+					"type": "string",
+					"restart": false,
+					"label": "Send to"
+				},
+				{
+					"path": "recovery.graceSec",
+					"type": "int",
+					"min": 10,
+					"max": 3600,
+					"restart": false,
+					"label": "Seconds down before it counts as a crash"
+				},
+				{
+					"path": "recovery.maxRestarts",
+					"type": "int",
+					"min": 1,
+					"max": 50,
+					"restart": false,
+					"label": "Automatic restarts before giving up",
+					"help": "Within the window below. Stops a server that crashes on every start from restarting forever."
+				},
+				{
+					"path": "recovery.windowMin",
+					"type": "int",
+					"min": 1,
+					"max": 1440,
+					"restart": false,
+					"label": "Window for counting restarts (minutes)"
+				},
+				{
+					"path": "recovery.startupGraceMin",
+					"type": "int",
+					"min": 1,
+					"max": 120,
+					"restart": false,
+					"label": "Minutes a restarted server gets to come online"
+				}
+			],
+			"secrets": {
+				"jwtSecret": true,
+				"adminPasswordHash": false,
+				"guestPasswordHash": false,
+				"discordWebhookUrl": false,
+				"discordUpdateWebhookUrl": false,
+				"curseForgeApiKey": false,
+				"fixedRconPassword": false,
+				"alertWebhookUrl": false,
+				"auditWebhookUrl": false,
+				"smtpPassword": false,
+				"discordBotToken": false,
+				"cloudflareTunnelToken": false
+			},
+			"paths": {
+				"dataDir": "<DATA_DIR>",
+				"configFile": "<DATA_DIR>\\config.json"
+			},
+			"steamCmdInstalled": false,
+			"notificationEvents": {
+				"server.crashed": "A server went down unexpectedly",
+				"server.restarted.auto": "A server was restarted automatically",
+				"server.gave_up": "The panel gave up restarting a server",
+				"server.unresponsive": "A server is running but not answering",
+				"server.restart_failed": "An automatic restart failed",
+				"server.start_failed": "A server couldn't be started",
+				"server.restarted.scheduled": "A scheduled restart happened",
+				"backup.completed": "A backup finished",
+				"backup.failed": "A backup failed",
+				"backup.restore_failed": "A restore failed",
+				"backup.restart_failed": "A server wouldn't start after a restore",
+				"schedule.failed": "A scheduled task failed",
+				"schedule.skipped": "A scheduled task was skipped",
+				"disk.low": "A drive is running low on space",
+				"panel.update_available": "A new version of GodlyPanel is available",
+				"panel.update_failed": "An update of GodlyPanel didn't work",
+				"update.failed": "A server didn't come back after a game update"
+			}
+		}
+	}
+}

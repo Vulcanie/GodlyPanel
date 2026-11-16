@@ -1,0 +1,47 @@
+{
+	"name": "appearance",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/appearance"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"types": {
+				"custom": {
+					"mode": "auto",
+					"color": null,
+					"color2": null,
+					"appId": null,
+					"image": null,
+					"version": 0
+				},
+				"minecraft": {
+					"mode": "auto",
+					"color": null,
+					"color2": null,
+					"appId": null,
+					"image": null,
+					"version": 0
+				}
+			},
+			"modes": [
+				"auto",
+				"color",
+				"image"
+			],
+			"recommended": {
+				"width": 1920,
+				"height": 620
+			}
+		}
+	}
+}

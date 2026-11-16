@@ -1,0 +1,25 @@
+{
+	"name": "minecraft-motd",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/server/Golden%20Minecraft/motd"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"supported": true,
+			"label": "Message of the day (shown in the server list)",
+			"value": "A golden test world",
+			"available": true,
+			"running": false
+		}
+	}
+}

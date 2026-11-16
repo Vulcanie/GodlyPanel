@@ -1,0 +1,37 @@
+{
+	"name": "settings-access",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/settings/access"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"port": "string",
+			"bindAll": "boolean",
+			"local": "string",
+			"addresses": [],
+			"allowCgnat": "boolean",
+			"tailscale": {
+				"installed": "boolean",
+				"state": "string",
+				"running": "boolean",
+				"ips": [
+					"string"
+				],
+				"dnsName": "string",
+				"shortName": "string",
+				"tailnet": "string",
+				"peers": "number"
+			}
+		}
+	}
+}

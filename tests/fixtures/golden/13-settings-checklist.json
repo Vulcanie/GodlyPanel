@@ -1,0 +1,57 @@
+{
+	"name": "settings-checklist",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/settings/checklist"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"items": [
+				{
+					"id": "servers",
+					"status": "ok",
+					"title": "You have a server",
+					"detail": "2 set up.",
+					"fix": null
+				},
+				{
+					"id": "offsite",
+					"status": "warn",
+					"title": "Backups only exist on this PC",
+					"detail": "If this drive fails, the backups go with it. Add a folder on another drive, a network share or cloud storage.",
+					"fix": {
+						"to": "settings"
+					}
+				},
+				{
+					"id": "startup",
+					"status": "warn",
+					"title": "The panel doesn't start with Windows",
+					"detail": "After a reboot or power cut your servers stay off until someone opens the panel.",
+					"fix": {
+						"to": "settings"
+					}
+				},
+				{
+					"id": "alerts",
+					"status": "ok",
+					"title": "You'll be told when something goes wrong",
+					"detail": "Windows notifications",
+					"fix": null
+				}
+			],
+			"done": 2,
+			"total": 4,
+			"worst": "warn"
+		}
+	}
+}

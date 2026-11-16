@@ -1,0 +1,50 @@
+{
+	"name": "minecraft-checklist",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/server/Golden%20Minecraft/checklist"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"items": [
+				{
+					"id": "files",
+					"status": "ok",
+					"title": "Its files are where the panel expects",
+					"detail": "<DATA_DIR>-servers\\golden-minecraft",
+					"fix": null
+				},
+				{
+					"id": "backup-made",
+					"status": "warn",
+					"title": "It has never been backed up",
+					"detail": "Take one now, or schedule them.",
+					"fix": {
+						"tab": "backups"
+					}
+				},
+				{
+					"id": "recovery",
+					"status": "warn",
+					"title": "It won't restart itself if it crashes",
+					"detail": "Turn on crash recovery so a crash at night doesn't keep it down until morning.",
+					"fix": {
+						"tab": "automation"
+					}
+				}
+			],
+			"done": 1,
+			"total": 3,
+			"worst": "warn"
+		}
+	}
+}

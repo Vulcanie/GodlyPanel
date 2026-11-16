@@ -1,0 +1,191 @@
+{
+	"name": "roles",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/roles"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"roles": [
+				{
+					"id": "admin",
+					"name": "Administrator",
+					"locked": true,
+					"permissions": [
+						"server.control",
+						"server.console",
+						"server.update",
+						"server.backup",
+						"server.logs",
+						"server.players",
+						"players.kick",
+						"players.ban",
+						"activity.view",
+						"schedules.view",
+						"metrics.view",
+						"files.view",
+						"files.edit",
+						"files.delete",
+						"mods.manage",
+						"servers.migrate",
+						"roles.manage"
+					],
+					"commandScope": {
+						"mode": "all",
+						"patterns": []
+					},
+					"users": 1
+				},
+				{
+					"id": "moderator",
+					"name": "Moderator",
+					"locked": true,
+					"permissions": [
+						"server.control",
+						"server.console",
+						"server.update",
+						"server.backup",
+						"server.logs",
+						"server.players",
+						"players.kick",
+						"players.ban",
+						"activity.view",
+						"schedules.view",
+						"metrics.view"
+					],
+					"commandScope": {
+						"mode": "all",
+						"patterns": []
+					},
+					"users": 0
+				},
+				{
+					"id": "guest",
+					"name": "Viewer",
+					"locked": true,
+					"permissions": [],
+					"commandScope": {
+						"mode": "all",
+						"patterns": []
+					},
+					"users": 1
+				}
+			],
+			"permissions": [
+				"server.control",
+				"server.console",
+				"server.update",
+				"server.backup",
+				"server.logs",
+				"server.players",
+				"players.kick",
+				"players.ban",
+				"activity.view",
+				"schedules.view",
+				"metrics.view",
+				"files.view",
+				"files.edit",
+				"files.delete",
+				"mods.manage",
+				"servers.migrate",
+				"roles.manage"
+			],
+			"groups": {
+				"control": [
+					"server.control",
+					"server.console",
+					"server.update"
+				],
+				"backups": [
+					"server.backup"
+				],
+				"monitoring": [
+					"server.logs",
+					"server.players",
+					"activity.view",
+					"schedules.view",
+					"metrics.view"
+				],
+				"players": [
+					"players.kick",
+					"players.ban"
+				],
+				"files": [
+					"files.view",
+					"files.edit",
+					"files.delete"
+				],
+				"mods": [
+					"mods.manage"
+				],
+				"admin": [
+					"servers.migrate",
+					"roles.manage"
+				]
+			},
+			"commandPresets": [
+				{
+					"id": "read-only",
+					"label": "Read only",
+					"mode": "allow",
+					"patterns": [
+						"list",
+						"status",
+						"help",
+						"players",
+						"info",
+						"listplayers",
+						"say"
+					]
+				},
+				{
+					"id": "moderation",
+					"label": "Moderation",
+					"mode": "allow",
+					"patterns": [
+						"list",
+						"status",
+						"help",
+						"players",
+						"info",
+						"listplayers",
+						"say",
+						"kick*",
+						"ban*",
+						"unban*",
+						"mute*",
+						"broadcast",
+						"tell",
+						"whisper"
+					]
+				},
+				{
+					"id": "no-destructive",
+					"label": "No destructive commands",
+					"mode": "deny",
+					"patterns": [
+						"stop",
+						"shutdown",
+						"quit",
+						"exit",
+						"saveandexit",
+						"op",
+						"deop",
+						"whitelist",
+						"wipe*",
+						"destroy*"
+					]
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,60 @@
+{
+	"name": "community",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/community"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"enabled": "boolean",
+			"mode": "string",
+			"hostname": "string",
+			"port": "string",
+			"existing": "null",
+			"staffSignIn": "boolean",
+			"tokenSaved": "boolean",
+			"cloudflared": {
+				"found": "boolean",
+				"source": "string",
+				"installing": "boolean",
+				"installLog": [],
+				"installError": "null"
+			},
+			"detectedTunnel": {
+				"tunnel": "string",
+				"credentialsFile": "string",
+				"hostnames": [
+					"string"
+				],
+				"credentialsFound": "boolean",
+				"configFile": "string"
+			},
+			"listener": {
+				"running": "boolean",
+				"port": "null"
+			},
+			"tunnel": {
+				"status": "string",
+				"url": "null",
+				"connections": "number",
+				"error": "null",
+				"startedAt": "null",
+				"pid": "null",
+				"lines": [],
+				"restarts": "string"
+			},
+			"publicUrl": "null",
+			"error": "null",
+			"warnings": []
+		}
+	}
+}

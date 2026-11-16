@@ -1,0 +1,33 @@
+{
+	"name": "users-create",
+	"request": {
+		"as": "admin",
+		"method": "POST",
+		"url": "/api/users",
+		"body": {
+			"username": "golden-user",
+			"password": "GoldenUser!2345",
+			"role": "guest"
+		}
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"id": "<UUID>",
+			"username": "golden-user",
+			"role": "guest",
+			"sessionVersion": 1,
+			"servers": null,
+			"serverRoles": null,
+			"disabled": false,
+			"createdAt": "<TIMESTAMP>"
+		}
+	}
+}

@@ -1,0 +1,47 @@
+{
+	"name": "settings-server-locations",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/settings/server-locations"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"newServersFolder": "<DATA_DIR>\\servers",
+			"servers": [
+				{
+					"name": "Golden Custom",
+					"type": "custom",
+					"createdByPanel": false,
+					"folder": "<DATA_DIR>-servers\\golden-custom",
+					"drive": "C:\\",
+					"exists": true,
+					"inNewServersFolder": false,
+					"sharedWith": [],
+					"bytes": null,
+					"bytesScope": null
+				},
+				{
+					"name": "Golden Minecraft",
+					"type": "minecraft",
+					"createdByPanel": false,
+					"folder": "<DATA_DIR>-servers\\golden-minecraft",
+					"drive": "C:\\",
+					"exists": true,
+					"inNewServersFolder": false,
+					"sharedWith": [],
+					"bytes": null,
+					"bytesScope": null
+				}
+			]
+		}
+	}
+}

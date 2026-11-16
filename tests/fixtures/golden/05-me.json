@@ -1,0 +1,48 @@
+{
+	"name": "me",
+	"request": {
+		"as": "admin",
+		"method": "GET",
+		"url": "/api/auth/me"
+	},
+	"response": {
+		"status": 200,
+		"headers": {
+			"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+			"content-type": "application/json; charset=utf-8",
+			"referrer-policy": "no-referrer",
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY"
+		},
+		"body": {
+			"user": {
+				"id": "<UUID>",
+				"username": "admin",
+				"role": "admin",
+				"servers": null,
+				"serverRoles": null,
+				"permissions": [
+					"server.control",
+					"server.console",
+					"server.update",
+					"server.backup",
+					"server.logs",
+					"server.players",
+					"players.kick",
+					"players.ban",
+					"activity.view",
+					"schedules.view",
+					"metrics.view",
+					"files.view",
+					"files.edit",
+					"files.delete",
+					"mods.manage",
+					"servers.migrate",
+					"roles.manage"
+				],
+				"serverPermissions": {},
+				"roleName": "Administrator"
+			}
+		}
+	}
+}
