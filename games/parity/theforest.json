@@ -1,0 +1,1 @@
+{"variants": [{"adminPassword": "a b"}, {"adminPassword": "a;b"}, {"adminPassword": "bad\"quote"}, {"serverPassword": "x//y"}, {"sessionName": "x//y"}, {"maxPlayers": "8"}, {"maxPlayers": 1}]}

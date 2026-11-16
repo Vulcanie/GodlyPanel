@@ -1,0 +1,67 @@
+schema = 1
+
+[game]
+id = "risingworld"
+name = "Rising World"
+type = "risingworld"
+method = "process"
+
+[install]
+steam_app_id = "339010"
+store_app_id = "324080"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Rising World Server"
+pattern = '^[^\\\u0000-\u001f]*$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the web and query port is the port below it)"
+default = 4255
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-batchmode", "-nographics"]
+
+[launch.windows]
+exe = "RisingWorldServer.exe"
+
+[[config_file]]
+path = "server.properties"
+kind = "lines"
+lines = [
+  "Server_Name={sessionName}",
+  "Server_Port={port}",
+]
+
+[[backup]]
+path = "server.properties"
+label = "Server settings"
+
+[[backup]]
+path = "Worlds"
+label = "Saved worlds"
+
+[[backup]]
+path = "Plugins"
+label = "Plugins"
+
+[[backup]]
+path = "whitelist"
+label = "Whitelist"
+
+[[backup]]
+path = "blacklist"
+label = "Blacklist"
+
+[[log]]
+kind = "dir"
+path = "Logs"
+label = "Server log"

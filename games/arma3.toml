@@ -1,0 +1,86 @@
+schema = 1
+
+[game]
+id = "arma3"
+name = "Arma 3"
+type = "arma3"
+method = "process"
+
+[install]
+steam_app_id = "233780"
+store_app_id = "107410"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Arma 3 Server"
+pattern = '^[^"\u0000-\u001f]*$'
+
+[[field]]
+key = "serverPassword"
+label = "Join password (empty = open server)"
+type = "password"
+pattern = '^[^"\u0000-\u001f]*$'
+
+[[field]]
+key = "adminPassword"
+label = "Admin password (required; no double quotes)"
+type = "password"
+required = true
+pattern = '^[^"\u0000-\u001f]*$'
+
+[[field]]
+key = "maxPlayers"
+label = "Maximum players (1 to 65535)"
+type = "text"
+default = "64"
+strip = '^0+(?=.)'
+pattern = '^(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3})?$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next four ports are kept free too)"
+default = 2302
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  '-profiles={installDir}\profiles',
+  "-port={port}",
+  "-config=server.cfg",
+  "-world=empty",
+]
+
+[launch.windows]
+exe = "arma3server.exe"
+
+[[config_file]]
+path = "server.cfg"
+kind = "lines"
+lines = [
+  'hostname = "{sessionName}";',
+  'passwordAdmin = "{adminPassword}";',
+  'password = "{serverPassword}";',
+  "maxPlayers = {maxPlayers};",
+  "// The three lines below are the wiki's recommended security settings (BattlEye on, signatures checked, no file patching for players).",
+  "BattlEye = 1;",
+  "verifySignatures = 2;",
+  "allowedFilePatching = 0;",
+]
+
+[[backup]]
+path = "server.cfg"
+label = "Server settings"
+
+[[backup]]
+path = "profiles"
+label = "Profiles and player files"
+
+[[backup]]
+path = "MPMissions"
+label = "Custom missions"

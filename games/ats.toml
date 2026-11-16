@@ -1,0 +1,84 @@
+schema = 1
+
+[game]
+id = "ats"
+name = "American Truck Simulator"
+type = "ats"
+method = "process"
+
+[install]
+steam_app_id = "2239530"
+store_app_id = "270880"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser; 63 characters at most)"
+type = "text"
+default_from = "name"
+default = "American Truck Simulator Dedicated Server"
+strip = '["\\\u0000-\u001f]'
+max_len = 63
+
+[[port]]
+key = "port"
+label = "Game Port (TCP and UDP)"
+default = 27500
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (TCP and UDP)"
+default = 27502
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-homedir", '{installDir}\data']
+
+[launch.windows]
+exe = "bin/win_x64/amtrucks_server.exe"
+
+[[config_file]]
+path = "data/American Truck Simulator/server_config.sii"
+kind = "lines"
+lines = [
+  "SiiNunit",
+  "{{",
+  "server_config : .unnamed {{",
+  ' lobby_name: "{sessionName}"',
+  ' description: ""',
+  ' welcome_message: ""',
+  ' password: ""',
+  " max_players: 8",
+  " max_vehicles_total: 100",
+  " max_ai_vehicles_player: 50",
+  " max_ai_vehicles_player_spawn: 50",
+  " connection_dedicated_port: {port}",
+  " query_dedicated_port: {queryPort}",
+  " connection_virtual_port: 100",
+  " query_virtual_port: 101",
+  " player_damage: true",
+  " traffic: true",
+  " hide_in_company: false",
+  " hide_colliding: true",
+  " force_speed_limiter: false",
+  " mods_optioning: false",
+  " service_no_collision: false",
+  " in_menu_ghosting: false",
+  " name_tags: true",
+  " friends_only: false",
+  " show_server: true",
+  "}",
+  "}",
+]
+
+[[backup]]
+path = "data"
+label = "Server settings, package files and logs"
+
+[[log]]
+kind = "file"
+path = "data/American Truck Simulator/server.log.txt"
+label = "Server log"

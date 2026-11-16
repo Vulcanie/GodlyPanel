@@ -1,0 +1,83 @@
+schema = 1
+
+[game]
+id = "insurgencysandstorm"
+name = "Insurgency: Sandstorm"
+type = "insurgencysandstorm"
+method = "process"
+
+[install]
+steam_app_id = "581330"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Insurgency Sandstorm Server"
+pattern = '^[^"%^!&|<>\u0000-\u001f]*$'
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (optional; players type it to join)"
+type = "text"
+pattern = '^[A-Za-z0-9_.@#*+~-]{1,64}$'
+
+[[field]]
+key = "gslt"
+label = "Steam login token (optional; made for app 581320 at steamcommunity.com/dev/managegameservers)"
+type = "text"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 25940
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP and TCP, the one the server browser asks)"
+default = 25942
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  { when = "serverPassword", arg = "Oilfield?Scenario=Scenario_Refinery_Push_Security?MaxPlayers=28?Password={serverPassword}" },
+  { unless = "serverPassword", arg = "Oilfield?Scenario=Scenario_Refinery_Push_Security?MaxPlayers=28" },
+  "-Port={port}",
+  "-QueryPort={queryPort}",
+  "-log",
+  "-hostname={sessionName}",
+  { when = "gslt", arg = "-GSLTToken={gslt}" },
+]
+
+[launch.windows]
+exe = "InsurgencyServer.exe"
+
+[[config_file]]
+path = "Insurgency/Saved/Config/WindowsServer/Game.ini"
+kind = "lines"
+lines = [
+  "; Written by GodlyPanel. Each setting goes under the section header it belongs to; the Settings tab writes them for you.",
+]
+
+# Admins.txt must exist but be empty. A lines file with no output is written by leaving its one line out: the `unless` key
+# (sessionName) always has a value after defaults, so the line is always left out and the file is written as "".
+[[config_file]]
+path = "Insurgency/Config/Server/Admins.txt"
+kind = "lines"
+lines = [
+  { unless = "sessionName", text = "" },
+]
+
+[[backup]]
+path = "Insurgency/Saved/Config/WindowsServer"
+label = "Server settings (Insurgency/Saved/Config/WindowsServer)"
+
+[[backup]]
+path = "Insurgency/Config/Server"
+label = "Admin, map cycle and message lists (Insurgency/Config/Server)"

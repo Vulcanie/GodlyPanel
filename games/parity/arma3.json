@@ -1,0 +1,1 @@
+{"base": {}, "variants": [{"maxPlayers": "0012"}, {"maxPlayers": 65535}, {"maxPlayers": 65536}, {"maxPlayers": -5}, {"adminPassword": "x\"y"}, {"serverPassword": "p\"q"}]}

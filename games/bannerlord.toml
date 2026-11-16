@@ -1,0 +1,74 @@
+schema = 1
+
+[game]
+id = "bannerlord"
+name = "Mount & Blade II: Bannerlord"
+type = "bannerlord"
+method = "process"
+
+[install]
+steam_app_id = "1863440"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Bannerlord Server"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (optional; protects the server's web admin panel)"
+type = "text"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "authToken"
+label = "Login token (optional; made in the game with customserver.gettoken, needed for a public listing; it expires after 3 months)"
+type = "text"
+pattern = '^([A-Za-z0-9_][A-Za-z0-9_+/=.-]{0,511})?$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 25910
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "/dedicatedcustomserverconfigfile",
+  "ds_config_server.txt",
+  "/port",
+  "{port}",
+  "/LogOutputPath",
+  '{installDir}\logs',
+]
+args_if = [
+  { when = "authToken", arg = ["/dedicatedcustomserverauthtoken", "{authToken}"] },
+]
+
+[launch.windows]
+exe = "bin/Win64_Shipping_Server/DedicatedCustomServer.Starter.exe"
+
+[[config_file]]
+path = "Modules/Native/ds_config_server.txt"
+kind = "lines"
+lines = [
+  "ServerName {sessionName}",
+  "GameType TeamDeathmatch",
+  { when = "adminPassword", text = "AdminPassword {adminPassword}" },
+  "start_game_and_mission",
+]
+
+[[backup]]
+path = "Modules/Native"
+label = "Server settings (the config file in Modules/Native)"
+
+[[log]]
+kind = "dir"
+path = "logs"
+label = "Server log"

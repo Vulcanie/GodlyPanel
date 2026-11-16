@@ -1,0 +1,83 @@
+schema = 1
+
+[game]
+id = "ets2"
+name = "Euro Truck Simulator 2"
+type = "ets2"
+method = "process"
+
+[install]
+steam_app_id = "1948160"
+store_app_id = "227300"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+strip = '[\u0000-\u001f"\\]'
+max_len = 63
+
+[[port]]
+key = "port"
+label = "Game Port (TCP and UDP)"
+default = 28100
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (TCP and UDP)"
+default = 28102
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-homedir", '{installDir}\data']
+
+[launch.windows]
+exe = "bin/win_x64/eurotrucks2_server.exe"
+
+[[config_file]]
+path = "data/Euro Truck Simulator 2/server_config.sii"
+kind = "lines"
+lines = [
+  "SiiNunit",
+  "{{",
+  "server_config : .unnamed {{",
+  ' lobby_name: "{sessionName}"',
+  ' description: ""',
+  ' welcome_message: ""',
+  ' password: ""',
+  " max_players: 8",
+  " max_vehicles_total: 100",
+  " max_ai_vehicles_player: 50",
+  " max_ai_vehicles_player_spawn: 50",
+  " connection_dedicated_port: {port}",
+  " query_dedicated_port: {queryPort}",
+  " connection_virtual_port: 100",
+  " query_virtual_port: 101",
+  " player_damage: true",
+  " traffic: true",
+  " hide_in_company: false",
+  " hide_colliding: true",
+  " force_speed_limiter: false",
+  " mods_optioning: false",
+  " service_no_collision: false",
+  " in_menu_ghosting: false",
+  " name_tags: true",
+  " friends_only: false",
+  " show_server: true",
+  "}",
+  "}",
+]
+
+[[backup]]
+path = "data"
+label = "Server settings, package files and logs"
+
+[[log]]
+kind = "file"
+path = "data/Euro Truck Simulator 2/server.log.txt"
+label = "Server log"

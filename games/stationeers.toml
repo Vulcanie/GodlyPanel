@@ -1,0 +1,87 @@
+schema = 1
+
+[game]
+id = "stationeers"
+name = "Stationeers"
+type = "stationeers"
+method = "process"
+
+[install]
+steam_app_id = "600760"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser; it also names the world, made the first time the server starts)"
+type = "text"
+default_from = "name"
+strip = '[\u0000-\u001f"%&|<>^!]'
+
+[[field]]
+key = "mapCode"
+label = "World Type (such as Mars2)"
+type = "text"
+default = "Mars2"
+pattern = '^(Mars2|Europa3|Lunar|MimasHerschel|Venus|Vulcan2)$'
+choices = ["Mars2", "Europa3", "Lunar", "MimasHerschel", "Venus", "Vulcan2"]
+
+[[field]]
+key = "serverPassword"
+label = "Server Password (leave empty for an open server; no spaces)"
+type = "text"
+pattern = '^[^\u0000-\u001f\s"%&|<>^!]*$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27816
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Update Port (UDP)"
+default = 27818
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "-batchmode",
+  "-nographics",
+  "-logfile",
+  '{installDir}\server.log',
+  "-LOAD",
+  "Panel",
+  "{mapCode}",
+  "-settings",
+  "ServerName",
+  "{sessionName}",
+  "ServerVisible",
+  "true",
+  "StartLocalHost",
+  "true",
+  "GamePort",
+  "{port}",
+  "UpdatePort",
+  "{queryPort}",
+]
+args_if = [
+  { when = "serverPassword", arg = ["ServerPassword", "{serverPassword}"] },
+]
+
+[launch.windows]
+exe = "rocketstation_DedicatedServer.exe"
+
+[[backup]]
+path = "saves"
+label = "Saved worlds"
+
+[[backup]]
+path = "setting.xml"
+label = "Game settings"
+
+[[log]]
+kind = "file"
+path = "server.log"
+label = "Server log"

@@ -1,0 +1,109 @@
+schema = 1
+
+[game]
+id = "theforest"
+name = "The Forest"
+type = "theforest"
+method = "process"
+
+[install]
+steam_app_id = "556450"
+store_app_id = "242760"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "The Forest Server"
+pattern = '^(?!.*//)[^\u0000-\u001f]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f]*$'
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (optional: unlocks the in-game admin commands; written on the start command)"
+type = "password"
+pattern = '^[^\u0000-\u001f"%&|<>^!\\\u0080-￿]*$'
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 8
+default = 5
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (UDP and TCP; the next port up is kept free too)"
+default = 27455
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP; the port players connect through)"
+default = 27457
+proto = "udp"
+
+[[port]]
+key = "steamPort"
+label = "Steam Port (UDP and TCP; for the server browser)"
+default = 8770
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "-batchmode",
+  "-nographics",
+  { when = "adminPassword", arg = ["-serverPasswordAdmin", "{adminPassword}"] },
+  "-inittype",
+  "New",
+  "-nosteamclient",
+  "-savefolderpath",
+  "TheForestDedicatedServer_Data",
+  "-configfilepath",
+  'TheForestDedicatedServer_Data\forest\config\config.cfg',
+]
+
+[launch.windows]
+exe = "TheForestDedicatedServer.exe"
+
+[[config_file]]
+path = "TheForestDedicatedServer_Data/forest/config/config.cfg"
+kind = "lines"
+lines = [
+  "serverIP 0.0.0.0",
+  "serverSteamPort {steamPort}",
+  "serverGamePort {port}",
+  "serverQueryPort {queryPort}",
+  "serverName {sessionName}",
+  "serverPlayers {maxPlayers}",
+  "serverPassword {serverPassword}",
+  "serverSteamAccount ",
+  "enableVAC on",
+  "serverAutoSaveInterval 15",
+  "difficulty Normal",
+  "initType New",
+  "slot 1",
+  "showLogs off",
+  "veganMode off",
+  "vegetarianMode off",
+  "resetHolesMode off",
+  "treeRegrowMode off",
+  "allowBuildingDestruction on",
+  "allowEnemiesCreativeMode off",
+  "allowCheats off",
+  "targetFpsIdle 5",
+  "targetFpsActive 60",
+]
+
+[[backup]]
+path = "TheForestDedicatedServer_Data"
+label = "Server settings and saves (TheForestDedicatedServer_Data)"

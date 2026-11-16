@@ -1,0 +1,90 @@
+schema = 1
+
+[game]
+id = "thefront"
+name = "The Front"
+type = "thefront"
+method = "process"
+
+[install]
+steam_app_id = "2612550"
+store_app_id = "2285150"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "The Front Server"
+strip = '["%&|<>^!\u0000-\u001f]'
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave empty for a public server)"
+type = "text"
+strip = '["\u0000-\u001f]'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 7900
+proto = "udp"
+
+[[derive]]
+key = "beaconPort"
+from = "port"
+add = 1
+
+[[derive]]
+key = "queryPort"
+from = "port"
+add = 2
+
+[[derive]]
+key = "shutdownPort"
+from = "port"
+add = 3
+
+[launch]
+cwd = ""
+args = [
+  "ProjectWar",
+  "ProjectWar_Start",
+  "?Listen?MaxPlayers=8",
+  "-server",
+  "-game",
+  "-QueueThreshold=8",
+  "-ServerName={sessionName}",
+  "-port={port}",
+  "-BeaconPort={beaconPort}",
+  "-QueryPort={queryPort}",
+  "-ShutDownServicePort={shutdownPort}",
+]
+
+[launch.windows]
+exe = "ProjectWar/Binaries/Win64/TheFrontServer.exe"
+
+[[config_file]]
+path = "TheFrontManager/ServerConfig_.ini"
+kind = "lines"
+lines = [
+  "[BaseServerConfig]",
+  'ServerName="{sessionName}"',
+  { when = "serverPassword", text = 'ServerPassword="{serverPassword}"' },
+  { unless = "serverPassword", text = "ServerPassword=" },
+]
+
+[[backup]]
+path = "ProjectWar/Saved"
+label = "Saved worlds and settings"
+
+[[backup]]
+path = "TheFrontManager/ServerConfig_.ini"
+label = "Server settings"
+
+[[log]]
+kind = "file"
+path = "ProjectWar/Saved/Logs/ProjectWar.log"
+label = "Server log"

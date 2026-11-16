@@ -1,0 +1,10 @@
+{
+  "base": {},
+  "variants": [
+    { "mapCode": "bogus" },
+    { "serverPassword": "a b" },
+    { "serverPassword": "pa\"ss" },
+    { "sessionName": "   " },
+    { "sessionName": "pct%and^caret" }
+  ]
+}

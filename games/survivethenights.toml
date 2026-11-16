@@ -1,0 +1,50 @@
+schema = 1
+
+[game]
+id = "survivethenights"
+name = "Survive the Nights"
+type = "survivethenights"
+method = "process"
+
+[install]
+steam_app_id = "1502300"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name"
+type = "text"
+default_from = "name"
+default = "Survive the Nights Server"
+strip = '"|[\u0000-\u001f]|(?<=(?<!/)(?:/{2})*/)/'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 7950
+proto = "udp"
+
+[launch]
+cwd = ""
+
+[launch.windows]
+exe = "STN_Dedicated_Server.exe"
+
+[[config_file]]
+path = "Config/ServerConfig.txt"
+kind = "lines"
+lines = [
+  'ServerName="{sessionName}"',
+  "ServerPort={port}",
+  "UseUpnp=False",
+  "UseSteamRelays=false",
+]
+
+[[backup]]
+path = "Config"
+label = "Server settings and world metadata"
+
+[[backup]]
+path = ".stn-server-V8.db"
+label = "World database"

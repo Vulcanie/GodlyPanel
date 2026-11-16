@@ -1,0 +1,59 @@
+schema = 1
+
+[game]
+id = "ballisticoverkill"
+name = "Ballistic Overkill"
+type = "ballisticoverkill"
+method = "process"
+
+[install]
+steam_app_id = "416880"
+store_app_id = "296300"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Ballistic Overkill Server"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[port]]
+key = "port"
+label = "Server Port (UDP)"
+default = 27080
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 27082
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-batchmode", "-nographics", "-dedicated", '-configfile={installDir}\config.txt']
+
+[launch.windows]
+exe = "BODS.exe"
+
+[[config_file]]
+path = "config.txt"
+kind = "lines"
+lines = [
+  "ServerName={sessionName}",
+  "ServerPort={port}",
+  "QueryPort={queryPort}",
+  { when = "serverPassword", text = "Password={serverPassword}" },
+]
+
+[[backup]]
+path = "config.txt"
+label = "Server settings"
