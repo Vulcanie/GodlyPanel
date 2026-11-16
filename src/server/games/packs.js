@@ -263,7 +263,18 @@ export function validatePack(pack) {
 			checkTemplate(`warning[${i}].text`, w.text);
 		}
 	}
-	// Install-time steps. Only validated here; the launcher runs them (see S1 stage note).
+	// [stop]: a console command the panel sends before closing the window so the world is saved first.
+	if (pack.stop !== undefined) {
+		const st = pack.stop;
+		if (!isObj(st)) bad.push("[stop] must be a table");
+		else {
+			if (typeof st.telnet_port !== "string" || !known.has(st.telnet_port)) bad.push("stop.telnet_port must name a port or field key");
+			if (typeof st.telnet_command !== "string" || !st.telnet_command.trim() || /[\x00-\x1f]/.test(st.telnet_command)) {
+				bad.push("stop.telnet_command must be one line of text");
+			}
+		}
+	}
+	// Install-time steps (run by packInstall.js when a server is created).
 	for (const [i, st] of (pack.install_step ?? []).entries()) {
 		const where = `install_step[${i}]`;
 		const need = INSTALL_STEP_TYPES[st?.type];
@@ -457,6 +468,14 @@ export function buildConfigFiles(pack, values) {
 /** Warnings to show after the files are written: the text of every `[[warning]]` whose condition holds. */
 export function buildWarnings(pack, values) {
 	return (pack.warning ?? []).filter((w) => condOk(w, values)).map((w) => fill(w.text, values));
+}
+
+/** The save-before-stop console of a pack: { telnetPort, telnetSaveCommand }, or null when the pack has no `[stop]`. */
+export function buildStop(pack, values) {
+	if (!pack.stop) return null;
+	const port = Number(values[pack.stop.telnet_port]);
+	if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+	return { telnetPort: port, telnetSaveCommand: pack.stop.telnet_command.trim() };
 }
 
 /**

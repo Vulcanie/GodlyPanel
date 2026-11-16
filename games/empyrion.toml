@@ -95,3 +95,8 @@ label = "Saved games"
 kind = "file"
 path = "Logs/server/server.log"
 label = "Server log"
+
+# Saves the world over the local console before the panel closes the window.
+[stop]
+telnet_port = "telnetPort"
+telnet_command = "saveandexit 0"

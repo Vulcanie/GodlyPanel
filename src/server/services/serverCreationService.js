@@ -649,6 +649,7 @@ async function runJob(jobId, template, params, deps = {}) {
 					await applyInstallSteps(plan, installRoot, log);
 					const { argv: _argv, ...fromPack } = plan.launch;
 					entry.launch = { ...(entry.launch ?? {}), ...fromPack };
+					if (plan.stop) Object.assign(entry, plan.stop);
 					log("Launch recorded from the game pack.");
 				}
 			} catch (e) {

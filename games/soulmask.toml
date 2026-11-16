@@ -82,7 +82,7 @@ label = "Query Port (UDP)"
 default = 8779
 proto = "udp"
 
-# The local text console, reachable from this PC only. The old panel used it to save before a stop: that stop hook is not in the schema.
+# The local text console, reachable from this PC only. The `[stop]` table at the end sends a save command to it before a stop.
 [[port]]
 key = "echoPort"
 label = "Console Port (TCP, this PC only)"
@@ -172,3 +172,8 @@ label = "Muted players"
 kind = "dir"
 path = "WS/Saved/Logs"
 label = "Game log"
+
+# Closing the window alone does not save; the panel sends this over the local console first.
+[stop]
+telnet_port = "echoPort"
+telnet_command = "saveworld 1"

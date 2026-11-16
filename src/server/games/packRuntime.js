@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildInstallSteps, buildLaunch, buildWarnings, loadAllPacks, resolveValues } from "./packs.js";
+import { buildInstallSteps, buildLaunch, buildStop, buildWarnings, loadAllPacks, resolveValues } from "./packs.js";
 import { runInstallSteps } from "./packInstall.js";
 
 // Packs ship in the repo's games/ folder (inside app.asar when packaged; plain fs reads work there).
@@ -75,7 +75,7 @@ export function planPack(pack, params, { installRoot, os = process.platform === 
 	};
 	if (Object.keys(l.env).length) launch.env = l.env;
 	const secretsPending = (pack.field ?? []).filter((f) => f.generate && !String(params[f.key] ?? "").trim()).map((f) => f.key);
-	return { values, launch, steps: buildInstallSteps(pack, values), warnings: buildWarnings(pack, values), secretsPending };
+	return { values, launch, stop: buildStop(pack, values), steps: buildInstallSteps(pack, values), warnings: buildWarnings(pack, values), secretsPending };
 }
 
 /** Run the pack's install steps inside `installRoot`. */

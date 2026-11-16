@@ -78,3 +78,17 @@ test("every pack plans a launch on Windows with its defaults", () => {
 		assert.ok(plan.launch.exe.startsWith("C:\\x"), id);
 	}
 });
+
+test("[stop] gives the telnet port and save command, and is validated", async () => {
+	const { validatePack, buildStop, parsePack } = await import("../../src/server/games/packs.js");
+	for (const [id, port, cmd] of [["empyrion", 30004, "saveandexit 0"], ["soulmask", 18888, "saveworld 1"]]) {
+		const plan = planPack(getPack(id), { name: "S" }, { installRoot: "C:\\x", os: "windows" });
+		assert.deepEqual(plan.stop, { telnetPort: port, telnetSaveCommand: cmd }, id);
+	}
+	assert.equal(planPack(getPack("abiotic"), { name: "S" }, { installRoot: "C:\\x", os: "windows" }).stop, null);
+	const base = structuredClone(getPack("soulmask"));
+	assert.deepEqual(validatePack(base), []);
+	assert.ok(validatePack({ ...base, stop: { telnet_port: "nope", telnet_command: "x" } }).some((m) => /telnet_port/.test(m)));
+	assert.ok(validatePack({ ...base, stop: { telnet_port: "echoPort", telnet_command: "a\nb" } }).some((m) => /telnet_command/.test(m)));
+	assert.equal(buildStop(base, { echoPort: "abc" }), null);
+});
