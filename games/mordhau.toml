@@ -1,0 +1,81 @@
+schema = 1
+
+[game]
+id = "mordhau"
+name = "Mordhau"
+type = "mordhau"
+method = "process"
+
+[install]
+steam_app_id = "629800"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser, 40 characters at most)"
+type = "text"
+default_from = "name"
+max_len = 40
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (optional; 20 characters at most)"
+type = "password"
+max_len = 20
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (optional; lets a player use AdminLogin in the game; 20 characters at most)"
+type = "password"
+max_len = 20
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 25900
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP; the port the server browser asks)"
+default = 25902
+proto = "udp"
+
+[[port]]
+key = "beaconPort"
+label = "Beacon Port (UDP; one per server on this PC)"
+default = 25903
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "/Game/Mordhau/Maps/Grad/FL_Grad",
+  "-MaxSlots=48",
+  "-Port={port}",
+  "-queryport={queryPort}",
+  "-beaconport={beaconPort}",
+]
+
+[launch.windows]
+exe = "MordhauServer.exe"
+
+[[config_file]]
+path = "Mordhau/Saved/Config/WindowsServer/Game.ini"
+kind = "ini"
+section = "/Script/Mordhau.MordhauGameSession"
+
+[config_file.defaults]
+ServerName = "{sessionName}"
+ServerPassword = "{serverPassword}"
+AdminPassword = "{adminPassword}"
+
+[[backup]]
+path = "Mordhau/Saved/Config/WindowsServer"
+label = 'Server settings (Mordhau\Saved\Config\WindowsServer)'
+
+[[log]]
+kind = "file"
+path = "Mordhau/Saved/Logs/Mordhau.log"
+label = "Game log"

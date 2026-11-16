@@ -1,0 +1,32 @@
+schema = 1
+
+[game]
+id = "hyperchargeunboxed"
+name = "HYPERCHARGE: Unboxed"
+type = "hyperchargeunboxed"
+method = "process"
+
+[install]
+steam_app_id = "1045940"
+store_app_id = "523660"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 9400
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 9402
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["Unboxed", "Garage?Game=WV", "-Port={port}", "-QueryPort={queryPort}"]
+
+[launch.windows]
+exe = "UnboxedServer.exe"

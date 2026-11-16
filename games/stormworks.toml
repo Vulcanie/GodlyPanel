@@ -1,0 +1,30 @@
+schema = 1
+
+[game]
+id = "stormworks"
+name = "Stormworks: Build and Rescue"
+type = "stormworks"
+method = "process"
+
+[install]
+steam_app_id = "1247090"
+store_app_id = "573090"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next two ports up are used too)"
+default = 25560
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["+server_dir", "{installDir}"]
+
+[launch.windows]
+exe = "server.exe"
+
+[[backup]]
+path = "server_config.xml"
+label = "Server settings"

@@ -1,0 +1,47 @@
+schema = 1
+
+[game]
+id = "miscreated"
+name = "Miscreated"
+type = "miscreated"
+method = "process"
+
+[install]
+steam_app_id = "302200"
+store_app_id = "299740"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Miscreated Server"
+strip = '[\u0000-\u001f"%&|<>^!]'
+
+[[port]]
+key = "port"
+label = "Game Port (TCP and UDP)"
+default = 27960
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-mis_gameserverid", "1337", "-sv_port", "{port}", "+sv_servername", "{sessionName}"]
+
+[launch.windows]
+exe = "Bin64_dedicated/MiscreatedServer.exe"
+
+[[backup]]
+path = "miscreated.db"
+label = "World database"
+
+[[backup]]
+path = "hosting.cfg"
+label = "Server settings"
+
+[[log]]
+kind = "file"
+path = "server.log"
+label = "Server log"

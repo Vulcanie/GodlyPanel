@@ -1,0 +1,74 @@
+schema = 1
+
+[game]
+id = "necesse"
+name = "Necesse"
+type = "necesse"
+method = "process"
+
+[install]
+steam_app_id = "1169370"
+store_app_id = "1169040"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "World name (the save the server loads; it is made if it does not exist. Letters, digits, spaces, - _ . only)"
+type = "text"
+default_from = "name"
+default = "world"
+strip = '^[^A-Za-z0-9_-]+|[^A-Za-z0-9 _.-]|[^A-Za-z0-9_-]+$'
+max_len = 40
+
+[[field]]
+key = "serverPassword"
+label = "Server Password (leave empty for none; it is written on the launch line of the start script)"
+type = "password"
+pattern = '^[^\u0000-\u001f"%&|<>^!\\\u0080-￿]*$'
+
+[[field]]
+key = "maxPlayers"
+label = "Player slots (1 to 250)"
+type = "int"
+min = 1
+max = 250
+default = 10
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 14159
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-jar", "Server.jar", "-nogui", "-localdir", "-mod", '.\mods', "-world", "{sessionName}", "-port", "{port}", "-slots", "{maxPlayers}"]
+args_if = [
+  { when = "serverPassword", arg = ["-password", "{serverPassword}"] },
+]
+
+[launch.windows]
+exe = "jre/bin/java.exe"
+
+[[config_file]]
+path = "mods/Put mod jar files here.txt"
+kind = "lines"
+lines = ["Copy Necesse mod .jar files into this folder while the server is stopped. Players need the same mods."]
+
+[[backup]]
+path = "saves"
+label = "Saved worlds"
+
+[[backup]]
+path = "cfg"
+label = "Server settings"
+
+[[backup]]
+path = "mods"
+label = "Mods added by hand"
+
+[[log]]
+kind = "dir"
+path = "logs"
+label = "Server logs"

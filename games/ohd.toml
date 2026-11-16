@@ -1,0 +1,56 @@
+schema = 1
+
+[game]
+id = "ohd"
+name = "Operation: Harsh Doorstop"
+type = "ohd"
+method = "process"
+
+[install]
+steam_app_id = "950900"
+store_app_id = "736590"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Operation Harsh Doorstop Server"
+strip = '[\u0000-\u001f"%&|<>^!]'
+
+[[field]]
+key = "mapCode"
+label = "Map (case-sensitive, such as Jaziira_AASSmall)"
+type = "text"
+default = "Jaziira_AASSmall"
+pattern = '^[A-Za-z0-9_-]{1,64}$'
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 27050
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Query Port"
+default = 27052
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["HarshDoorstop", "{mapCode}?MaxPlayers=32", "-SteamServerName={sessionName}", "-Port={port}", "-MULTIHOME=0.0.0.0", "-QueryPort={queryPort}"]
+
+[launch.windows]
+exe = "HarshDoorstop/Binaries/Win64/HarshDoorstopServer-Win64-Shipping.exe"
+
+[[backup]]
+path = "HarshDoorstop/Saved/Config/WindowsServer"
+label = "Server settings (WindowsServer config folder)"
+
+[[log]]
+kind = "file"
+path = "HarshDoorstop/Saved/Logs/HarshDoorstop.log"
+label = "Server log"

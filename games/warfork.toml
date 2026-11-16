@@ -1,0 +1,53 @@
+schema = 1
+
+[game]
+id = "warfork"
+name = "Warfork"
+type = "warfork"
+method = "process"
+
+[install]
+steam_app_id = "1136510"
+store_app_id = "671610"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list)"
+type = "text"
+default_from = "name"
+default = "Warfork Server"
+strip = '[%&|<>^!]'
+pattern = '^[^\u0000-\u001f";\\]*$'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port is the TCP download port)"
+default = 44400
+proto = "udp"
+
+[[derive]]
+key = "httpPort"
+from = "port"
+add = 1
+
+[launch]
+cwd = ""
+args = ["+set", "sv_hostname", "{sessionName}", "+set", "fs_usehomedir", "0", "+set", "sv_port", "{port}", "+set", "sv_port6", "{port}", "+set", "sv_http_port", "{httpPort}"]
+
+[launch.windows]
+exe = "wf_server_x64.exe"
+
+[[backup]]
+path = "basewf/dedicated_autoexec.cfg"
+label = "Server settings"
+
+[[backup]]
+path = "basewf/configs"
+label = "Gametype configs"
+
+[[log]]
+kind = "file"
+path = "basewf/wfconsole.log"
+label = "Server log"

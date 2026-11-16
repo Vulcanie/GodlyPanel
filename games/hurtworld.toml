@@ -1,0 +1,52 @@
+schema = 1
+
+[game]
+id = "hurtworld"
+name = "Hurtworld"
+type = "hurtworld"
+method = "process"
+
+[install]
+steam_app_id = "405100"
+store_app_id = "393420"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Hurtworld Server"
+strip = '["%&|<>^!;\u0000-\u001f]'
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 12871
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 12881
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "-batchmode",
+  "-nographics",
+  "-exec",
+  "host {port};queryport {queryPort};servername {sessionName}",
+  "-logfile",
+  "gamelog.txt",
+]
+
+[launch.windows]
+exe = "Hurtworld.exe"
+
+[[log]]
+kind = "file"
+path = "gamelog.txt"
+label = "Server log"

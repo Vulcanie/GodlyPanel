@@ -1,0 +1,43 @@
+schema = 1
+
+[game]
+id = "ns2"
+name = "Natural Selection 2"
+type = "ns2"
+method = "process"
+
+[install]
+steam_app_id = "4940"
+store_app_id = "4920"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list)"
+type = "text"
+default_from = "name"
+default = "Natural Selection 2 Server"
+strip = '[\u0000-\u001f"%&|<>^!]'
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 27040
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-name", "{sessionName}", "-map", "ns2_summit", "-limit", "20", "-port", "{port}", "-config_path", '{installDir}\config', "-logdir", '{installDir}\serverlogs']
+
+[launch.windows]
+exe = "x64/Server.exe"
+
+[[backup]]
+path = "config"
+label = "Server settings, admin and map lists"
+
+[[log]]
+kind = "file"
+path = "serverlogs/log-Server.txt"
+label = "Server log"

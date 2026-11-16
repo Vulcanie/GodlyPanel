@@ -1,0 +1,75 @@
+schema = 1
+
+[game]
+id = "scum"
+name = "SCUM"
+type = "scum"
+method = "process"
+
+[install]
+steam_app_id = "3792580"
+store_app_id = "513710"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 128
+default = 64
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 7870
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 7880
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-log", "-port={port}", "-QueryPort={queryPort}", "-MaxPlayers={maxPlayers}"]
+
+[launch.env]
+__COMPAT_LAYER = "RunAsInvoker"
+
+[launch.windows]
+exe = "SCUM/Binaries/Win64/SCUMServer.exe"
+
+[[config_file]]
+path = "SCUM/Saved/Config/WindowsServer/ServerSettings.ini"
+kind = "ini"
+section = "General"
+
+[config_file.defaults]
+"scum.ServerName" = "{sessionName}"
+"scum.ServerPassword" = "{serverPassword}"
+"scum.MaxPlayers" = "{maxPlayers}"
+
+[[backup]]
+path = "SCUM/Saved/SaveFiles"
+label = "Saved world and players"
+
+[[backup]]
+path = "SCUM/Saved/Config/WindowsServer"
+label = "Server settings and player lists"
+
+[[log]]
+kind = "dir"
+path = "SCUM/Saved/Logs"
+label = "Game log"

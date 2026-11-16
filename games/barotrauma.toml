@@ -1,0 +1,104 @@
+schema = 1
+
+[game]
+id = "barotrauma"
+name = "Barotrauma"
+type = "barotrauma"
+method = "process"
+
+[install]
+steam_app_id = "1026340"
+store_app_id = "602960"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list, 60 characters at most)"
+type = "text"
+default_from = "name"
+default = "Barotrauma Server"
+strip = '[\u0000-\u001f"%&|<>^!\\]'
+
+[[field]]
+key = "serverPassword"
+label = "Server Password (leave empty for none; it is written on the launch line of the start script)"
+type = "password"
+pattern = '^[^\u0000-\u001f"%&|<>^!\\]*$'
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 16
+default = 10
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27215
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP; only open while the server is public)"
+default = 27217
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "-name",
+  "{sessionName}",
+  "-port",
+  "{port}",
+  "-queryport",
+  "{queryPort}",
+  "-public",
+  "False",
+  "-maxplayers",
+  "{maxPlayers}",
+  { when = "serverPassword", arg = ["-password", "{serverPassword}"] },
+  { unless = "serverPassword", arg = "-nopassword" },
+]
+
+[launch.windows]
+exe = "DedicatedServer.exe"
+
+[[backup]]
+path = "serversettings.xml"
+label = "Server settings"
+
+[[backup]]
+path = "config_player.xml"
+label = "Mod list and game config"
+
+[[backup]]
+path = "Data/clientpermissions.xml"
+label = "Player permissions"
+
+[[backup]]
+path = "Data/permissionpresets_player.xml"
+label = "Custom permission presets"
+
+[[backup]]
+path = "Data/bannedplayers.txt"
+label = "Ban list"
+
+[[backup]]
+path = "LocalMods"
+label = "Mods added by hand"
+
+[[backup]]
+path = "Data/Saves"
+label = "Older saves kept in the server's folder"
+
+[[log]]
+kind = "dir"
+path = "ServerLogs"
+label = "Server logs (saved at the end of each round and on a clean shutdown)"
+
+[[log]]
+kind = "file"
+path = "servercrashreport.log"
+label = "Crash report"

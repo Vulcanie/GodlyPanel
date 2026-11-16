@@ -1,0 +1,25 @@
+schema = 1
+
+[game]
+id = "scpsl"
+name = "SCP: Secret Laboratory"
+type = "scpsl"
+method = "process"
+
+[install]
+steam_app_id = "996560"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25977
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["{port}", "--acceptEULA", "--useDefault"]
+
+[launch.windows]
+exe = "LocalAdmin.exe"
