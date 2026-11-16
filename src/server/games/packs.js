@@ -68,9 +68,13 @@ export function validatePack(pack) {
 		if (f.type === "int") {
 			for (const k of ["min", "max", "default"]) if (f[k] !== undefined && !Number.isInteger(f[k])) bad.push(`field ${f.key}: ${k} must be an integer`);
 			if (f.min !== undefined && f.max !== undefined && f.min > f.max) bad.push(`field ${f.key}: min is above max`);
+			if (f.overflow !== undefined && !['clamp', 'default'].includes(f.overflow)) bad.push(`field ${f.key}: overflow must be clamp or default`);
 		}
 		if (f.type === "enum" && !(Array.isArray(f.values) && f.values.length && f.values.every((v) => typeof v === "string"))) bad.push(`field ${f.key}: enum needs values`);
 		if (f.default_from !== undefined && typeof f.default_from !== "string") bad.push(`field ${f.key}: default_from must be a key`);
+		if (f.choices !== undefined && !(Array.isArray(f.choices) && f.choices.every((c) => typeof c === 'string'))) bad.push(`field ${f.key}: choices must be a list of strings`);
+		if (f.required !== undefined && typeof f.required !== "boolean") bad.push(`field ${f.key}: required must be true or false`);
+		if (f.max_len !== undefined && !(Number.isInteger(f.max_len) && f.max_len > 0)) bad.push(`field ${f.key}: max_len must be a positive integer`);
 		if (f.pattern !== undefined) {
 			try {
 				new RegExp(f.pattern);
@@ -88,6 +92,18 @@ export function validatePack(pack) {
 		known.add(p.key);
 		if (!Number.isInteger(p.default) || p.default < 1 || p.default > 65535) bad.push(`port ${p.key}: default must be 1 to 65535`);
 		if (!["udp", "tcp"].includes(p.proto)) bad.push(`port ${p.key}: proto must be udp or tcp`);
+	}
+	const derives = pack.derive ?? [];
+	if (!Array.isArray(derives)) bad.push("[[derive]] must be an array of tables");
+	for (const d of Array.isArray(derives) ? derives : []) {
+		if (!isObj(d) || !KEY_RE.test(d.key ?? "")) {
+			bad.push("every derive needs a key like steamPort");
+			continue;
+		}
+		if (!known.has(d.from)) bad.push(`derive ${d.key}: from names unknown key ${d.from}`);
+		if (!Number.isInteger(d.add)) bad.push(`derive ${d.key}: add must be an integer`);
+		if (known.has(d.key)) bad.push(`duplicate or reserved key ${d.key}`);
+		known.add(d.key);
 	}
 	for (const f of Array.isArray(fields) ? fields : []) {
 		if (isObj(f) && f.default_from !== undefined && !known.has(f.default_from)) bad.push(`field ${f.key}: default_from names unknown key ${f.default_from}`);
@@ -119,7 +135,8 @@ export function validatePack(pack) {
 		}
 		for (const a of launch.args ?? []) checkTemplate("launch.args", a);
 		for (const [i, c] of (launch.args_if ?? []).entries()) {
-			if (!isObj(c) || typeof c.when !== "string" || !known.has(c.when)) bad.push(`launch.args_if[${i}].when must name a key`);
+			const cond = c?.when ?? c?.unless;
+			if (!isObj(c) || (c.when !== undefined && c.unless !== undefined) || typeof cond !== "string" || !known.has(cond)) bad.push(`launch.args_if[${i}] needs exactly one of when or unless, naming a key`);
 			checkTemplate(`launch.args_if[${i}].arg`, c?.arg);
 		}
 		for (const [k, v] of Object.entries(launch.env ?? {})) checkTemplate(`launch.env.${k}`, v);
@@ -129,10 +146,18 @@ export function validatePack(pack) {
 		const where = `config_file[${i}]`;
 		const pp = relPathProblem(c?.path);
 		if (pp || c.path === "") bad.push(`${where}.path ${pp ?? "is required"}`);
-		if (c?.kind !== "ini") bad.push(`${where}.kind must be ini`);
-		if (typeof c?.section !== "string") bad.push(`${where}.section is required`);
-		if (!isObj(c?.defaults)) bad.push(`${where}.defaults is required`);
-		else for (const [k, v] of Object.entries(c.defaults)) if (typeof v !== "string") bad.push(`${where}.defaults.${k} must be a string`);
+		if (c?.kind === "lines") {
+			if (!Array.isArray(c.lines) || !c.lines.length) bad.push(`${where}.lines is required`);
+			for (const [j, ln] of (Array.isArray(c.lines) ? c.lines : []).entries()) {
+				checkTemplate(`${where}.lines[${j}]`, typeof ln === "string" ? ln : ln?.text);
+				const cond = isObj(ln) ? (ln.when ?? ln.unless) : undefined;
+				if (isObj(ln) && (cond === undefined ? false : !known.has(cond) || (ln.when !== undefined && ln.unless !== undefined))) bad.push(`${where}.lines[${j}] needs at most one of when or unless, naming a key`);
+			}
+		} else if (c?.kind === "ini") {
+			if (typeof c?.section !== "string") bad.push(`${where}.section is required`);
+			if (!isObj(c?.defaults)) bad.push(`${where}.defaults is required`);
+			else for (const [k, v] of Object.entries(c.defaults)) if (typeof v !== "string") bad.push(`${where}.defaults.${k} must be a string`);
+		} else bad.push(`${where}.kind must be ini or lines`);
 	}
 	for (const [i, b] of (pack.backup ?? []).entries()) {
 		const pp = relPathProblem(b?.path);
@@ -182,16 +207,21 @@ function resolveField(f, raw, values) {
 			const n = Math.floor(Number(v));
 			const fallback = f.default;
 			if (!Number.isFinite(n) || (f.min !== undefined && n < f.min)) return fallback;
-			return f.max !== undefined ? Math.min(f.max, n) : n;
+			if (f.max !== undefined && n > f.max) return f.overflow === "default" ? fallback : f.max;
+			return n;
 		}
 		case "bool":
 			return v === true || v === "true" || v === 1 || v === "1";
 		case "enum":
 			return f.values.includes(String(v)) ? String(v) : (f.default ?? f.values[0]);
 		default: {
-			let s = v === undefined || v === null ? "" : String(v).replace(CONTROL_CHARS, "");
+			const trimmed = v === undefined || v === null ? "" : String(v).trim();
+			if (f.pattern && trimmed !== "" && !new RegExp(f.pattern).test(trimmed)) throw new Error(`${f.label ?? f.key} has a character or form this game's config cannot hold.`);
+			if (f.max_len && trimmed.length > f.max_len) throw new Error(`${f.label ?? f.key} is longer than ${f.max_len} characters.`);
+			let s = trimmed.replace(CONTROL_CHARS, "");
 			if (s === "" && f.default_from) s = String(values[f.default_from] ?? "");
 			if (s === "" && f.default !== undefined) s = String(f.default);
+			if (s === "" && f.required) throw new Error(`${f.label ?? f.key} is required.`);
 			return s;
 		}
 	}
@@ -206,6 +236,7 @@ export function resolveValues(pack, raw = {}) {
 		values[p.key] = Number.isFinite(n) ? n : p.default;
 	}
 	for (const f of pack.field ?? []) values[f.key] = resolveField(f, raw, values);
+	for (const d of pack.derive ?? []) values[d.key] = Number(values[d.from]) + d.add;
 	return values;
 }
 
@@ -233,7 +264,7 @@ export function buildLaunch(pack, values, os = "windows") {
 	const templates = [...(o.args ?? l.args ?? [])];
 	const conditional = [...(l.args_if ?? []), ...(o.args_if ?? [])];
 	const args = templates.map((t) => fill(t, values));
-	for (const c of conditional) if (truthy(values[c.when])) args.push(fill(c.arg, values));
+	for (const c of conditional) if (c.when !== undefined ? truthy(values[c.when]) : !truthy(values[c.unless])) args.push(fill(c.arg, values));
 	const env = {};
 	for (const [k, v] of Object.entries({ ...(l.env ?? {}), ...(o.env ?? {}) })) env[k] = fill(v, values);
 	return { exe, cwd: l.cwd ?? "", args, env };
@@ -243,7 +274,11 @@ export function buildLaunch(pack, values, os = "windows") {
 export function buildConfigFiles(pack, values) {
 	return (pack.config_file ?? []).map((c) => {
 		const eol = c.eol === "lf" ? "\n" : "\r\n";
-		const lines = [`[${c.section}]`, ...Object.entries(c.defaults).map(([k, v]) => `${k}=${fill(v, values)}`), ""];
+		const on = (ln) => (ln.when !== undefined ? truthy(values[ln.when]) : ln.unless === undefined || !truthy(values[ln.unless]));
+		const lines =
+			c.kind === "lines"
+				? [...c.lines.filter((ln) => typeof ln === "string" || on(ln)).map((ln) => fill(typeof ln === "string" ? ln : ln.text, values)), ""]
+				: [`[${c.section}]`, ...Object.entries(c.defaults).map(([k, v]) => `${k}=${fill(v, values)}`), ""];
 		return { path: c.path, content: lines.join(eol) };
 	});
 }

@@ -1,0 +1,68 @@
+schema = 1
+
+[game]
+id = "blackmesa"
+name = "Black Mesa"
+type = "blackmesa"
+method = "process"
+
+[install]
+steam_app_id = "346680"
+store_app_id = "362890"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^(?!.*//)[^\u0000-\u001f"\;]*$'
+
+[[field]]
+key = "serverPassword"
+type = "password"
+pattern = '^(?!.*//)[^\u0000-\u001f"\;]*$'
+
+[[field]]
+key = "mapCode"
+label = "Map"
+type = "text"
+default = "dm_crossfire"
+pattern = '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$'
+choices = ["dm_bounce", "dm_chopper", "dm_crossfire", "dm_gasworks", "dm_lambdabunker", "dm_power", "dm_stack", "dm_stalkyard", "dm_subtransit", "dm_undertow"]
+
+[[field]]
+key = "maxPlayers"
+type = "int"
+min = 1
+max = 32
+default = 24
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (the port players connect to; the next port up is kept free too)"
+default = 25916
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-console", "-game", "bms", "-strictportbind", "-port", "{port}", "+maxplayers", "{maxPlayers}", "+map", "{mapCode}", "+exec", "server.cfg"]
+
+[launch.windows]
+exe = "srcds.exe"
+
+[[config_file]]
+path = "bms/cfg/server.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. One setting per line: its name, a space, then its value. Applies the next time the server starts.",
+  'hostname "{sessionName}"',
+  { when = "serverPassword", text = 'sv_password "{serverPassword}"' },
+  "sv_lan 0",
+]
+
+[[backup]]
+path = "bms/cfg"
+label = "Server settings"

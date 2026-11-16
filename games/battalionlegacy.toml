@@ -1,0 +1,50 @@
+schema = 1
+
+[game]
+id = "battalionlegacy"
+name = "BATTALION: Legacy"
+type = "battalionlegacy"
+method = "process"
+
+[install]
+steam_app_id = "805140"
+store_app_id = "489940"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser, 60 characters at most)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (optional; lets a player use the in-game admin login; 20 characters at most)"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is kept free too)"
+default = 25956
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP; the server browser asks it; the next port up is kept free too)"
+default = 25958
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "-Port={port}",
+  "-QueryPort={queryPort}",
+  "-SteamServerName={sessionName}",
+]
+args_if = [
+  { when = "adminPassword", arg = "-AdminPassword={adminPassword}" },
+]
+
+[launch.windows]
+exe = "BattalionServer.exe"

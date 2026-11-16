@@ -9,10 +9,11 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 - `schema = 1` (required).
 - `[game]`: `id` (lowercase, digits, dashes; same as the old JS file name), `name`, `type`, `method` (all required).
 - `[install]`: `steam_app_id`, `store_app_id`, `shared`, `layout_root` (mirrors the old `updateAppId`, `storeAppId`, `sharedInstall`, `installLayoutRoot`).
-- `[[field]]`: `key`, `label`, `type` = `text | password | int | bool | enum`. Optional: `default`, `default_from` (another key used when the value is empty), `min`, `max` (int: below min gives `default`, above max gives max, non-numbers give `default`), `values` (enum), `pattern`.
+- `[[field]]`: `key`, `label`, `type` = `text | password | int | bool | enum`. Optional: `default`, `default_from` (another key used when the value is empty), `min`, `max` (int: below min gives `default`, above max gives max, non-numbers give `default`; with `overflow = "default"` above max also gives `default`, matching the old `wholeNumber`), `values` (enum), `choices` (list of suggested strings for the UI; not enforced), `required` (empty after defaults throws), `max_len`, `pattern` (regex tested on the trimmed value; a mismatch throws, as the old `cfgText` did). Text values are trimmed.
+- `[[derive]]`: `key`, `from`, `add`: a computed port or number, `values[key] = values[from] + add`, usable in templates.
 - `[[port]]`: `key`, `label`, `default`, `proto` = `udp | tcp`.
-- `[launch]`: `cwd`, `exe` (or `[launch.windows]` / `[launch.linux]` with their own `exe`, optional `args`, `args_if`, `env`), `args` (list of templates, each becomes exactly one argv element), `args_if` (list of `{ when = "<key>", arg = "<template>" }`; appended only when the value is non-empty, non-zero, not false), `[launch.env]` (templates).
-- `[[config_file]]`: `path`, `kind = "ini"`, `section`, `[config_file.defaults]` (ordered `Key = "value"` strings, templates allowed), optional `eol = "lf"` (default CRLF). Written when a server is created.
+- `[launch]`: `cwd`, `exe` (or `[launch.windows]` / `[launch.linux]` with their own `exe`, optional `args`, `args_if`, `env`), `args` (list of templates, each becomes exactly one argv element), `args_if` (list of `{ when = "<key>", arg = "<template>" }` or `{ unless = ... }`; `when` appends only when the value is non-empty, non-zero, not false; `unless` is the opposite), `[launch.env]` (templates).
+- `[[config_file]]` (any number): `kind = "lines"` writes `lines`, a list of templates or `{ text, when | unless }` (Source `.cfg`, plain text); `kind = "ini"` has `path`, `section`, `[config_file.defaults]` (ordered `Key = "value"` strings, templates allowed), optional `eol = "lf"` (default CRLF). Written when a server is created. Both kinds end with a trailing empty line.
 - `[[backup]]`: `path`, `label`. `[[log]]`: `kind = "dir" | "file"`, `path`, `label`.
 
 ## Templates
@@ -21,7 +22,7 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 
 ## Not covered yet (needs a step type, see S1 stage note)
 
-SteamCMD workshop or mod download, web installs, copy-if-missing, in-place ini edits, generated secrets, computed values (`derive`), nested conditions. A game that needs one of these stays on its JS definition until the step type exists; note it in `games/UNCONVERTED.md`.
+SteamCMD workshop or mod download, web installs, copy-if-missing, in-place ini edits, generated secrets, JSON and YAML config (needs escaping filters), nested conditions. A game that needs one of these stays on its JS definition until the step type exists; note it in `games/UNCONVERTED.md`.
 
 ## Parity
 

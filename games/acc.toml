@@ -1,0 +1,25 @@
+schema = 1
+
+[game]
+id = "acc"
+name = "Assetto Corsa Competizione"
+type = "acc"
+method = "process"
+
+[install]
+steam_app_id = "1430110"
+store_app_id = "805550"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Game Port (UDP and TCP)"
+default = 28110
+proto = "udp"
+
+[launch]
+cwd = "server"
+
+[launch.windows]
+exe = "accServer.exe"

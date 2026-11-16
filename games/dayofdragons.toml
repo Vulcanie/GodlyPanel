@@ -1,0 +1,46 @@
+schema = 1
+
+[game]
+id = "dayofdragons"
+name = "Day of Dragons"
+type = "dayofdragons"
+method = "process"
+
+[install]
+steam_app_id = "1088320"
+store_app_id = "1088090"
+shared = false
+layout_root = ""
+
+[[port]]
+key = "port"
+label = "Query Port (UDP)"
+default = 9300
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "-SteamServerName={name}",
+  "-log",
+  "-QueryPort={port}",
+]
+
+[launch.windows]
+exe = "DragonsServer.exe"
+
+[[config_file]]
+path = "Dragons/Saved/Config/WindowsServer/Game.ini"
+kind = "ini"
+section = "/game/_dev/runtime/classes/dragonsgi.dragonsgi_c"
+
+[config_file.defaults]
+
+[[backup]]
+path = "Dragons/Saved"
+label = "Saved worlds and settings"
+
+[[log]]
+kind = "file"
+path = "Dragons/Saved/Logs/Dragons.log"
+label = "Server log"

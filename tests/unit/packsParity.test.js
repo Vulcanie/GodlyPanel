@@ -79,12 +79,24 @@ describe("game packs match their old definitions", { skip: !onWindows && "reads 
 				const cwd = path.join(dir, ...(pack.launch.cwd ? pack.launch.cwd.split("/") : []));
 				fs.mkdirSync(cwd, { recursive: true });
 				const exeName = pack.launch.windows?.exe ?? pack.launch.exe;
-				fs.writeFileSync(path.join(cwd, exeName), "");
+				fs.mkdirSync(path.dirname(path.join(cwd, exeName)), { recursive: true });
+					fs.writeFileSync(path.join(cwd, exeName), "");
 				for (const variant of [...VARIANTS, ...extras.variants]) {
 					const raw = { ...BASE, ...(extras.base ?? {}), ...variant, installDir: dir, steamCmdExe: "C:\\steamcmd\\steamcmd.exe", slug: "my-lab-server", instanceSlug: "my-lab-server" };
 					const p = { ...raw, installLayoutRoot: old.installLayoutRoot, startScriptFilename: old.buildStartScriptFilename?.(raw) };
 					const scriptPath = path.join(dir, p.startScriptFilename);
-					fs.writeFileSync(scriptPath, old.buildStartScript(p));
+					let oldThrew = null;
+					try {
+						fs.writeFileSync(scriptPath, old.buildStartScript(p));
+						old.buildConfigFile?.(p);
+						old.buildExtraFiles?.(p);
+					} catch (err) {
+						oldThrew = err;
+					}
+					if (oldThrew) {
+						assert.throws(() => buildLaunch(pack, resolveValues(pack, raw), "windows"), undefined, `old code rejects ${JSON.stringify(variant)} (${oldThrew.message}) but the pack accepts it`);
+						continue;
+					}
 					const derived = deriveLaunch(scriptPath, { workingDir: dir });
 					assert.ok(derived.ok, `old script not readable for ${JSON.stringify(variant)}: ${derived.reason}`);
 					const want = derived.launch;
@@ -92,13 +104,13 @@ describe("game packs match their old definitions", { skip: !onWindows && "reads 
 					assert.equal(path.normalize(path.join(dir, got.cwd, got.exe)).toLowerCase(), path.normalize(want.exe).toLowerCase(), "exe");
 					assert.equal(path.normalize(path.join(dir, got.cwd)).toLowerCase(), path.normalize(want.cwd).toLowerCase(), "cwd");
 					assert.deepEqual(got.args, splitWindowsArgs(want.args.replace(/%%/g, "%")), `argv for ${JSON.stringify(variant)}`);
-					if (old.buildConfigFile) {
-						const oldFile = old.buildConfigFile(p);
-						const files = buildConfigFiles(pack, resolveValues(pack, raw));
-						assert.equal(files.length, 1);
-						assert.equal(files[0].path.replace(/\//g, "\\"), oldFile.relPath);
-						assert.equal(files[0].content, oldFile.content);
-					} else assert.equal(buildConfigFiles(pack, resolveValues(pack, raw)).length, 0);
+					const byPath = (a, b) => a.path.localeCompare(b.path);
+					const wantFiles = [old.buildConfigFile?.(p), ...(old.buildExtraFiles?.(p) ?? [])]
+						.filter(Boolean)
+						.map((x) => ({ path: x.relPath.replace(/\\/g, "/"), content: x.content }))
+						.sort(byPath);
+					const gotFiles = buildConfigFiles(pack, resolveValues(pack, raw)).sort(byPath);
+					assert.deepEqual(gotFiles, wantFiles, `config files for ${JSON.stringify(variant)}`);
 				}
 			} finally {
 				fs.rmSync(dir, { recursive: true, force: true });
