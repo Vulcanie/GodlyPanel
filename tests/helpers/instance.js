@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import "./winEmulation.js"; // first: it sets up the environment the panel is started with
 import { sweepProcessesUnder, copyNodeAs } from "./fakeGame.js";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -77,7 +78,32 @@ export class Api {
 
 	async call(method, url, body, { cookie, headers } = {}) {
 		const useCookie = cookie ?? this.cookie;
-		const send = () =>
+		// fetch() won't send a Host header of the test's choosing (it's a forbidden header), so those calls go through node:http.
+		const hostKey = Object.keys(headers ?? {}).find((k) => k.toLowerCase() === "host");
+		const send = hostKey
+			? () =>
+					new Promise((resolve, reject) => {
+						const payload = body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body);
+						const req = http.request(
+							this.base + url,
+							{
+								method,
+								headers: { "Content-Type": "application/json", ...(useCookie ? { Cookie: useCookie } : {}), ...headers },
+							},
+							(res) => {
+								const chunks = [];
+								res.on("data", (c) => chunks.push(c));
+								res.on("end", () => {
+									const out = new Headers();
+									for (const [k, v] of Object.entries(res.headers)) for (const x of [].concat(v)) out.append(k, x);
+									resolve(new Response(Buffer.concat(chunks), { status: res.statusCode, headers: out }));
+								});
+							},
+						);
+						req.on("error", reject);
+						req.end(payload);
+					})
+			: () =>
 			fetch(this.base + url, {
 				method,
 				headers: {
@@ -137,11 +163,19 @@ export class Api {
 		return { status: res.status, json };
 	}
 
+	/**
+	 * Like the global fetch(), against this panel: a path instead of a URL, nothing added to the request (no cookie unless the
+	 * headers carry one), and a real Response back, so a test can read headers and raw bytes (an image, say).
+	 */
+	fetch(url, init) {
+		return fetch(this.base + url, init);
+	}
+
 	/** A cookie for another account, without disturbing this client's own session. */
-	async cookieFor({ username, password }) {
+	async cookieFor({ username, password }, headers = {}) {
 		const res = await fetch(this.base + "/api/auth/login", {
 			method: "POST",
-			headers: { "Content-Type": "application/json" },
+			headers: { "Content-Type": "application/json", ...headers },
 			body: JSON.stringify({ username, password }),
 		});
 		const set = res.headers.get("set-cookie");

@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { ADMIN, GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN, GUEST , startInstance } from "../helpers/instance.js";
 
 // "Don't show this again" is kept on the person's account, not in the browser, so it holds whichever browser, address or device
 // they use, and one person's choice isn't another's.
@@ -17,7 +16,7 @@ describe("what a person has chosen to hide", () => {
 	const put = (body, cookie) => api.put("/api/auth/preferences", body, { cookie });
 
 	before(async () => {
-		panel = await startInProcess({});
+		panel = await startInstance({});
 		api = panel.api;
 		admin = await panel.api.cookieFor(ADMIN);
 		viewer = await panel.api.cookieFor(GUEST);

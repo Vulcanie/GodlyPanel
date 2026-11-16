@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry, sleep, tempDir } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry, sleep, tempDir , startInstance } from "../helpers/instance.js";
 import { flagValue } from "../../src/server/util/launchOptions.js";
 
 // Valheim and 7 Days to Die keep their worlds in the signed-in user's profile unless
@@ -46,7 +45,7 @@ describe("worlds in the profile folder", () => {
 		profileWorld = path.join(home, "AppData", "LocalLow", "IronGate", "Valheim", "worlds_local");
 		fs.mkdirSync(profileWorld, { recursive: true });
 		fs.writeFileSync(path.join(profileWorld, "OtherServersWorld.fwl"), "someone else's world");
-		panel = await startInProcess({
+		panel = await startInstance({
 			// The API sees this as the user's profile, so nothing real is ever touched.
 			env: { USERPROFILE: home, APPDATA: path.join(home, "AppData", "Roaming"), HOME: home },
 			servers: (dir) => {

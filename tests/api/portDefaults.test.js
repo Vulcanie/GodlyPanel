@@ -1,7 +1,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry , startInstance } from "../helpers/instance.js";
 
 // Where a new server's ports start and which way they move. The starts are set far from
 // anything a real PC listens on, since a port something is holding right now is skipped.
@@ -12,7 +11,7 @@ describe("default ports for new servers", () => {
 	const suggest = async (id) => (await api.get(`/api/templates/${id}/suggest`)).json.ports;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			config: { portAllocation: { gameStart: 41000, gameStep: 3, rconStart: 42000, rconStep: -1, reservedPorts: [] } },
 			servers: (dir) => [
 				// Holds the first game run (41000–41002) and the first RCON port.

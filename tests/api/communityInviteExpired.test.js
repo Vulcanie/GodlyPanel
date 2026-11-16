@@ -2,7 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { startInProcess } from "../helpers/inprocess.js";
+import { startInstance } from "../helpers/instance.js";
 
 // A community code that has expired: it isn't offered, the person holding it is told it ran out, and it is read back from disk.
 // (Its own file: an in-process panel is one per test file. The rest of the community code's tests are in communityInvite.test.js.)
@@ -10,7 +10,7 @@ import { startInProcess } from "../helpers/inprocess.js";
 describe("a code that has run out", () => {
 	let panel;
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			prepare: (dir) => {
 				fs.mkdirSync(path.join(dir, "state"), { recursive: true });
 				fs.writeFileSync(path.join(dir, "state", "community-invite.json"), JSON.stringify({ enabled: true, code: "OLDD-CODE", createdAt: 1, expiresAt: Date.now() - 1000, maxJoins: null, joins: 0 }));

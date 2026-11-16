@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { tempDir, removeDir, ADMIN } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { tempDir, removeDir, ADMIN , startInstance } from "../helpers/instance.js";
 
 // First run: choosing where servers live before the account exists, the
 // loopback-only setup routes, settings validation, and how errors are reported.
@@ -17,7 +16,7 @@ describe("first-run setup", { skip: !onWindows && "Windows paths" }, () => {
 	let chosen;
 
 	before(async () => {
-		panel = await startInProcess({ admin: false });
+		panel = await startInstance({ admin: false });
 		api = panel.api;
 		chosen = path.join(tempDir("chosen"), "GameServers");
 	});

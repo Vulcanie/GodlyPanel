@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry , startInstance } from "../helpers/instance.js";
 
 // Valheim has no settings file; its start script is the settings file, offered as "Launch options". A server of any other kind
 // with no settings file still offers none.
@@ -16,7 +15,7 @@ describe("Valheim's settings file", () => {
 	let script;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => {
 				const home = path.join(dir, "valheim");
 				fs.mkdirSync(home, { recursive: true });

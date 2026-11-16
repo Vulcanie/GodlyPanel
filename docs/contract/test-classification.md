@@ -14,8 +14,8 @@ Scope: `tests/api/*.test.js` (73 files) and `tests/unit/*.test.js` (186 files). 
 
 | class | count |
 |---|---:|
-| HTTP-ready | 33 |
-| IN-PROCESS | 39 |
+| HTTP-ready | 56 |
+| IN-PROCESS | 16 |
 | PORT-LOGIC | 175 |
 | NODE-ONLY | 9 |
 | UNSURE | 3 |
@@ -25,7 +25,7 @@ Per folder:
 
 | folder | HTTP-ready | IN-PROCESS | PORT-LOGIC | NODE-ONLY | UNSURE | files |
 |---|---:|---:|---:|---:|---:|---:|
-| tests/api | 33 | 39 | 0 | 1 | 0 | 73 |
+| tests/api | 56 | 16 | 0 | 1 | 0 | 73 |
 | tests/unit | 0 | 0 | 175 | 8 | 3 | 186 |
 
 Notes on the harness:
@@ -36,52 +36,52 @@ Notes on the harness:
 
 | File | Class | Subject (src module / feature) | Notes |
 |---|---|---|---|
-| activitySearch.test.js | IN-PROCESS | Activity log search route | Only the harness is imported. |
-| appearance.test.js | IN-PROCESS | Panel appearance settings and image uploads | Builds PNG/JPEG uploads with `helpers/images.js`. |
+| activitySearch.test.js | HTTP-ready | Activity log search route | Only the harness is imported. |
+| appearance.test.js | HTTP-ready | Panel appearance settings and image uploads | Builds PNG/JPEG uploads with `helpers/images.js`. |
 | applyUpdateScript.test.js | NODE-ONLY | `resources/scripts/apply-update.ps1` (PowerShell updater) | Runs the real PowerShell script against a renamed node.exe. `windowsOnly`. Does not start the panel. |
-| asaSeparateConfigs.test.js | IN-PROCESS | ARK: Survival Ascended separate config files; `services/perServerConfig.js` | Imports `perServerConfig` dynamically. `windowsOnly`. |
+| asaSeparateConfigs.test.js | HTTP-ready | ARK: Survival Ascended separate config files; `services/perServerConfig.js` | Imports `perServerConfig` dynamically. `windowsOnly`. |
 | auditTrail.test.js | IN-PROCESS | Audit feed; `services/auditFeed.js`, `services/activityLog.js`, `config/secretsStore.js` | Opens an HTTP stream from the feed. |
-| auth.test.js | IN-PROCESS | Login and authentication | Harness only. |
+| auth.test.js | HTTP-ready | Login and authentication | Harness only. |
 | autostart.test.js | HTTP-ready | Autostart when the panel boots | Starts a stand-in game process (`makeFakeGame`). |
-| backupArk.test.js | IN-PROCESS | ARK backups; `util/launchOptions.js` | Imports `optionValue`. |
-| backupExclusions.test.js | IN-PROCESS | Backup exclusion rules | Runs the system `tar.exe` through `execFileSync`. Real OS tool. |
+| backupArk.test.js | HTTP-ready | ARK backups; `util/launchOptions.js` | Imports `optionValue`. |
+| backupExclusions.test.js | HTTP-ready | Backup exclusion rules | Runs the system `tar.exe` through `execFileSync`. Real OS tool. |
 | backupMinecraft.test.js | HTTP-ready | Minecraft backups; `services/backupService.js` | Imports `propertyValue` (pure helper) from src, so it needs a fixture before it can target a binary. Starts a stand-in game. |
 | backupSkip.test.js | HTTP-ready | Backup skipping while a server runs | Starts a stand-in game. |
 | backups.test.js | HTTP-ready | Backup create, list and restore; `util/tarZip.js` | Imports `listZip`/`listArchive` from src. `windowsOnly`. Spawns a child process. Starts a stand-in game. |
-| communityInvite.test.js | IN-PROCESS | Community invite links | Harness only. |
-| communityInviteExpired.test.js | IN-PROCESS | Community invite expiry | Harness only. |
+| communityInvite.test.js | HTTP-ready | Community invite links | Harness only. |
+| communityInviteExpired.test.js | HTTP-ready | Community invite expiry | Harness only. |
 | communityListenerLimits.test.js | IN-PROCESS | Community listener connection limits; `services/communityListener.js` | Imports the listener module directly. Opens real TCP sockets (`net`). |
 | communityPack.test.js | IN-PROCESS | Community pack sharing; `services/packShare.js`, `services/modLock.js`, `services/communityListener.js` | Imports three src modules. Uses `adm-zip` and a local HTTP server. |
 | communityView.test.js | HTTP-ready | Community view page on the community listener | Real TCP listener on a free port. No game process. |
-| configBom.test.js | IN-PROCESS | Config file byte-order-mark handling | Harness only. |
+| configBom.test.js | HTTP-ready | Config file byte-order-mark handling | Harness only. |
 | consoleScope.test.js | IN-PROCESS | Per-role console command scope; `data/roleStore.js`, `data/userStore.js` | Uses a TCP stand-in that records every command sent to it (`net`). |
-| creation.test.js | IN-PROCESS | Server creation from a game template | Harness only. |
-| creationJobs.test.js | IN-PROCESS | Creation job queue | Harness only. Polls with `sleep`. |
+| creation.test.js | HTTP-ready | Server creation from a game template | Harness only. |
+| creationJobs.test.js | HTTP-ready | Creation job queue | Harness only. Polls with `sleep`. |
 | destinationAlerts.test.js | IN-PROCESS | Backup destination alerts; `services/notifier.js`, `services/backupDestinations.js`, `config/secretsStore.js` | Imports three src modules. Uses a local HTTP webhook and also starts a stand-in game (`makeFakeGame`), so it spawns a real process. |
 | discordAddress.test.js | IN-PROCESS | Discord dashboard address; `services/pollingService.js` (`buildServerDashboard`) | Imports one src module. |
 | discordBot.test.js | HTTP-ready | Discord bot commands | Uses `startFakeDiscord` (local network stand-in). Starts a stand-in game. |
 | exportBundle.test.js | HTTP-ready | Server export bundle | Starts a stand-in game. |
 | files.test.js | IN-PROCESS | File manager routes; `routes/files.js`, `data/userStore.js`, `data/roleStore.js` | Imports the route module directly. Uses `adm-zip` and supertest. |
 | foreignProcess.test.js | HTTP-ready | Detecting a server process the panel did not start | Real OS processes (`spawn`, `execFileSync`). Starts a stand-in game. |
-| history.test.js | IN-PROCESS | Update and activity history | Harness only. |
+| history.test.js | HTTP-ready | Update and activity history | Harness only. |
 | hang.test.js | HTTP-ready | Hung server detection | Starts a stand-in game. |
 | importBundle.test.js | HTTP-ready | Server bundle import | `windowsOnly`. Starts a stand-in game. |
-| launchOptions.test.js | IN-PROCESS | Launch options editor | Harness only. |
+| launchOptions.test.js | HTTP-ready | Launch options editor | Harness only. |
 | lifecycle.test.js | HTTP-ready | Start, stop and restart of a server | Starts a stand-in game. Real processes. |
 | manage.test.js | HTTP-ready | Server management and presets; `services/presetService.js` | Imports `keepIdentity` from src. Starts a stand-in game. |
 | metrics.test.js | HTTP-ready | Metrics endpoints | Starts a stand-in game. |
 | minecraftOps.test.js | IN-PROCESS | Minecraft ops and player admin; `services/pollingService.js`, `services/playerAdmin.js` | Imports two src modules. Starts a stand-in process with `runStandIn` and uses `net`. |
 | mods.test.js | HTTP-ready | Mod install and listing; `services/modService.js`, `util/tarZip.js` | Imports `createZip` and `parseThunderstoreRef` from src. Starts a stand-in game. |
-| motd.test.js | IN-PROCESS | Message of the day settings | Harness only. |
+| motd.test.js | HTTP-ready | Message of the day settings | Harness only. |
 | network.test.js | HTTP-ready | Network and port reporting | Starts a stand-in game. |
 | offsite.test.js | HTTP-ready | Offsite backup to S3 | Uses `startFakeS3` (local network stand-in). Starts a stand-in game. |
-| panelUpdate.test.js | IN-PROCESS | Panel self-update check; `util/releaseVersions.js` | Imports `compareVersions` and `checksumFromNotes`. Local HTTP release feed. |
+| panelUpdate.test.js | HTTP-ready | Panel self-update check; `util/releaseVersions.js` | Imports `compareVersions` and `checksumFromNotes`. Local HTTP release feed. |
 | panelUpdateTrust.test.js | IN-PROCESS | Trust checks for panel releases | Mocks outbound HTTP with undici `MockAgent`. No src import. |
-| passwordChange.test.js | IN-PROCESS | Password change | Harness only. |
+| passwordChange.test.js | HTTP-ready | Password change | Harness only. |
 | playerAdmin.test.js | HTTP-ready | Player admin (kick and ban) | Starts a stand-in game and reads its log. |
-| portDefaults.test.js | IN-PROCESS | Default port assignment | Harness only. |
+| portDefaults.test.js | HTTP-ready | Default port assignment | Harness only. |
 | ports.test.js | HTTP-ready | Port allocation and conflicts | Starts stand-in processes with `runStandIn` and uses real sockets (`net`). |
-| preferences.test.js | IN-PROCESS | User preferences | Harness only. |
+| preferences.test.js | HTTP-ready | User preferences | Harness only. |
 | publicAddress.test.js | HTTP-ready | Public address setting | No game process. |
 | rconRotation.test.js | HTTP-ready | RCON password rotation | Starts stand-in processes with `runStandIn`, real TCP. |
 | recovery.test.js | HTTP-ready | Crash recovery; `helpers/recoveryFixture.js` | Goes through `bootRecovery()` (which calls `startInstance`). Stand-in games. Real-time waits (up to 90 s). |
@@ -94,18 +94,18 @@ Notes on the harness:
 | scopedAccess.test.js | IN-PROCESS | Access scoped to one server; `services/windowlessLauncher.js`, `services/activityLog.js` | Imports two src modules. Local HTTP server. |
 | secretsLocation.test.js | HTTP-ready | Location and ACL of the secrets file | `windowsOnly`. Runs `attrib.exe` and `icacls.exe` (real OS). |
 | selfUpdate.test.js | HTTP-ready | Panel self-update through the desktop app; `util/tarZip.js` | Uses `ipc: true`, which `startInstance` refuses when `GP_TEST_BINARY` is set, so it cannot run against another binary yet. Imports `createZip` from src. Starts a stand-in game. |
-| serverLocations.test.js | IN-PROCESS | Server folder locations | Harness only. |
+| serverLocations.test.js | HTTP-ready | Server folder locations | Harness only. |
 | servers.test.js | HTTP-ready | Server list create, read, update, delete | Starts stand-in processes with `runStandIn`. |
 | sessionLabel.test.js | HTTP-ready | Session labels | No game process. |
 | sessionStreams.test.js | HTTP-ready | Server-sent event session streams | No game process. |
 | sessions.test.js | IN-PROCESS | Login sessions and JWT; `services/sessionStore.js`, `data/userStore.js`, `config/secretsStore.js` | Imports three src modules. Uses `jsonwebtoken`. |
-| setup.test.js | IN-PROCESS | First-run setup | Harness only. |
-| sharedSaves.test.js | IN-PROCESS | Shared save folders; `util/launchOptions.js` | Imports `flagValue`. |
+| setup.test.js | HTTP-ready | First-run setup | Harness only. |
+| sharedSaves.test.js | HTTP-ready | Shared save folders; `util/launchOptions.js` | Imports `flagValue`. |
 | signedUpdates.test.js | HTTP-ready | Signed update manifests; `util/updateSignature.js` | Uses `ipc: true`, so it cannot run against another binary yet. Imports `generateSigningKey` and `signManifest` into the test process. Starts the panel only. |
-| tags.test.js | IN-PROCESS | Server tags | Harness only. |
+| tags.test.js | HTTP-ready | Server tags | Harness only. |
 | updateSafety.test.js | HTTP-ready | Update safety and health watch | Starts a stand-in game. |
 | uploadsAndLimits.test.js | IN-PROCESS | Upload size limits; `services/artService.js` | Imports `artService`. Uses `adm-zip`. |
-| valheimConfig.test.js | IN-PROCESS | Valheim configuration | Harness only. |
+| valheimConfig.test.js | HTTP-ready | Valheim configuration | Harness only. |
 | visibility.test.js | HTTP-ready | Server visibility | Starts a stand-in game. Local HTTP. |
 | webInstall.test.js | IN-PROCESS | Web installer; `services/webInstall.js`, `data/gameTemplates.js` | Replaces network dependencies through the `webDeps` injection point. |
 | zipInstall.test.js | IN-PROCESS | Zip install; `services/zipInstall.js`, `data/gameTemplates.js` | Imports two src modules. |
@@ -377,3 +377,7 @@ Each `game-<name>.test.js` checks `src/server/data/games/<name>.js` (the game's 
 - `contractRoutes` (UNSURE) is the only unit test tied to the route contract in `docs/contract/routes.md`.
 - Seven unit tests and five API tests are `windowsOnly` (they skip on Linux). Two API tests call Windows system tools directly: `backupExclusions` runs `tar.exe`, and `secretsLocation` runs `attrib.exe` and `icacls.exe`.
 - Real OS resources: process spawns (`processCheck`, `serverBundle`, `foreignProcess`, and every API test that starts a stand-in game), real TCP/UDP sockets (`portProbe`, the RCON and telnet tests, `communityView`, `ports`, `rconRotation`), `icacls.exe` (`lockDownDataDir`, `readJson`, `secretsLocation`), and the `tar` binary (`archiveFormats`).
+
+## S0 conversion result
+
+23 of the 39 IN-PROCESS tests were converted to `startInstance()` (real HTTP, can target `GP_TEST_BINARY`); `Api` gained `fetch()`, `cookieFor(creds, headers)` and Host-header calls (via `node:http`). The other 16 stay IN-PROCESS on purpose: they import Node service/store modules and seed or inspect them directly, mock outbound HTTP in-process (`MockAgent`), or hand `panel.app` to a custom server. Each needs a purpose-built seam in the Rust daemon (a test-only endpoint or fixture) before it can move, so they are tracked for S3+ and are not part of the parity oracle yet: auditTrail, communityListenerLimits, communityPack, consoleScope, destinationAlerts, discordAddress, files, minecraftOps, panelUpdateTrust, roleRoutes, roles, scopedAccess, sessions, uploadsAndLimits, webInstall, zipInstall.

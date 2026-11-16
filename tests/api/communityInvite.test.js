@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { GUEST , startInstance } from "../helpers/instance.js";
 
 // The community code: people make their own guest account with it, so the owner doesn't hand
 // out a password per friend. It is off until the owner turns it on, only the owner can see or
@@ -22,7 +21,7 @@ describe("the community code", () => {
 	let code;
 
 	before(async () => {
-		panel = await startInProcess();
+		panel = await startInstance();
 		api = panel.api;
 		guestCookie = await api.cookieFor(GUEST);
 	});

@@ -1,7 +1,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { serverEntry, ADMIN, GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry, ADMIN, GUEST , startInstance } from "../helpers/instance.js";
 
 // Accounts, sessions, roles, and the network-facing hardening. Each test talks
 // to a real API process started for this file, so what's checked is what a
@@ -14,7 +13,7 @@ describe("accounts and sessions", () => {
 	let guestCookie;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			prepare: () => {},
 			servers: [serverEntry("C:\\", { name: "Secret Server", serverPassword: "join-me-123", sessionName: "Visible Name", processName: "x.exe" })],
 		});

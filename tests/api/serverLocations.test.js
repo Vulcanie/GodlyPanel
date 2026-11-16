@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry, GUEST, sleep } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry, GUEST, sleep , startInstance } from "../helpers/instance.js";
 
 // Where each server's files are now: beside where new ones will go, which the "Server install folder" setting
 // says. Servers made earlier, or added by hand, can be anywhere; the list says where, whether it is still there,
@@ -17,7 +16,7 @@ describe("where servers live", () => {
 	const find = (list, name) => list.servers.find((s) => s.name === name);
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			prepare: (folder) => {
 				dir = folder;
 				for (const sub of ["servers/made", "elsewhere/hand", "shared", "scriptonly"]) fs.mkdirSync(path.join(folder, sub), { recursive: true });

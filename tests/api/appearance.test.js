@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry, GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry, GUEST , startInstance } from "../helpers/instance.js";
 import { makePng, makeJpeg } from "../helpers/images.js";
 
 // How each game type looks on the dashboard. Deliberately never asks for the
@@ -15,7 +14,7 @@ describe("appearance", () => {
 	let guestCookie;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => [
 				serverEntry(dir, { name: "A", type: "custom", processName: "a.exe" }),
 				serverEntry(dir, { name: "B", type: "minecraft", processName: "b.exe" }),

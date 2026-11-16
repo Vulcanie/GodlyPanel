@@ -1,7 +1,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { ADMIN } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN , startInstance } from "../helpers/instance.js";
 
 // Changing your own password asks for the current one. Every role may do it (a moderator was refused with a 403 on the panel's own
 // address), and a run of wrong "current passwords" is slowed down like wrong sign-ins are, so an unattended signed-in browser can't
@@ -13,7 +12,7 @@ describe("changing your own password", () => {
 	const MOD = { username: "modp", password: "TestMod!2345" };
 
 	before(async () => {
-		panel = await startInProcess({});
+		panel = await startInstance({});
 		api = panel.api;
 		const admin = await panel.api.cookieFor(ADMIN);
 		await api.post("/api/users", { ...MOD, role: "moderator" }, { cookie: admin });

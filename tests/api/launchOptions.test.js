@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry , startInstance } from "../helpers/instance.js";
 
 // A game that is set up partly by its launch line offers the start script as one more settings file, "Launch options", beside its
 // own settings file. A settings file the game hasn't made yet is reported as missing, not as a server error. Saving never leaves a
@@ -19,7 +18,7 @@ describe("launch options as a settings file", () => {
 	let cfg;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => {
 				home = path.join(dir, "rust");
 				fs.mkdirSync(home, { recursive: true });

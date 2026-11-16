@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry , startInstance } from "../helpers/instance.js";
 
 // Some games write their own settings with a byte-order mark (V Rising's default ServerHostSettings.json starts with one), and
 // Windows PowerShell and Notepad add one too. A mark in front of the text makes the form's JSON.parse fail, so the form never gets
@@ -17,7 +16,7 @@ describe("a settings file saved with a byte-order mark", () => {
 	let file;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => {
 				const home = path.join(dir, "vrising");
 				fs.mkdirSync(home, { recursive: true });

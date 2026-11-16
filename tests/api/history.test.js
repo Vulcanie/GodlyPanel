@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry , startInstance } from "../helpers/instance.js";
 
 // Every change the panel makes to a settings or start-script file is kept, so it can be
 // looked at and undone, including the very first one.
@@ -20,7 +19,7 @@ describe("settings history", () => {
 	const versions = async (key = "config") => (await api.get(`/api/server/History%20Test/history/${enc(key)}`)).json;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (d) => {
 				dir = path.join(d, "hist");
 				fs.mkdirSync(dir, { recursive: true });

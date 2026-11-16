@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry , startInstance } from "../helpers/instance.js";
 import { windowsOnly } from "../helpers/winEmulation.js";
 
 // A panel from before servers had settings of their own has every ARK Ascended server pointing at the one shared settings folder.
@@ -17,7 +16,7 @@ describe("ARK Ascended servers keep their own settings, also on the same map", w
 	let migrateSharedConfigs;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => {
 				install = path.join(dir, "ark-asa");
 				live = path.join(install, "ShooterGame", "Saved", "Config", "WindowsServer");

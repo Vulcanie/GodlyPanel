@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { ADMIN } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN , startInstance } from "../helpers/instance.js";
 
 // The Activity list can be searched, filtered by kind, level, server and time, and sorted either way, across the whole log
 // rather than just the newest page; a moderator limited to some servers only ever sees theirs.
@@ -27,7 +26,7 @@ describe("searching the activity", () => {
 	const names = (r) => r.events.map((e) => e.message);
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			prepare: (dir) => {
 				fs.mkdirSync(path.join(dir, "state"), { recursive: true });
 				fs.writeFileSync(path.join(dir, "state", "activity.jsonl"), EVENTS.map((e) => JSON.stringify(e)).join("\n") + "\n");

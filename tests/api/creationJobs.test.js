@@ -2,8 +2,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { ADMIN, sleep } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN, sleep , startInstance } from "../helpers/instance.js";
 
 // A creation job says which job it is, is only found by an id the panel made, and a server can't be created on a port that
 // isn't one (or that is the panel's own, or reserved in Settings). SteamCMD is replaced by the node program itself, which
@@ -17,7 +16,7 @@ describe("creation jobs", () => {
 	const create = (body) => api.post("/api/servers", { templateId: "valheim", sessionName: "Test", serverPassword: "abcdef", ...body });
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			prepare: (dir) => {
 				root = path.join(dir, "servers");
 				fs.mkdirSync(root, { recursive: true });
