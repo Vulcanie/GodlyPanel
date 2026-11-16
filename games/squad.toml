@@ -1,0 +1,130 @@
+schema = 1
+
+[game]
+id = "squad"
+name = "Squad"
+type = "squad"
+method = "process"
+process_name = "SquadGameServer.exe"
+window_mode = "minimized"
+launch_options = "true"
+
+# Dedicated server tool 403240; the Workshop items belong to the game, app 393380.
+[install]
+steam_app_id = "403240"
+store_app_id = "393380"
+shared = false
+layout_root = ""
+estimated_bytes = 15000000000
+
+# Server.cfg keeps the name between double quotes, so a name with a quote or control character is refused.
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+pattern = '^[^\u0000-\u001f"]*$'
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 100
+default = 80
+overflow = "default"
+
+[[field]]
+key = "mods"
+label = "Steam Workshop mod ids or links, comma-separated (optional). They are downloaded once, now, which can take a long time. Mods are for the game's own app, and every player needs the same ones."
+type = "ids"
+max_items = 30
+
+[[port]]
+key = "port"
+label = "Game Port (UDP; the next port up is used too)"
+default = 7787
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Query Port (UDP and TCP; the next port up is used too)"
+default = 27165
+proto = "udp"
+
+[[port]]
+key = "beaconPort"
+label = "Beacon Port (UDP and TCP, one per server)"
+default = 15000
+proto = "udp"
+
+[[implicit_port]]
+offset = 1
+label = "its second game port"
+
+# The wiki's arguments, written KEY=value with no dash. Port= comes first on purpose (QueryPort= and beaconport= also end in "port=").
+[launch]
+cwd = ""
+exe = "SquadGame/Binaries/Win64/SquadGameServer.exe"
+args = ["Port={port}", "QueryPort={queryPort}", "beaconport={beaconPort}", "FIXEDMAXPLAYERS={maxPlayers}", "RANDOM=NONE", "-log"]
+
+# The remote console stays OFF while Password is empty, so a shipped sample cannot leave one open.
+[[config_file]]
+path = "SquadGame/ServerConfig/Rcon.cfg"
+kind = "lines"
+lines = [
+  "// Written by GodlyPanel. The remote console (RCON) is OFF while Password is empty.",
+  "// To use it with an outside tool, set a long Password; a second server on this PC needs its own Port.",
+  "IP=0.0.0.0",
+  "Port=21114",
+  "Password=",
+  "MaxConnections=5",
+  "SecondsBeforeTimeoutCheck=120",
+]
+
+# Whether the install ships Server.cfg is not known: patch the two lines the panel owns, or write a small file.
+[[install_step]]
+type = "line_set"
+path = "SquadGame/ServerConfig/Server.cfg"
+set = { ServerName = '"{sessionName}"', MaxPlayers = "{maxPlayers}" }
+create = [
+  "// Written by GodlyPanel. One setting per line (Key=value). The game reads this file when it starts.",
+  'ServerName="{sessionName}"',
+  "ShouldAdvertise=true",
+  "IsLANMatch=false",
+  "MaxPlayers={maxPlayers}",
+]
+
+[[install_step]]
+type = "workshop_download"
+when = "mods"
+app_id = "393380"
+ids = "mods"
+to = "SquadGame/Plugins/Mods"
+layout = "folder"
+expect = ["Content", "*.uplugin"]
+note = "Workshop mods were put in SquadGame/Plugins/Mods. Add each mod's layer names (they are on its Workshop page) to the rotation file in SquadGame/ServerConfig, then restart. Every player needs the same mods, and a Squad update can stop a mod working until its author updates it. The panel does not update mods later."
+
+[[backup]]
+path = "SquadGame/ServerConfig"
+label = "Server settings, admin list, bans and map rotation"
+
+[[backup]]
+path = "SquadGame/Saved/Config/WindowsServer"
+label = "Game.ini and Engine.ini overrides"
+
+[[log]]
+kind = "dir"
+path = "SquadGame/Saved/Logs"
+label = "Game log"
+
+[ui]
+fields = ["sessionName", "mods"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[ui.field_meta.mods]
+label = "Steam Workshop mod ids or links, comma-separated (optional). They are downloaded once, now, which can take a long time. Mods are for the game's own app, and every player needs the same ones."
+type = "text"

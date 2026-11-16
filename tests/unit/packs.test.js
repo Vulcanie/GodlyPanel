@@ -258,3 +258,26 @@ when = "mods"
 	assert.throws(() => pack(base.replace('ids = "mods"', 'ids = "nope"')), /ids must name a field of type ids/);
 	assert.throws(() => pack(base + 'expect = ["a/b"]\n'), /expect/);
 });
+
+test("line_set validates and fills its templates", () => {
+	const base = `
+[[field]]
+key = "n"
+label = "N"
+type = "text"
+[launch]
+exe = "x"
+[[install_step]]
+type = "line_set"
+path = "cfg/Server.cfg"
+set = { ServerName = '"{n}"', MaxPlayers = "5" }
+create = ["// hi", 'ServerName="{n}"']
+`;
+	const p = pack(base);
+	const [step] = buildInstallSteps(p, values(p, { n: "Mine" }));
+	assert.deepEqual(step, { type: "line_set", path: "cfg/Server.cfg", set: { ServerName: '"Mine"', MaxPlayers: "5" }, create: ["// hi", 'ServerName="Mine"'] });
+	assert.throws(() => pack(base.replace("MaxPlayers", "\"Max Players\"")), /plain key name/);
+	assert.throws(() => pack(base.replace("create = [", "create = 5 #[")), /create must be a list/);
+	assert.throws(() => pack(base.replace("cfg/Server.cfg", "../Server.cfg")), /\.\./);
+	assert.throws(() => pack(base.replace('"{n}"\', MaxPlayers', '"{zz}"\', MaxPlayers')), /zz|unknown/i);
+});

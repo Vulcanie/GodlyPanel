@@ -138,6 +138,61 @@ describe("ini_set", () => {
 		}));
 });
 
+describe("line_set", () => {
+	const CRLF = String.fromCharCode(13, 10);
+	const step = (extra = {}) => ({ type: "line_set", path: "cfg/Server.cfg", set: { ServerName: '"Mine"', MaxPlayers: "50" }, ...extra });
+
+	it("replaces the lines that start with the key and keeps the rest", () =>
+		withRoot(async (root) => {
+			write(root, "cfg/Server.cfg", ["// note", 'ServerName="Old"', "ShouldAdvertise=true", "MaxPlayers=80", ""].join(CRLF));
+			const lines = await runInstallSteps([step()], root);
+			assert.equal(read(root, "cfg/Server.cfg"), ["// note", 'ServerName="Mine"', "ShouldAdvertise=true", "MaxPlayers=50", ""].join(CRLF));
+			assert.deepEqual(lines, ["Updated cfg/Server.cfg."]);
+		}));
+
+	it("adds a missing key at the end with the file's line ending, even without a final newline", () =>
+		withRoot(async (root) => {
+			write(root, "cfg/Server.cfg", ["A=1", "MaxPlayers=80"].join(CRLF));
+			await runInstallSteps([step()], root);
+			assert.equal(read(root, "cfg/Server.cfg"), ["A=1", "MaxPlayers=50", 'ServerName="Mine"', ""].join(CRLF));
+		}));
+
+	it("keeps LF files LF and leaves a commented-out copy alone", () =>
+		withRoot(async (root) => {
+			write(root, "cfg/Server.cfg", "//MaxPlayers=10\nMaxPlayers=80\n");
+			await runInstallSteps([step({ set: { MaxPlayers: "50" } })], root);
+			const text = read(root, "cfg/Server.cfg");
+			assert.equal(text, "//MaxPlayers=10\nMaxPlayers=50\n");
+			assert.equal(text.includes(String.fromCharCode(13)), false);
+		}));
+
+	it("does not write when nothing changes", () =>
+		withRoot(async (root) => {
+			write(root, "cfg/Server.cfg", 'ServerName="Mine"\nMaxPlayers=50\n');
+			const lines = await runInstallSteps([step()], root);
+			assert.deepEqual(lines, []);
+		}));
+
+	it("makes the file from `create` when it is missing", () =>
+		withRoot(async (root) => {
+			const lines = await runInstallSteps([step({ create: ["// hi", 'ServerName="Mine"'] })], root);
+			assert.equal(read(root, "cfg/Server.cfg"), ["// hi", 'ServerName="Mine"', ""].join(CRLF));
+			assert.deepEqual(lines, ["Made cfg/Server.cfg."]);
+		}));
+
+	it("skips a missing file that has no `create`", () =>
+		withRoot(async (root) => {
+			const lines = await runInstallSteps([step()], root);
+			assert.deepEqual(lines, ["(cfg/Server.cfg isn't there yet, skipping its settings.)"]);
+			assert.equal(fs.existsSync(path.join(root, "cfg/Server.cfg")), false);
+		}));
+
+	it("refuses a path that escapes the install folder", () =>
+		withRoot(async (root) => {
+			await assert.rejects(runInstallSteps([step({ path: "../x.cfg" })], root), /outside the install folder/);
+		}));
+});
+
 describe("other steps", () => {
 	it("logs web_install as not run yet", () =>
 		withRoot(async (root) => {

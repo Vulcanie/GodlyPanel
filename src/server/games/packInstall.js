@@ -107,6 +107,41 @@ async function iniSet(step, installRoot, emit) {
 	emit(`Updated ${step.path} [${step.section}].`);
 }
 
+/**
+ * Sets `Key=value` in a file with no sections (the line that starts with `Key=` is replaced; a missing key is added at the end).
+ * A missing file is made from `create` (a list of lines) when the step has one, else skipped.
+ */
+async function lineSet(step, installRoot, emit) {
+	const CRLF = String.fromCharCode(13, 10);
+	const LF = String.fromCharCode(10);
+	const file = insideRoot(installRoot, step.path);
+	let text;
+	try {
+		text = await fs.promises.readFile(file, "utf8");
+	} catch (e) {
+		if (e.code !== "ENOENT") throw e;
+		if (!step.create) {
+			emit(`(${step.path} isn't there yet, skipping its settings.)`);
+			return;
+		}
+		await fs.promises.mkdir(path.dirname(file), { recursive: true });
+		await fs.promises.writeFile(file, [...step.create, ""].join(CRLF), "utf8");
+		emit(`Made ${step.path}.`);
+		return;
+	}
+	const eol = text.includes(CRLF) ? CRLF : LF;
+	let out = text;
+	for (const [key, value] of Object.entries(step.set ?? {})) {
+		// Keys are plain names (letters, digits, `_`, `.`), so a dot is the only character to neutralise.
+		const line = new RegExp(`^${key.split(".").join("[.]")}=.*`, "m");
+		if (line.test(out)) out = out.replace(line, () => `${key}=${value}`);
+		else out = `${out}${out === "" || out.endsWith(LF) ? "" : eol}${key}=${value}${eol}`;
+	}
+	if (out === text) return;
+	await fs.promises.writeFile(file, out, "utf8");
+	emit(`Updated ${step.path}.`);
+}
+
 // ---- workshop_download ----------------------------------------------------------------------------------------------------------------
 
 /** The first bytes of a Source package (.vpk); a legacy Workshop item's .bin starts with them too. */
@@ -253,6 +288,7 @@ export async function runInstallSteps(steps, installRoot, { log = () => {}, stea
 	const ctx = { steamCmdExe, warn, runSteamCmd: runner };
 	for (const step of steps ?? []) {
 		if (step.type === "copy_if_missing") await copyIfMissing(step, installRoot, emit);
+		else if (step.type === "line_set") await lineSet(step, installRoot, emit);
 		else if (step.type === "ini_set") await iniSet(step, installRoot, emit);
 		else if (step.type === "workshop_download") await workshopDownload(step, installRoot, emit, ctx);
 		else if (step.type === "web_install") emit("(web_install is not run by this step runner yet.)");

@@ -17,6 +17,7 @@ const FILTERS = {
 const INSTALL_STEP_TYPES = {
 	copy_if_missing: ["from", "to"],
 	ini_set: ["path", "section", "set"],
+	line_set: ["path", "set"],
 	web_install: ["resolver", "file_name"],
 	workshop_download: ["app_id", "ids", "to", "layout"],
 };
@@ -380,6 +381,17 @@ export function validatePack(pack) {
 			}
 			if (st.note !== undefined && typeof st.note !== "string") bad.push(`${where}.note must be text`);
 		}
+		if (st.type === "line_set") {
+			if (!isObj(st.set)) bad.push(`${where}.set must be a table of Key = "value"`);
+			else for (const [k, v] of Object.entries(st.set)) {
+				if (!/^[A-Za-z][A-Za-z0-9_.]*$/.test(k)) bad.push(`${where}.set.${k} is not a plain key name`);
+				checkTemplate(`${where}.set.${k}`, v);
+			}
+			if (st.create !== undefined) {
+				if (!Array.isArray(st.create) || !st.create.every((x) => typeof x === "string")) bad.push(`${where}.create must be a list of lines`);
+				else st.create.forEach((x, j) => checkTemplate(`${where}.create[${j}]`, x));
+			}
+		}
 		if (st.type === "ini_set") {
 			if (!isObj(st.set)) bad.push(`${where}.set must be a table of Key = "value"`);
 			else for (const [k, v] of Object.entries(st.set)) checkTemplate(`${where}.set.${k}`, v);
@@ -573,7 +585,7 @@ export function buildStop(pack, values) {
 
 /**
  * The install steps to run once the game is installed, with templates filled and conditions applied:
- * copy_if_missing { from, to }, ini_set { path, section, set: { key: value } }, web_install { resolver, file_name },
+ * copy_if_missing { from, to }, line_set { path, set: { Key: value }, create: [lines] }, ini_set { path, section, set: { key: value } }, web_install { resolver, file_name },
  * workshop_download { app_id, ids: "12,34", to, layout: "vpk" | "folder", expect, note }.
  * Paths are relative to the install folder (forward slashes).
  */
@@ -586,6 +598,11 @@ export function buildInstallSteps(pack, values) {
 				const set = {};
 				for (const [k, v] of Object.entries(s.set ?? {})) set[k] = fill(v, values);
 				return { type: s.type, path: fill(s.path, values), section: s.section, set };
+			}
+			if (s.type === "line_set") {
+				const set = {};
+				for (const [k, v] of Object.entries(s.set ?? {})) set[k] = fill(v, values);
+				return { type: s.type, path: fill(s.path, values), set, ...(s.create ? { create: s.create.map((x) => fill(x, values)) } : {}) };
 			}
 			if (s.type === "workshop_download") {
 				return { type: s.type, app_id: String(s.app_id), ids: String(values[s.ids] ?? ""), to: fill(s.to, values), layout: s.layout, expect: s.expect ?? [], note: s.note ?? "" };

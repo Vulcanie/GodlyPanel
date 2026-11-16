@@ -31,6 +31,7 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 - **`[game]`** may carry `process_name`, `window_mode`, `launch_options`. **`[install]`** may carry `branch`, `update_mod`, `estimated_bytes`. `[[backup]]` may carry `exclude` (list of globs). `[[implicit_port]]` `{ offset, label }` names a port kept free next to a declared one. `[[warning]]` `{ text, when|unless }` is shown after the files are written.
 - **`[stop]`** (`telnet_port` = a port or field key, `telnet_command` = one line): the panel sends the command to that local console port before closing the window so the world is saved (empyrion `saveandexit 0`, soulmask `saveworld 1`). Sets `telnetPort` / `telnetSaveCommand` on the server entry; ignored if the port value is not 1-65535.
 - **`[[install_step]]`** (executed when a server is created, by `src/server/games/packInstall.js`; `web_install` is still a logged stub; see `[install.web]` below): `type = "copy_if_missing"` (`from`, `to`, optional `guard`: the path whose absence triggers the copy, default `to`; `from` may be a folder, copied recursively without overwriting), `"ini_set"` (`path`, `section`, `set` table of templates), `"web_install"` (`resolver`, `file_name`). Paths are relative to the install folder. Optional `when` / `unless`.
+- **`line_set`** install step: `path`, `set` (table of `Key` to template), optional `create` (list of lines used when the file is missing; without it a missing file is skipped with a message). Sectionless `Key=value` patching: replaces `^Key=.*`, appends the key with the file's own line ending if absent, writes only if the content changed. Keys match `[A-Za-z][A-Za-z0-9_.]*`; a commented-out key is left alone (squad `Server.cfg`).
 - **`workshop_download`** install step: `app_id`, `ids` (key of an `ids` field), `to`, `layout` = `vpk | folder`, optional `expect` (names or `*.ext` that must be at the item folder top level) and `note` (shown as a warning only if something was installed). Runs SteamCMD anonymously. `vpk`: all items in one call; each package file becomes `to/<id>.vpk` (l4d2). `folder`: one call per item, the item folder is moved to `to/<id>`. An item that cannot be fetched is a warning, never fatal. Empty `ids` does nothing.
 - **Parity `validate`**: `"validate": true` in `games/parity/<id>.json` also runs the old `resolveParams` and expects the pack to accept and reject the same values; variants must use already-clean values.
 - **`clean_default = true`** (with `default_from`): the fallback value also goes through `strip`, `replace` and `max_len` (cut, not refused) and control-character removal, like a typed value.
@@ -43,7 +44,7 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 
 ## Not covered yet
 
-zip installs from GitHub releases (tModLoader), `app_set_config`, YAML structure beyond text escaping, nested conditions (OR). A game that needs one stays on its JS definition; note it in `games/UNCONVERTED.md`.
+zip installs from GitHub releases (tModLoader), reading a mod's internal name out of a `.tmod` file, `app_set_config`, YAML structure beyond text escaping, nested conditions (OR). A game that needs one stays on its JS definition; note it in `games/UNCONVERTED.md`.
 
 ## Parity
 

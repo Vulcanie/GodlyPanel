@@ -1,0 +1,14 @@
+{
+  "validate": true,
+  "base": { "port": 7787, "queryPort": 27165, "beaconPort": 15000 },
+  "variants": [
+    { "sessionName": "My Squad" },
+    { "sessionName": "Bad \"quote\" name" },
+    { "maxPlayers": 100 },
+    { "maxPlayers": 101 },
+    { "maxPlayers": 40 },
+    { "mods": "3516838562" },
+    { "mods": "3516838562,3516838563" },
+    { "port": 7790, "queryPort": 27170, "beaconPort": 15010 }
+  ]
+}
