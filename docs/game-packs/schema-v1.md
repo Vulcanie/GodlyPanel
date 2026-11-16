@@ -9,7 +9,7 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 - `schema = 1` (required).
 - `[game]`: `id` (lowercase, digits, dashes; same as the old JS file name), `name`, `type`, `method` (all required).
 - `[install]`: `steam_app_id`, `store_app_id`, `shared`, `layout_root` (mirrors the old `updateAppId`, `storeAppId`, `sharedInstall`, `installLayoutRoot`).
-- `[[field]]`: `key`, `label`, `type` = `text | password | int | bool | enum`. Optional: `default`, `default_from` (another key used when the value is empty), `min`, `max` (int: below min gives `default`, above max gives max, non-numbers give `default`; with `overflow = "default"` above max also gives `default`, matching the old `wholeNumber`), `values` (enum), `choices` (list of suggested strings for the UI; not enforced), `required` (empty after defaults throws), `max_len`, `pattern` (regex tested on the trimmed value; a mismatch throws, as the old `cfgText` did). Text values are trimmed. `strip` (text only): a regex; every match is removed and whitespace is collapsed, applied before `pattern` and `max_len`. Use it where the old definition silently cleaned a value instead of rejecting it.
+- `[[field]]`: `key`, `label`, `type` = `text | password | int | bool | enum | ids`. Optional: `default`, `default_from` (another key used when the value is empty), `min`, `max` (int: below min gives `default`, above max gives max, non-numbers give `default`; with `overflow = "default"` above max also gives `default`, matching the old `wholeNumber`), `values` (enum), `choices` (list of suggested strings for the UI; not enforced), `required` (empty after defaults throws), `max_len`, `pattern` (regex tested on the trimmed value; a mismatch throws, as the old `cfgText` did). Text values are trimmed. `strip` (text only): a regex; every match is removed and whitespace is collapsed, applied before `pattern` and `max_len`. Use it where the old definition silently cleaned a value instead of rejecting it.
 - `[[derive]]`: `key`, `from`, `add`: a computed port or number, `values[key] = values[from] + add`, usable in templates.
 - `[[port]]`: `key`, `label`, `default`, `proto` = `udp | tcp`.
 - `[launch]`: `cwd`, `exe` (or `[launch.windows]` / `[launch.linux]` with their own `exe`, optional `args`, `args_if`, `env`), `args` (list; each entry is a template string that becomes exactly one argv element, or an inline `{ when = "<key>", arg = ... }` / `{ unless = ... }` that keeps its position in the order), `args_if` (list of `{ when = "<key>", arg = "<template>" }` or `{ unless = ... }`, appended at the end; `arg` may also be a list of templates, giving several argv elements, e.g. `["+sv_setsteamaccount", "{gslt}"]`; `when` appends only when the value is non-empty, non-zero, not false; `unless` is the opposite), `[launch.env]` (templates).
@@ -20,9 +20,21 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 
 `{key}` is replaced by a field, port, or built-in value (`name`, `installDir`, `steamCmdExe`, `slug`). `{{` and `}}` are literal braces. There is no shell: the result is an argv array, so quotes, spaces and `%` in a value need no escaping and cannot change what runs. Control characters are stripped from text and password values.
 
-## Not covered yet (needs a step type, see S1 stage note)
+## Extensions (added after the first 56 packs)
 
-SteamCMD workshop or mod download, web installs, copy-if-missing, in-place ini edits, generated secrets, JSON and YAML config (needs escaping filters), nested conditions. A game that needs one of these stays on its JS definition until the step type exists; note it in `games/UNCONVERTED.md`.
+- **Field type `ids`**: a list of Steam Workshop ids. Input is bare numbers or workshop links (`?id=123`), split on commas, whitespace or `;`; duplicates dropped; anything else throws. `max_items` caps the count. The value is the canonical comma string `"12,34"`.
+- **Field `replace`**: `{ pattern, with }` or a list of them, applied after `strip` (e.g. spaces to `_`). **`generate = N`**: when the value is still empty after defaults, fill it with N random letters and digits (stored once at creation, not on every launch).
+- **Filters**: `{key|json}` and `{key|xml}` escape the value for JSON strings or XML text/attributes. Chain with more `|`.
+- **Conditions**: wherever `when` / `unless` appear (inline args, `args_if`, config files, lines, warnings, compose, install steps) each may be one key or a list. All `when` keys must be set and all `unless` keys unset (an AND).
+- **`[[compose]]`**: `{ key, when|unless, text }` builds a value from a template when its condition holds, else the empty string. Use it for a conditional segment inside one argv element: `"-cfg={cfg}{extra}"`. Evaluated after `[[derive]]`, in file order.
+- **`[[config_file]]`** also takes `when` / `unless` (skip the file), `final_newline = false` (no trailing empty line), and in `lines` an entry `{ each = "<ids key>", text = "... {item} ...", sep = "" }`: one line per id, or with `sep` one line joining them.
+- **`[game]`** may carry `process_name`, `window_mode`, `launch_options`. **`[install]`** may carry `branch`, `update_mod`, `estimated_bytes`. `[[backup]]` may carry `exclude` (list of globs). `[[implicit_port]]` `{ offset, label }` names a port kept free next to a declared one. `[[warning]]` `{ text, when|unless }` is shown after the files are written.
+- **`[[install_step]]`** (validated now, executed by the launcher in S1): `type = "copy_if_missing"` (`from`, `to`), `"ini_set"` (`path`, `section`, `set` table of templates), `"web_install"` (`resolver`, `file_name`). Paths are relative to the install folder. Optional `when` / `unless`.
+- Templates: an unclosed `{` is an error; write `{{` for a literal brace (a lone `}` is literal).
+
+## Not covered yet
+
+SteamCMD workshop or mod download steps, `app_set_config`, YAML structure beyond text escaping, nested conditions (OR). A game that needs one stays on its JS definition; note it in `games/UNCONVERTED.md`.
 
 ## Parity
 

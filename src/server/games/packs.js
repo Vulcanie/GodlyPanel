@@ -1,13 +1,24 @@
 // Game packs: declarative game definitions (TOML, schema v1) and the pure functions that turn one plus a server's
 // settings into a launch (exe, cwd, argv, env) and its config files. No shell is involved anywhere: the launch is an
 // argv array, so no value a person types can change what runs. See docs/game-packs/schema-v1.md.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
 
 export const SCHEMA_VERSION = 1;
 const OSES = ["windows", "linux"];
-const FIELD_TYPES = ["text", "password", "int", "bool", "enum"];
+const FIELD_TYPES = ["text", "password", "int", "bool", "enum", "ids"];
+// Escaping filters usable in a template as {key|json}. Applied left to right.
+const FILTERS = {
+	json: (s) => JSON.stringify(s).slice(1, -1),
+	xml: (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"),
+};
+const INSTALL_STEP_TYPES = {
+	copy_if_missing: ["from", "to"],
+	ini_set: ["path", "section", "set"],
+	web_install: ["resolver", "file_name"],
+};
 // Names the panel supplies for every server, usable in templates without declaring a field.
 const BUILTINS = ["name", "installDir", "steamCmdExe", "slug"];
 const KEY_RE = /^[A-Za-z][A-Za-z0-9_]*$/;
@@ -23,12 +34,20 @@ export class PackError extends Error {
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
-/** Placeholder names used in a template string. `{{` and `}}` are literal braces. */
+/** Placeholders used in a template string, as { name, filters }. `{{` and `}}` are literal braces. */
 function placeholdersOf(template) {
-	const names = [];
-	for (const m of template.replace(/\{\{|\}\}/g, "").matchAll(/\{([^{}]*)\}/g)) names.push(m[1]);
-	return names;
+	const found = [];
+	for (const m of template.replace(/\{\{|\}\}/g, "").matchAll(/\{([^{}]*)\}/g)) {
+		const [name, ...filters] = m[1].split("|");
+		found.push({ name, filters });
+	}
+	return found;
 }
+
+const asList = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+/** `when` / `unless` may each be one key or a list of keys; every `when` key must be set and every `unless` key unset. */
+const condKeys = (c) => [...asList(c?.when), ...asList(c?.unless)];
+const condOk = (c, values) => asList(c.when).every((k) => truthy(values[k])) && asList(c.unless).every((k) => !truthy(values[k]));
 
 function relPathProblem(p) {
 	if (typeof p !== "string") return "must be a string";
@@ -89,6 +108,18 @@ export function validatePack(pack) {
 				bad.push(`field ${f.key}: pattern is not a valid regular expression`);
 			}
 		}
+		if (f.replace !== undefined) {
+			for (const r of asList(f.replace)) {
+				try {
+					new RegExp(r?.pattern);
+				} catch {
+					bad.push(`field ${f.key}: replace needs { pattern, with } with a valid regular expression`);
+				}
+				if (typeof r?.with !== "string") bad.push(`field ${f.key}: replace.with must be a string`);
+			}
+		}
+		if (f.generate !== undefined && !(Number.isInteger(f.generate) && f.generate > 0 && f.generate <= 128)) bad.push(`field ${f.key}: generate must be a length from 1 to 128`);
+		if (f.max_items !== undefined && !(Number.isInteger(f.max_items) && f.max_items > 0)) bad.push(`field ${f.key}: max_items must be a positive integer`);
 	}
 	for (const p of Array.isArray(ports) ? ports : []) {
 		if (!isObj(p) || !KEY_RE.test(p.key ?? "")) {
@@ -98,7 +129,7 @@ export function validatePack(pack) {
 		if (known.has(p.key)) bad.push(`duplicate or reserved key ${p.key}`);
 		known.add(p.key);
 		if (!Number.isInteger(p.default) || p.default < 1 || p.default > 65535) bad.push(`port ${p.key}: default must be 1 to 65535`);
-		if (!["udp", "tcp"].includes(p.proto)) bad.push(`port ${p.key}: proto must be udp or tcp`);
+		if (!(asList(p.proto).length && asList(p.proto).every((x) => ["udp", "tcp"].includes(x)))) bad.push(`port ${p.key}: proto must be udp, tcp or a list of them`);
 	}
 	const derives = pack.derive ?? [];
 	if (!Array.isArray(derives)) bad.push("[[derive]] must be an array of tables");
@@ -116,13 +147,35 @@ export function validatePack(pack) {
 		if (isObj(f) && f.default_from !== undefined && !known.has(f.default_from)) bad.push(`field ${f.key}: default_from names unknown key ${f.default_from}`);
 	}
 
-	const checkTemplate = (where, text) => {
+	const checkTemplate = (where, text, extra = []) => {
 		if (typeof text !== "string") {
 			bad.push(`${where} must be a string`);
 			return;
 		}
-		for (const name of placeholdersOf(text)) if (!known.has(name)) bad.push(`${where} uses unknown value {${name}}`);
+		if (/[{]/.test(text.replace(/\{\{|\}\}/g, "").replace(/\{[^{}]*\}/g, ""))) bad.push(`${where} has an unclosed {; write {{ for a literal one`);
+		for (const { name, filters } of placeholdersOf(text)) {
+			if (!known.has(name) && !extra.includes(name)) bad.push(`${where} uses unknown value {${name}}`);
+			for (const fl of filters) if (!FILTERS[fl]) bad.push(`${where} uses unknown filter |${fl}`);
+		}
 	};
+	// A when/unless condition: any mix of one key or a list of keys, each naming a known value.
+	const checkCond = (where, c, { required = false } = {}) => {
+		const keys = condKeys(c);
+		if (required && !keys.length) bad.push(`${where} needs when or unless`);
+		for (const k of [...asList(c?.when), ...asList(c?.unless)]) if (typeof k !== "string" || !known.has(k)) bad.push(`${where}: condition names unknown key ${k}`);
+	};
+
+	// Text built from other values, empty unless its condition holds: a segment of one argv element or line.
+	for (const [i, c] of (Array.isArray(pack.compose) ? pack.compose : []).entries()) {
+		if (!isObj(c) || !KEY_RE.test(c.key ?? "")) {
+			bad.push(`compose[${i}] needs a key`);
+			continue;
+		}
+		checkCond(`compose ${c.key}`, c);
+		checkTemplate(`compose ${c.key}.text`, c.text);
+		if (known.has(c.key)) bad.push(`duplicate or reserved key ${c.key}`);
+		known.add(c.key);
+	}
 
 	const launch = pack.launch;
 	if (!isObj(launch)) bad.push("[launch] is missing");
@@ -143,29 +196,33 @@ export function validatePack(pack) {
 		for (const [i, a] of (launch.args ?? []).entries()) {
 			if (typeof a === "string") checkTemplate("launch.args", a);
 			else {
-				const cond = a?.when ?? a?.unless;
-				if (!isObj(a) || (a.when !== undefined && a.unless !== undefined) || typeof cond !== "string" || !known.has(cond)) bad.push(`launch.args[${i}] must be a string or { when|unless, arg }`);
-				for (const t of Array.isArray(a?.arg) ? a.arg : [a?.arg]) checkTemplate(`launch.args[${i}].arg`, t);
+				if (!isObj(a)) bad.push(`launch.args[${i}] must be a string or { when|unless, arg }`);
+				else checkCond(`launch.args[${i}]`, a, { required: true });
+				for (const t of asList(a?.arg)) checkTemplate(`launch.args[${i}].arg`, t);
 			}
 		}
 		for (const [i, c] of (launch.args_if ?? []).entries()) {
-			const cond = c?.when ?? c?.unless;
-			if (!isObj(c) || (c.when !== undefined && c.unless !== undefined) || typeof cond !== "string" || !known.has(cond)) bad.push(`launch.args_if[${i}] needs exactly one of when or unless, naming a key`);
-			for (const a of Array.isArray(c?.arg) ? c.arg : [c?.arg]) checkTemplate(`launch.args_if[${i}].arg`, a);
+			if (!isObj(c)) bad.push(`launch.args_if[${i}] must be a table`);
+			else checkCond(`launch.args_if[${i}]`, c, { required: true });
+			for (const a of asList(c?.arg)) checkTemplate(`launch.args_if[${i}].arg`, a);
 		}
 		for (const [k, v] of Object.entries(launch.env ?? {})) checkTemplate(`launch.env.${k}`, v);
 	}
 
 	for (const [i, c] of (pack.config_file ?? []).entries()) {
 		const where = `config_file[${i}]`;
+		checkCond(where, c ?? {});
+		if (c?.final_newline !== undefined && typeof c.final_newline !== "boolean") bad.push(`${where}.final_newline must be true or false`);
 		const pp = relPathProblem(c?.path);
 		if (pp || c.path === "") bad.push(`${where}.path ${pp ?? "is required"}`);
 		if (c?.kind === "lines") {
 			if (!Array.isArray(c.lines) || !c.lines.length) bad.push(`${where}.lines is required`);
 			for (const [j, ln] of (Array.isArray(c.lines) ? c.lines : []).entries()) {
-				checkTemplate(`${where}.lines[${j}]`, typeof ln === "string" ? ln : ln?.text);
-				const cond = isObj(ln) ? (ln.when ?? ln.unless) : undefined;
-				if (isObj(ln) && (cond === undefined ? false : !known.has(cond) || (ln.when !== undefined && ln.unless !== undefined))) bad.push(`${where}.lines[${j}] needs at most one of when or unless, naming a key`);
+				const each = isObj(ln) ? ln.each : undefined;
+				if (each !== undefined && !(typeof each === "string" && (pack.field ?? []).some((f) => f.key === each && f.type === "ids"))) bad.push(`${where}.lines[${j}].each must name an ids field`);
+				checkTemplate(`${where}.lines[${j}]`, typeof ln === "string" ? ln : ln?.text, each !== undefined ? ["item"] : []);
+				if (isObj(ln)) checkCond(`${where}.lines[${j}]`, ln);
+				if (isObj(ln) && ln.sep !== undefined && typeof ln.sep !== "string") bad.push(`${where}.lines[${j}].sep must be a string`);
 			}
 		} else if (c?.kind === "ini") {
 			if (typeof c?.section !== "string") bad.push(`${where}.section is required`);
@@ -181,6 +238,47 @@ export function validatePack(pack) {
 		const pp = relPathProblem(l?.path);
 		if (pp || l.path === "") bad.push(`log[${i}].path ${pp ?? "is required"}`);
 		if (!["dir", "file"].includes(l?.kind)) bad.push(`log[${i}].kind must be dir or file`);
+	}
+	// Metadata the panel reads outside of launching.
+	if (isObj(game)) {
+		for (const k of ["process_name", "window_mode", "launch_options"]) if (game[k] !== undefined && typeof game[k] !== "string") bad.push(`game.${k} must be a string`);
+	}
+	if (isObj(pack.install)) {
+		for (const k of ["branch", "update_mod"]) if (pack.install[k] !== undefined && typeof pack.install[k] !== "string") bad.push(`install.${k} must be a string`);
+		const eb = pack.install.estimated_bytes;
+		if (eb !== undefined && !(Number.isInteger(eb) && eb > 0)) bad.push("install.estimated_bytes must be a positive integer");
+	}
+	for (const [i, b] of (pack.backup ?? []).entries()) {
+		if (b?.exclude !== undefined && !(Array.isArray(b.exclude) && b.exclude.every((e) => typeof e === "string"))) bad.push(`backup[${i}].exclude must be a list of strings`);
+	}
+	for (const [i, p] of (pack.implicit_port ?? []).entries()) {
+		if (!Number.isInteger(p?.offset) || typeof p?.label !== "string") bad.push(`implicit_port[${i}] needs an integer offset and a label`);
+	}
+	for (const [i, w] of (pack.warning ?? []).entries()) {
+		if (!isObj(w)) bad.push(`warning[${i}] must be a table`);
+		else {
+			checkCond(`warning[${i}]`, w);
+			checkTemplate(`warning[${i}].text`, w.text);
+		}
+	}
+	// Install-time steps. Only validated here; the launcher runs them (see S1 stage note).
+	for (const [i, st] of (pack.install_step ?? []).entries()) {
+		const where = `install_step[${i}]`;
+		const need = INSTALL_STEP_TYPES[st?.type];
+		if (!need) {
+			bad.push(`${where}.type must be one of ${Object.keys(INSTALL_STEP_TYPES).join(", ")}`);
+			continue;
+		}
+		checkCond(where, st);
+		for (const k of need) if (st[k] === undefined) bad.push(`${where}.${k} is required`);
+		for (const k of ["path", "from", "to"]) if (st[k] !== undefined) {
+			const pp = relPathProblem(st[k]);
+			if (pp) bad.push(`${where}.${k} ${pp}`);
+		}
+		if (st.type === "ini_set") {
+			if (!isObj(st.set)) bad.push(`${where}.set must be a table of Key = "value"`);
+			else for (const [k, v] of Object.entries(st.set)) checkTemplate(`${where}.set.${k}`, v);
+		}
 	}
 	return bad;
 }
@@ -228,18 +326,39 @@ function resolveField(f, raw, values) {
 			return v === true || v === "true" || v === 1 || v === "1";
 		case "enum":
 			return f.values.includes(String(v)) ? String(v) : (f.default ?? f.values[0]);
+		case "ids": {
+			// A list of Steam Workshop ids: bare numbers or workshop links, separated by commas or whitespace.
+			const items = [];
+			for (const part of (v === undefined || v === null ? "" : String(v)).split(/[\s,;]+/).filter(Boolean)) {
+				const id = /^\d+$/.test(part) ? part : part.match(/[?&]id=(\d+)/)?.[1];
+				if (!id) throw new Error(`${f.label ?? f.key}: "${part.slice(0, 40)}" is not a Workshop id or link.`);
+				if (!items.includes(id)) items.push(id);
+			}
+			if (f.max_items && items.length > f.max_items) throw new Error(`${f.label ?? f.key} can hold at most ${f.max_items} ids.`);
+			if (!items.length && f.required) throw new Error(`${f.label ?? f.key} is required.`);
+			return items.join(",");
+		}
 		default: {
 			let trimmed = v === undefined || v === null ? "" : String(v).trim();
-				if (f.strip) trimmed = trimmed.replace(new RegExp(f.strip, "g"), "").replace(/\s+/g, " ").trim();
+			if (f.strip) trimmed = trimmed.replace(new RegExp(f.strip, "g"), "").replace(/\s+/g, " ").trim();
+			for (const r of asList(f.replace)) trimmed = trimmed.replace(new RegExp(r.pattern, "g"), r.with);
 			if (f.pattern && trimmed !== "" && !new RegExp(f.pattern).test(trimmed)) throw new Error(`${f.label ?? f.key} has a character or form this game's config cannot hold.`);
 			if (f.max_len && trimmed.length > f.max_len) throw new Error(`${f.label ?? f.key} is longer than ${f.max_len} characters.`);
 			let s = trimmed.replace(CONTROL_CHARS, "");
 			if (s === "" && f.default_from) s = String(values[f.default_from] ?? "");
 			if (s === "" && f.default !== undefined) s = String(f.default);
+			if (s === "" && f.generate) s = randomToken(f.generate);
 			if (s === "" && f.required) throw new Error(`${f.label ?? f.key} is required.`);
 			return s;
 		}
 	}
+}
+
+const ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+function randomToken(len) {
+	let out = "";
+	while (out.length < len) for (const b of crypto.randomBytes(len)) if (b < 248 && out.length < len) out += ALNUM[b % 62];
+	return out;
 }
 
 /** The settings a launch is built from: declared fields and ports cleaned up per their rules, plus the panel's own values. */
@@ -252,6 +371,7 @@ export function resolveValues(pack, raw = {}) {
 	}
 	for (const f of pack.field ?? []) values[f.key] = resolveField(f, raw, values);
 	for (const d of pack.derive ?? []) values[d.key] = Number(values[d.from]) + d.add;
+	for (const c of pack.compose ?? []) values[c.key] = condOk(c, values) ? fill(c.text, values) : "";
 	return values;
 }
 
@@ -263,7 +383,10 @@ function fill(template, values) {
 		else if (c === "}" && template[i + 1] === "}") (out += "}"), (i += 1);
 		else if (c === "{") {
 			const end = template.indexOf("}", i);
-			out += String(values[template.slice(i + 1, end)] ?? "");
+			const [name, ...filters] = template.slice(i + 1, end).split("|");
+			let val = String(values[name] ?? "");
+			for (const fl of filters) val = FILTERS[fl](val);
+			out += val;
 			i = end;
 		} else out += c;
 	}
@@ -281,9 +404,9 @@ export function buildLaunch(pack, values, os = "windows") {
 	const args = [];
 	for (const t of templates) {
 		if (typeof t === "string") args.push(fill(t, values));
-		else if (t.when !== undefined ? truthy(values[t.when]) : !truthy(values[t.unless])) for (const a of Array.isArray(t.arg) ? t.arg : [t.arg]) args.push(fill(a, values));
+		else if (condOk(t, values)) for (const a of asList(t.arg)) args.push(fill(a, values));
 	}
-	for (const c of conditional) if (c.when !== undefined ? truthy(values[c.when]) : !truthy(values[c.unless])) for (const a of Array.isArray(c.arg) ? c.arg : [c.arg]) args.push(fill(a, values));
+	for (const c of conditional) if (condOk(c, values)) for (const a of asList(c.arg)) args.push(fill(a, values));
 	const env = {};
 	for (const [k, v] of Object.entries({ ...(l.env ?? {}), ...(o.env ?? {}) })) env[k] = fill(v, values);
 	return { exe, cwd: l.cwd ?? "", args, env };
@@ -291,13 +414,33 @@ export function buildLaunch(pack, values, os = "windows") {
 
 /** The config files to write when a server is created: [{ path, content }], path relative to the install folder. */
 export function buildConfigFiles(pack, values) {
-	return (pack.config_file ?? []).map((c) => {
-		const eol = c.eol === "lf" ? "\n" : "\r\n";
-		const on = (ln) => (ln.when !== undefined ? truthy(values[ln.when]) : ln.unless === undefined || !truthy(values[ln.unless]));
-		const lines =
-			c.kind === "lines"
-				? [...c.lines.filter((ln) => typeof ln === "string" || on(ln)).map((ln) => fill(typeof ln === "string" ? ln : ln.text, values)), ""]
-				: [`[${c.section}]`, ...Object.entries(c.defaults).map(([k, v]) => `${k}=${fill(v, values)}`), ""];
-		return { path: c.path, content: lines.join(eol) };
-	});
+	return (pack.config_file ?? [])
+		.filter((c) => condOk(c, values))
+		.map((c) => {
+			const eol = c.eol === "lf" ? "\n" : "\r\n";
+			const tail = c.final_newline === false ? [] : [""];
+			let lines;
+			if (c.kind === "lines") {
+				lines = [];
+				for (const ln of c.lines) {
+					if (typeof ln === "string") lines.push(fill(ln, values));
+					else if (condOk(ln, values)) {
+						if (ln.each === undefined) lines.push(fill(ln.text, values));
+						else {
+							const items = String(values[ln.each] ?? "").split(",").filter(Boolean);
+							const parts = items.map((item) => fill(ln.text, { ...values, item }));
+							if (ln.sep !== undefined) lines.push(parts.join(ln.sep));
+							else lines.push(...parts);
+						}
+					}
+				}
+				lines.push(...tail);
+			} else lines = [`[${c.section}]`, ...Object.entries(c.defaults).map(([k, v]) => `${k}=${fill(v, values)}`), ...tail];
+			return { path: c.path, content: lines.join(eol) };
+		});
+}
+
+/** Warnings to show after the files are written: the text of every `[[warning]]` whose condition holds. */
+export function buildWarnings(pack, values) {
+	return (pack.warning ?? []).filter((w) => condOk(w, values)).map((w) => fill(w.text, values));
 }

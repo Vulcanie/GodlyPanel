@@ -1,0 +1,192 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { buildConfigFiles, buildLaunch, buildWarnings, parsePack, resolveValues } from "../../src/server/games/packs.js";
+
+const HEAD = `schema = 1
+[game]
+id = "t"
+name = "T"
+type = "t"
+method = "process"
+`;
+const pack = (body) => parsePack(HEAD + body);
+const values = (p, raw = {}) => resolveValues(p, raw);
+
+test("replace rewrites characters instead of rejecting", () => {
+	const p = pack(`
+[[field]]
+key = "n"
+label = "N"
+type = "text"
+replace = { pattern = "[ ]", with = "_" }
+[launch]
+exe = "x"
+args = ["{n}"]`);
+	assert.deepEqual(buildLaunch(p, values(p, { n: "a b c" })).args, ["a_b_c"]);
+});
+
+test("generate fills an empty value with a random token, keeps a given one", () => {
+	const p = pack(`
+[[field]]
+key = "pw"
+label = "P"
+type = "password"
+generate = 20
+[launch]
+exe = "x"
+args = ["{pw}"]`);
+	const a = values(p).pw;
+	assert.match(a, /^[A-Za-z0-9]{20}$/);
+	assert.notEqual(a, values(p).pw);
+	assert.equal(values(p, { pw: "mine" }).pw, "mine");
+});
+
+test("AND conditions: every when key set, every unless key unset", () => {
+	const p = pack(`
+[[field]]
+key = "a"
+label = "A"
+type = "text"
+[[field]]
+key = "b"
+label = "B"
+type = "text"
+[launch]
+exe = "x"
+args = [{ when = ["a", "b"], arg = "both" }, { when = "a", unless = "b", arg = "onlya" }]`);
+	assert.deepEqual(buildLaunch(p, values(p, { a: "1", b: "1" })).args, ["both"]);
+	assert.deepEqual(buildLaunch(p, values(p, { a: "1" })).args, ["onlya"]);
+	assert.deepEqual(buildLaunch(p, values(p, {})).args, []);
+});
+
+test("compose builds one value from a conditional template", () => {
+	const p = pack(`
+[[field]]
+key = "a"
+label = "A"
+type = "text"
+[[compose]]
+key = "tail"
+when = "a"
+text = "-x={a}"
+[launch]
+exe = "x"
+args = ["base{tail}"]`);
+	assert.deepEqual(buildLaunch(p, values(p, { a: "1" })).args, ["base-x=1"]);
+	assert.deepEqual(buildLaunch(p, values(p, {})).args, ["base"]);
+});
+
+test("json and xml filters escape values", () => {
+	const p = pack(`
+[[field]]
+key = "n"
+label = "N"
+type = "text"
+[[config_file]]
+path = "a.json"
+kind = "lines"
+lines = ['{{"n": "{n|json}"}}', "<n>{n|xml}</n>"]
+final_newline = false
+eol = "lf"
+[launch]
+exe = "x"`);
+	const [f] = buildConfigFiles(p, values(p, { n: 'a"b<c' }));
+	assert.equal(f.content, '{"n": "a\\"b<c"}\n<n>a&quot;b&lt;c</n>');
+});
+
+test("ids field accepts numbers and workshop links, de-duplicates, rejects junk", () => {
+	const p = pack(`
+[[field]]
+key = "mods"
+label = "M"
+type = "ids"
+max_items = 3
+[[config_file]]
+path = "m.txt"
+kind = "lines"
+lines = [{ each = "mods", text = "mod {item}" }, { each = "mods", sep = ";", text = "{item}" }]
+[launch]
+exe = "x"`);
+	const v = values(p, { mods: "12, https://steamcommunity.com/sharedfiles/filedetails/?id=34 12 56" });
+	assert.equal(v.mods, "12,34,56");
+	assert.equal(buildConfigFiles(p, v)[0].content, "mod 12\r\nmod 34\r\nmod 56\r\n12;34;56\r\n");
+	assert.throws(() => values(p, { mods: "abc" }), /not a Workshop id/);
+	assert.throws(() => values(p, { mods: "1 2 3 4" }), /at most 3/);
+});
+
+test("config_file honours when/unless and rejects bad references", () => {
+	const p = pack(`
+[[field]]
+key = "a"
+label = "A"
+type = "bool"
+[[config_file]]
+path = "x.txt"
+kind = "lines"
+lines = ["x"]
+when = "a"
+[launch]
+exe = "x"`);
+	assert.equal(buildConfigFiles(p, values(p, { a: true })).length, 1);
+	assert.equal(buildConfigFiles(p, values(p, {})).length, 0);
+	assert.throws(() => pack(`
+[[config_file]]
+path = "x.txt"
+kind = "lines"
+lines = ["{nope}"]
+[launch]
+exe = "x"`), /nope/);
+	assert.throws(() => pack(`
+[[config_file]]
+path = "x.txt"
+kind = "lines"
+lines = ["{n|bogus}"]
+[launch]
+exe = "x"`), /bogus|n/);
+});
+
+test("a stray brace is rejected, doubled braces are literal", () => {
+	assert.throws(() => pack(`
+[launch]
+exe = "x"
+args = ['a{b']`), /unclosed/);
+	const p = pack(`
+[launch]
+exe = "x"
+args = ['{{"a": 1}}']`);
+	assert.deepEqual(buildLaunch(p, values(p)).args, ['{"a": 1}']);
+});
+
+test("install steps, metadata and warnings validate", () => {
+	const p = pack(`
+[game.x]
+[install]
+branch = "evrima"
+estimated_bytes = 100
+[[field]]
+key = "a"
+label = "A"
+type = "text"
+[[warning]]
+when = "a"
+text = "hi {a}"
+[[install_step]]
+type = "copy_if_missing"
+from = "d/a.ini"
+to = "b/a.ini"
+[launch]
+exe = "x"`.replace("[game.x]\n", ""));
+	assert.deepEqual(buildWarnings(p, values(p, { a: "z" })), ["hi z"]);
+	assert.deepEqual(buildWarnings(p, values(p, {})), []);
+	assert.throws(() => pack(`
+[[install_step]]
+type = "copy_if_missing"
+from = "../x"
+[launch]
+exe = "x"`), /to is required|\.\./);
+	assert.throws(() => pack(`
+[[install_step]]
+type = "nope"
+[launch]
+exe = "x"`), /type must be one of/);
+});
