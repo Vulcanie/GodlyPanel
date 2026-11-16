@@ -61,6 +61,7 @@
 		"files": [
 			"electron/**",
 			"src/**",
+			"games/*.toml",
 			"ui/build/**",
 			"package.json",
 			"!resources/**",

@@ -1,6 +1,6 @@
 # Games still on JS definitions
 
-79 of 88 games have packs. The 9 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
+79 of 88 games have packs. The 9 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a stub).
 
 ## Unconverted
 
@@ -12,7 +12,7 @@
 | minecraft-vanilla, terraria, terraria-vanilla | web or zip install, hash checks |
 | theisle | install branch (`-beta`) beyond `[install] branch` plus its install flow |
 
-## Converted but executor pending
+## Install steps (executed at creation)
 
 Packs carrying `[[install_step]]` (copy_if_missing: humanitz, motortown, wreckfest, soulmask incl. DLLs; ini_set: killingfloor, redorchestra). Wreckfest copies once at install, the old code copied per start.
 

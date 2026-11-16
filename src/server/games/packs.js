@@ -404,7 +404,7 @@ function fill(template, values) {
 	return out;
 }
 
-/** The launch for one OS: { exe, cwd, args, env }, with exe and cwd relative to the install folder (forward slashes). */
+/** The launch for one OS: { exe, cwd, args, env }, with cwd relative to the install folder and exe relative to cwd (forward slashes). */
 export function buildLaunch(pack, values, os = "windows") {
 	const l = pack.launch;
 	const o = isObj(l[os]) ? l[os] : {};
@@ -457,4 +457,23 @@ export function buildConfigFiles(pack, values) {
 /** Warnings to show after the files are written: the text of every `[[warning]]` whose condition holds. */
 export function buildWarnings(pack, values) {
 	return (pack.warning ?? []).filter((w) => condOk(w, values)).map((w) => fill(w.text, values));
+}
+
+/**
+ * The install steps to run once the game is installed, with templates filled and conditions applied:
+ * copy_if_missing { from, to }, ini_set { path, section, set: { key: value } }, web_install { resolver, file_name }.
+ * Paths are relative to the install folder (forward slashes).
+ */
+export function buildInstallSteps(pack, values) {
+	return (pack.install_step ?? [])
+		.filter((s) => condOk(s, values))
+		.map((s) => {
+			if (s.type === "copy_if_missing") return { type: s.type, from: fill(s.from, values), to: fill(s.to, values) };
+			if (s.type === "ini_set") {
+				const set = {};
+				for (const [k, v] of Object.entries(s.set ?? {})) set[k] = fill(v, values);
+				return { type: s.type, path: fill(s.path, values), section: s.section, set };
+			}
+			return { type: s.type, resolver: s.resolver, file_name: s.file_name };
+		});
 }

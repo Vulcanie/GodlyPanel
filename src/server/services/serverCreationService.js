@@ -16,6 +16,7 @@ import { assertStorageHeadroom } from "./storageService.js";
 import { inspectFolder } from "./folderCheck.js";
 import { resolveResource } from "../../shared/resources.js";
 import { deriveLaunch } from "./batchLaunch.js";
+import { applyInstallSteps, getPack, planPack } from "../games/packRuntime.js";
 import { writeMarker } from "./serverRemoval.js";
 import { implicitPortsOf, usageOf, firstSafePort, blockLayout, firstFreeRun } from "../data/portRules.js";
 import { portBusy } from "../util/portProbe.js";
@@ -633,6 +634,25 @@ async function runJob(jobId, template, params, deps = {}) {
 				log("Direct launch details recorded (\"no window\" mode is available).");
 			} else {
 				log(`Direct launch not recorded: ${found.reason}`);
+			}
+		}
+		// A game with a pack (games/<id>.toml) launches from the pack's argv, not from the script just written;
+		// its install steps (copy_if_missing, ini_set) run here. Games without a pack keep the derived launch above.
+		const pack = process.platform === "win32" ? getPack(templateId) : null;
+		if (pack) {
+			try {
+				const installRoot = path.join(installDir, pack.install?.layout_root ?? "");
+				const plan = planPack(pack, p, { installRoot });
+				if (plan.secretsPending.length) {
+					log(`Pack launch not used: ${plan.secretsPending.join(", ")} would be generated separately from the script.`);
+				} else {
+					await applyInstallSteps(plan, installRoot, log);
+					const { argv: _argv, ...fromPack } = plan.launch;
+					entry.launch = { ...(entry.launch ?? {}), ...fromPack };
+					log("Launch recorded from the game pack.");
+				}
+			} catch (e) {
+				log(`Pack launch not used: ${e.message}`);
 			}
 		}
 		// A small marker in the server's own folder, so that deleting it later can
