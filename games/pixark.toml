@@ -1,0 +1,110 @@
+schema = 1
+
+[game]
+id = "pixark"
+name = "PixARK"
+type = "pixark"
+method = "process"
+process_name = "PixARKServer.exe"
+launch_options = "false"
+
+[install]
+steam_app_id = "824360"
+store_app_id = "593600"
+shared = false
+layout_root = ""
+
+# The session name goes into the launch URL: control characters and the marks cmd or the URL acts on are removed, spaces become
+# underscores, and the name is cut to 100 characters. The fallback (the panel name) gets the same cleaning, and when that is empty the
+# default is used as it is (with a space, as the old code wrote it).
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+clean_default = true
+default = "PixARK Server"
+strip = '[\u0000-\u001f"%&|<>^!?=]'
+replace = [
+  { pattern = '\s+', with = "_" },
+  { pattern = '^([\s\S]{100})[\s\S]*$', with = "$1" },
+]
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave blank for a public server)"
+type = "password"
+pattern = '^[A-Za-z0-9._@#$*+~-]+$'
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (for in-game admin commands)"
+type = "password"
+pattern = '^[A-Za-z0-9._@#$*+~-]+$'
+
+# The old code floors the value; below 1, not a number, or missing gives 10 (the Nodecraft example). No upper limit.
+[[field]]
+key = "maxPlayers"
+label = "Max Players"
+type = "int"
+min = 1
+default = 10
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27730
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 27740
+proto = "udp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port (TCP; RCON is off, so the port is only reserved)"
+default = 27750
+proto = "tcp"
+
+[[port]]
+key = "cubePort"
+label = "Cube (Terrain) Port (TCP)"
+default = 27760
+proto = "tcp"
+
+[[compose]]
+key = "serverPw"
+when = "serverPassword"
+text = "?ServerPassword={serverPassword}"
+
+[[compose]]
+key = "adminPw"
+when = "adminPassword"
+text = "?ServerAdminPassword={adminPassword}"
+
+[launch]
+cwd = ""
+args = [
+  "CubeWorld_Light?listen?MaxPlayers={maxPlayers}?SessionName={sessionName}?Port={port}?QueryPort={queryPort}?RCONPort={rconPort}{serverPw}{adminPw}?CULTUREFORCOOKING=en",
+  "-NoBattlEye",
+  "-CubePort={cubePort}",
+  "-cubeworld=world",
+  "-nosteamclient",
+  "-NoHangDetection",
+  "-game",
+  "-server",
+  "-log",
+]
+
+[launch.windows]
+exe = "ShooterGame/Binaries/Win64/PixARKServer.exe"
+
+[[backup]]
+path = "ShooterGame/Saved/Config"
+label = "Server settings"
+
+[[backup]]
+path = "ShooterGame/Saved/CubeServers"
+label = "Saved world and server data"

@@ -190,3 +190,45 @@ type = "nope"
 [launch]
 exe = "x"`), /type must be one of/);
 });
+
+test("config_file path may be a template; an escaping value is refused", () => {
+	const p = pack(`
+[[field]]
+key = "g"
+label = "G"
+type = "text"
+default = "x"
+[[config_file]]
+path = "galaxy/{g}/m.lua"
+kind = "lines"
+lines = ["a"]
+[launch]
+exe = "x"`);
+	assert.equal(buildConfigFiles(p, values(p, { g: "Sol" }))[0].path, "galaxy/Sol/m.lua");
+	assert.throws(() => buildConfigFiles(p, values(p, { g: ".." })), /must not contain/);
+	assert.throws(() => pack(`
+[[config_file]]
+path = "../{g}/m.lua"
+kind = "lines"
+lines = ["a"]
+[launch]
+exe = "x"`), /\.\./);
+});
+
+test("clean_default cleans and cuts the default_from fallback", () => {
+	const p = pack(`
+[[field]]
+key = "s"
+label = "S"
+type = "text"
+default_from = "name"
+clean_default = true
+strip = '[;]'
+replace = { pattern = " ", with = "_" }
+max_len = 6
+[launch]
+exe = "x"
+args = ["{s}"]`);
+	assert.equal(values(p, { name: " ab ; cd efgh" }).s, "ab_cd_");
+	assert.equal(values(p, { s: "typed", name: "zz" }).s, "typed");
+});

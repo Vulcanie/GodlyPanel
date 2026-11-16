@@ -90,6 +90,7 @@ export function validatePack(pack) {
 			if (f.overflow !== undefined && !['clamp', 'default'].includes(f.overflow)) bad.push(`field ${f.key}: overflow must be clamp or default`);
 		}
 		if (f.type === "enum" && !(Array.isArray(f.values) && f.values.length && f.values.every((v) => typeof v === "string"))) bad.push(`field ${f.key}: enum needs values`);
+		if (f.clean_default !== undefined && typeof f.clean_default !== "boolean") bad.push(`field ${f.key}: clean_default must be true or false`);
 		if (f.default_from !== undefined && typeof f.default_from !== "string") bad.push(`field ${f.key}: default_from must be a key`);
 		if (f.choices !== undefined && !(Array.isArray(f.choices) && f.choices.every((c) => typeof c === 'string'))) bad.push(`field ${f.key}: choices must be a list of strings`);
 		if (f.required !== undefined && typeof f.required !== "boolean") bad.push(`field ${f.key}: required must be true or false`);
@@ -213,8 +214,9 @@ export function validatePack(pack) {
 		const where = `config_file[${i}]`;
 		checkCond(where, c ?? {});
 		if (c?.final_newline !== undefined && typeof c.final_newline !== "boolean") bad.push(`${where}.final_newline must be true or false`);
-		const pp = relPathProblem(c?.path);
+		const pp = relPathProblem(typeof c?.path === "string" ? c.path.replace(/{[^{}]*}/g, "x") : c?.path);
 		if (pp || c.path === "") bad.push(`${where}.path ${pp ?? "is required"}`);
+		if (typeof c?.path === "string") checkTemplate(`${where}.path`, c.path);
 		if (c?.kind === "lines") {
 			if (!Array.isArray(c.lines) || !c.lines.length) bad.push(`${where}.lines is required`);
 			for (const [j, ln] of (Array.isArray(c.lines) ? c.lines : []).entries()) {
@@ -345,7 +347,16 @@ function resolveField(f, raw, values) {
 			if (f.pattern && trimmed !== "" && !new RegExp(f.pattern).test(trimmed)) throw new Error(`${f.label ?? f.key} has a character or form this game's config cannot hold.`);
 			if (f.max_len && trimmed.length > f.max_len) throw new Error(`${f.label ?? f.key} is longer than ${f.max_len} characters.`);
 			let s = trimmed.replace(CONTROL_CHARS, "");
-			if (s === "" && f.default_from) s = String(values[f.default_from] ?? "");
+			if (s === "" && f.default_from) {
+				s = String(values[f.default_from] ?? "");
+				if (f.clean_default) {
+					// The fallback gets the same cleaning as a typed value, but is cut instead of refused.
+					if (f.strip) s = s.replace(new RegExp(f.strip, "g"), "").replace(/\s+/g, " ").trim();
+					for (const r of asList(f.replace)) s = s.replace(new RegExp(r.pattern, "g"), r.with);
+					if (f.max_len) s = s.slice(0, f.max_len);
+					s = s.replace(CONTROL_CHARS, "");
+				}
+			}
 			if (s === "" && f.default !== undefined) s = String(f.default);
 			if (s === "" && f.generate) s = randomToken(f.generate);
 			if (s === "" && f.required) throw new Error(`${f.label ?? f.key} is required.`);
@@ -436,7 +447,10 @@ export function buildConfigFiles(pack, values) {
 				}
 				lines.push(...tail);
 			} else lines = [`[${c.section}]`, ...Object.entries(c.defaults).map(([k, v]) => `${k}=${fill(v, values)}`), ...tail];
-			return { path: c.path, content: lines.join(eol) };
+			const path = fill(c.path, values);
+			const bad = relPathProblem(path);
+			if (bad || path === "") throw new Error(`config_file path "${path}" ${bad ?? "is empty"}`);
+			return { path, content: lines.join(eol) };
 		});
 }
 

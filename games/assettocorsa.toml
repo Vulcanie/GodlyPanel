@@ -1,0 +1,71 @@
+schema = 1
+
+[game]
+id = "assettocorsa"
+name = "Assetto Corsa"
+type = "assettocorsa"
+method = "process"
+launch_options = "false"
+
+[install]
+steam_app_id = "302550"
+store_app_id = "244210"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+default = "Assetto Corsa Server"
+clean_default = true
+strip = '["\[\]\u0000-\u001f]'
+replace = [
+  { pattern = '\s*[;=]+\s*', with = " " },
+  { pattern = '^\s+|\s+$', with = "" },
+]
+
+[[port]]
+key = "port"
+label = "Game Port (UDP and TCP)"
+default = 27600
+proto = ["udp", "tcp"]
+
+[[port]]
+key = "httpPort"
+label = "HTTP Port (TCP)"
+default = 27602
+proto = "tcp"
+
+[launch]
+cwd = ""
+
+[launch.windows]
+exe = "acServer.exe"
+
+[[config_file]]
+path = "cfg/server_cfg.ini"
+kind = "ini"
+section = "SERVER"
+
+[config_file.defaults]
+NAME = "{sessionName}"
+TRACK = "monza"
+CONFIG_TRACK = ""
+MAX_CLIENTS = "24"
+UDP_PORT = "{port}"
+TCP_PORT = "{port}"
+HTTP_PORT = "{httpPort}"
+REGISTER_TO_LOBBY = "1"
+PASSWORD = ""
+ADMIN_PASSWORD = ""
+
+[[backup]]
+path = "cfg"
+label = "Server settings (cfg folder)"
+
+[[log]]
+kind = "dir"
+path = "log"
+label = "Server logs"

@@ -1,0 +1,175 @@
+schema = 1
+
+[game]
+id = "dst"
+name = "Don't Starve Together"
+type = "dst"
+method = "process"
+process_name = "dontstarve_dedicated_server_nullrenderer_x64.exe"
+launch_options = "true"
+
+[install]
+steam_app_id = "343050"
+store_app_id = "322330"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list). This version runs the overworld only, no Caves."
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+[[field]]
+key = "maxPlayers"
+label = "Player limit (1 to 64)"
+type = "int"
+min = 1
+max = 64
+default = 8
+overflow = "default"
+
+[[field]]
+key = "clusterToken"
+label = "Klei cluster token (get one at accounts.klei.com: Games, Don't Starve Together, Game Servers). Leave empty to make an offline server for your own network."
+type = "text"
+pattern = "^[^\\s\"'\\u0000-\\u001f]{0,512}$"
+
+[[field]]
+key = "mods"
+label = "Steam Workshop mod ids or links, comma-separated (optional). Only mods the server runs; client-only mods are installed by each player."
+type = "ids"
+max_items = 100
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 8930
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Server Port (UDP)"
+default = 8933
+proto = "udp"
+
+[[implicit_port]]
+offset = 1
+label = "a companion port"
+
+[[implicit_port]]
+offset = 2
+label = "its Steam login port"
+
+[[derive]]
+key = "steamAuthPort"
+from = "port"
+add = 2
+
+[launch]
+cwd = "bin64"
+args = [
+  "-console",
+  "-persistent_storage_root",
+  "{installDir}\\data",
+  "-conf_dir",
+  "DoNotStarveTogether",
+  "-cluster",
+  "Cluster_1",
+  "-shard",
+  "Master",
+  "-port",
+  "{port}",
+  "-steam_master_server_port",
+  "{queryPort}",
+  "-steam_authentication_port",
+  "{steamAuthPort}",
+]
+
+[launch.windows]
+exe = "dontstarve_dedicated_server_nullrenderer_x64.exe"
+
+# The cluster's shared settings. Multi-section INI, so written as plain lines (the game's own settings file).
+[[config_file]]
+path = "data/DoNotStarveTogether/Cluster_1/cluster.ini"
+kind = "lines"
+lines = [
+  "[GAMEPLAY]",
+  "game_mode = survival",
+  "max_players = {maxPlayers}",
+  "pvp = false",
+  "pause_when_empty = true",
+  "vote_enabled = true",
+  "",
+  "[NETWORK]",
+  "cluster_name = {sessionName}",
+  "cluster_description = ",
+  "cluster_password = {serverPassword}",
+  { when = "clusterToken", text = "offline_cluster = false" },
+  { unless = "clusterToken", text = "offline_cluster = true" },
+  "lan_only_cluster = false",
+  "autosaver_enabled = true",
+  "",
+  "[MISC]",
+  "console_enabled = true",
+  "max_snapshots = 6",
+  "",
+  "[SHARD]",
+  "shard_enabled = false",
+]
+
+[[config_file]]
+path = "data/DoNotStarveTogether/Cluster_1/Master/server.ini"
+kind = "lines"
+lines = [
+  "[SHARD]",
+  "is_master = true",
+  "",
+  "[ACCOUNT]",
+  "encode_user_path = true",
+]
+
+[[config_file]]
+path = "data/DoNotStarveTogether/Cluster_1/cluster_token.txt"
+kind = "lines"
+when = "clusterToken"
+final_newline = false
+lines = ["{clusterToken}"]
+
+[[config_file]]
+path = "mods/dedicated_server_mods_setup.lua"
+kind = "lines"
+when = "mods"
+lines = [
+  "-- Written by GodlyPanel: the Steam Workshop mods this server downloads when it starts.",
+  { each = "mods", text = 'ServerModSetup("{item}")' },
+]
+
+[[config_file]]
+path = "data/DoNotStarveTogether/Cluster_1/Master/modoverrides.lua"
+kind = "lines"
+when = "mods"
+lines = [
+  "return {{",
+  { each = "mods", text = '  ["workshop-{item}"] = {{ enabled = true }},' },
+  "}",
+]
+
+[[backup]]
+path = "data/DoNotStarveTogether/Cluster_1"
+label = "World and settings"
+exclude = ["cluster_token.txt"]
+
+[[log]]
+kind = "file"
+path = "data/DoNotStarveTogether/Cluster_1/Master/server_log.txt"
+label = "Server log"
+
+[[log]]
+kind = "file"
+path = "data/DoNotStarveTogether/Cluster_1/Master/server_chat_log.txt"
+label = "Chat log"

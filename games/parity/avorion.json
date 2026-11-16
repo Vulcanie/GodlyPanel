@@ -1,0 +1,13 @@
+{"variants": [
+  {"galaxyName": "my galaxy!"},
+  {"galaxyName": "a-b_c  d"},
+  {"galaxyName": "abcdefghij klmnopqrst uvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123"},
+  {"mods": "1234567, https://steamcommunity.com/sharedfiles/filedetails/?id=2345678"},
+  {"mods": "1234567,1234567"},
+  {"adminSteamId": "76561198000000000"},
+  {"sessionName": "Tab\there %pct & \"quotes\" é"},
+  {"sessionName": "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore"},
+  {"maxPlayers": 5000},
+  {"maxPlayers": -3},
+  {"port": 27100}
+]}

@@ -1,0 +1,163 @@
+schema = 1
+
+[game]
+id = "armareforger"
+name = "Arma Reforger"
+type = "armareforger"
+method = "process"
+process_name = "ArmaReforgerServer.exe"
+launch_options = "true"
+
+[install]
+steam_app_id = "1874900"
+store_app_id = "1874880"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser, up to 100 characters)"
+type = "text"
+default_from = "name"
+replace = { pattern = '^([\s\S]{100})[\s\S]*$', with = "$1" }
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (type #login <password> in the in-game chat to get admin rights; no spaces)"
+type = "text"
+pattern = '^\S*$'
+
+[[field]]
+key = "scenarioId"
+label = "Scenario (optional; the scenario's .conf path, such as {ECC61978EDCC2B5A}Missions/23_Campaign.conf. Leave blank for that one. The -listScenarios launch option prints the list in the server log)"
+type = "text"
+pattern = '^[^"\\\u0000-\u001f]{0,295}\.[cC][oO][nN][fF]$'
+
+[[field]]
+key = "maxPlayers"
+label = "Player limit (1 to 128)"
+type = "int"
+min = 1
+max = 128
+default = 64
+overflow = "default"
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 2001
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Steam Query Port (UDP)"
+default = 17877
+proto = "udp"
+
+# Scenario: the standard campaign when the field is blank (the value is not templated, so its braces are literal).
+[[compose]]
+key = "scenarioDefault"
+unless = "scenarioId"
+text = "{{ECC61978EDCC2B5A}}Missions/23_Campaign.conf"
+
+[[compose]]
+key = "scenarioPath"
+when = "scenarioId"
+text = "{scenarioId|json}"
+
+[launch]
+cwd = ""
+args = [
+  "-config",
+  ".\\Configs\\server-config.json",
+  "-profile",
+  "{installDir}\\profile",
+  "-maxFPS",
+  "60",
+]
+
+[launch.windows]
+exe = "ArmaReforgerServer.exe"
+
+# One JSON file with everything in it. Written line by line; { and } are doubled where they open a block.
+[[config_file]]
+path = "Configs/server-config.json"
+kind = "lines"
+eol = "lf"
+lines = [
+  '{{',
+  '  "publicPort": {port},',
+  '  "a2s": {{',
+  '    "address": "0.0.0.0",',
+  '    "port": {queryPort}',
+  '  },',
+  '  "game": {{',
+  '    "name": "{sessionName|json}",',
+  '    "password": "{serverPassword|json}",',
+  '    "passwordAdmin": "{adminPassword|json}",',
+  '    "admins": [],',
+  '    "scenarioId": "{scenarioDefault}{scenarioPath}",',
+  '    "maxPlayers": {maxPlayers},',
+  '    "visible": true,',
+  '    "crossPlatform": false,',
+  '    "gameProperties": {{',
+  '      "serverMaxViewDistance": 1600,',
+  '      "serverMinGrassDistance": 0,',
+  '      "networkViewDistance": 1500,',
+  '      "disableThirdPerson": false,',
+  '      "fastValidation": true,',
+  '      "battlEye": true,',
+  '      "VONDisableUI": false,',
+  '      "VONDisableDirectSpeechUI": false,',
+  '      "VONCanTransmitCrossFaction": false,',
+  '      "persistence": {{',
+  '        "autoSaveInterval": 10,',
+  '        "saveRetention": 10,',
+  '        "loadSessionSave": true,',
+  '        "keepSessionSave": false,',
+  '        "hiveId": 0',
+  '      }',
+  '    },',
+  '    "mods": []',
+  '  },',
+  '  "operating": {{',
+  '    "lobbyPlayerSynchronise": true,',
+  '    "disableCrashReporter": false,',
+  '    "disableServerShutdown": false,',
+  '    "disableAI": false,',
+  '    "playerSaveTime": 120,',
+  '    "aiLimit": -1,',
+  '    "slotReservationTimeout": 60,',
+  '    "joinQueue": {{',
+  '      "maxSize": 0',
+  '    }',
+  '  }',
+  '}',
+]
+
+[[warning]]
+unless = "scenarioId"
+text = "The server is set to the standard campaign scenario ({{ECC61978EDCC2B5A}}Missions/23_Campaign.conf), the one the community guides use. If it does not start, add the -listScenarios launch option, start once, read the scenario paths in the log and set game.scenarioId on the Settings tab."
+
+[[backup]]
+path = "profile"
+label = "Server profile (saves and player data)"
+exclude = ["logs", "addons"]
+
+[[backup]]
+path = "Configs"
+label = "Server settings (and the mod list)"
+
+[[log]]
+kind = "dir"
+path = "profile"
+label = "Game log"
+
+[[log]]
+kind = "dir"
+path = "profile/logs"
+label = "Game log"

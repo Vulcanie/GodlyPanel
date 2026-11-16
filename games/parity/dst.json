@@ -1,0 +1,8 @@
+{
+  "base": {},
+  "variants": [
+    { "clusterToken": "abc-DEF_123" },
+    { "clusterToken": "abc-DEF_123", "mods": "123456,234567", "modIds": ["123456", "234567"] },
+    { "mods": "123456; https://steamcommunity.com/sharedfiles/filedetails/?id=234567 123456", "modIds": ["123456", "234567"] }
+  ]
+}

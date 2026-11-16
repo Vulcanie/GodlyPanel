@@ -1,0 +1,33 @@
+{
+  "base": {
+    "rconPort": 27750,
+    "cubePort": 27760
+  },
+  "variants": [
+    {
+      "sessionName": "",
+      "name": "  PixARK   Lab;  Big Server  &co 100% Really Long Name That Goes On And On And On Past The Limit Of One Hundred Characters Ok!  "
+    },
+    {
+      "sessionName": "",
+      "name": " ?? == !! "
+    },
+    {
+      "sessionName": "",
+      "name": "Two  spaces\tand tab"
+    },
+    {
+      "sessionName": "Fancy  Name?=!"
+    },
+    {
+      "sessionName": "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam"
+    },
+    {
+      "sessionName": "a\u0001b"
+    },
+    {
+      "serverPassword": "a.b_c@d#e$*+~-",
+      "adminPassword": "x"
+    }
+  ]
+}

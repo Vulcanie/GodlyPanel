@@ -1,0 +1,149 @@
+schema = 1
+
+[game]
+id = "avorion"
+name = "Avorion"
+type = "avorion"
+method = "process"
+process_name = "AvorionServer.exe"
+window_mode = "minimized"
+launch_options = "true"
+
+[install]
+steam_app_id = "565060"
+store_app_id = "445220"
+shared = false
+layout_root = ""
+estimated_bytes = 1500000000
+
+[[field]]
+key = "galaxyName"
+label = "Galaxy name (the save folder under galaxy; made on the first start. Letters, digits, _ and - only, 40 characters at most, no spaces)"
+type = "text"
+default_from = "name"
+clean_default = true
+default = "Avorion"
+replace = [
+  { pattern = '\s+', with = "_" },
+  { pattern = '[^A-Za-z0-9_-]', with = "" },
+  { pattern = '^([\s\S]{0,40})[\s\S]*$', with = "$1" },
+]
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list)"
+type = "text"
+default_from = "name"
+clean_default = true
+default = "Avorion Server"
+strip = '[\u0000-\u001f"%&|<>^!\\\u0080-￿]'
+replace = [
+  { pattern = '^([\s\S]{0,60})[\s\S]*$', with = "$1" },
+  { pattern = ' +$', with = "" },
+]
+
+[[field]]
+key = "adminSteamId"
+label = "Admin Steam ID (optional: the 17-digit Steam64 id of the player who becomes server admin. Without it nobody is admin.)"
+type = "text"
+pattern = '^\d{17}$'
+
+[[field]]
+key = "mods"
+label = "Steam Workshop mod ids or links, comma-separated (optional). They are written to modconfig.lua and the server downloads them at its next start. Every player gets offered the same mods."
+type = "ids"
+max_items = 50
+
+[[field]]
+key = "maxPlayers"
+label = "Max players"
+type = "int"
+min = 1
+max = 1000
+default = 10
+
+[[port]]
+key = "port"
+label = "Game Port (UDP and TCP; the next four ports up are used too)"
+default = 27000
+proto = ["udp", "tcp"]
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 27004
+proto = "udp"
+
+[[derive]]
+key = "steamQuery"
+from = "port"
+add = 2
+
+[[derive]]
+key = "steamMaster"
+from = "port"
+add = 3
+
+[[implicit_port]]
+offset = 2
+label = "its Steam query port"
+
+[[implicit_port]]
+offset = 3
+label = "its Steam master port"
+
+[launch]
+cwd = ""
+args = [
+  "--galaxy-name", "{galaxyName}",
+  "--datapath", "galaxy",
+  "--port", "{port}",
+  "--query-port", "{queryPort}",
+  "--steam-master-port", "{steamMaster}",
+  "--steam-query-port", "{steamQuery}",
+  "--max-players", "{maxPlayers}",
+  "--server-name", "{sessionName}",
+]
+args_if = [
+  { when = "adminSteamId", arg = ["--admin", "{adminSteamId}"] },
+]
+
+[launch.windows]
+exe = "bin/AvorionServer.exe"
+
+[[config_file]]
+path = "galaxy/{galaxyName}/modconfig.lua"
+kind = "lines"
+when = "mods"
+lines = [
+  'modLocation = ""',
+  "forceEnabling = false",
+  "mods =",
+  "{{",
+  { each = "mods", text = "\t{{workshopid = \"{item}\"}}", sep = ",\r\n" },
+  "}",
+  "allowed =",
+  "{{",
+  "}",
+]
+
+[[backup]]
+path = "galaxy"
+label = "Galaxy (saves, settings, mods)"
+
+[[warning]]
+text = "Avorion's server cannot be stopped cleanly from the panel. It is stopped by typing /save and then /stop into its own console window, and the panel cannot type into a console. Stop closes the window and then ends the process after 15 seconds, so the galaxy keeps only what the server saved before. Open the server's window (it is kept minimized on the taskbar), type /save, then /stop, wait for the window to close, and only then press Stop or update."
+
+[[warning]]
+text = "server.ini is made by the server the first time it runs, inside the galaxy folder, and the server overwrites it at every start. Stop the server before editing it, and make a backup first: a single mistake makes the server rebuild the file with default settings and a NEW SEED. The join password is Password under [Administration] in that file, so set it after the first start."
+
+[[warning]]
+text = "Forward the game port on your router for both UDP and TCP. The panel's firewall check opens only UDP, so also allow the game port's TCP in Windows Firewall. A direct-IP join works only on port 27000; another port needs Steam networking."
+
+[[warning]]
+unless = "adminSteamId"
+text = "No admin was set, so nobody has admin rights yet. Put a player's 17-digit Steam64 id after --admin in Launch options."
+
+[[warning]]
+when = "mods"
+text = "The Workshop mods in modconfig.lua are downloaded by the server when it next starts. Disabling a mod later can corrupt the save, so back up the galaxy first."

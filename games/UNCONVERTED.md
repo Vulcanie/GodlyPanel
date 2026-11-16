@@ -1,36 +1,32 @@
 # Games still on JS definitions
 
-56 of 89 games have packs. The 33 below stay in `src/server/data/games/<id>.js` until schema v1 grows the feature named next to them. Grouped by the feature that blocks them; this list is the schema extension backlog.
+65 of 89 games have packs. The 24 below stay in `src/server/data/games/<id>.js` until their blocker is handled. Install steps are already expressible in pack data (`[[install_step]]`, validated only); the launcher still has to execute them.
 
-## Install-time steps (SteamCMD, downloads, copy, in-place edits, secrets)
+## Install-time steps (pack data validated, executor not built)
 
 | Feature | Games |
 |---|---|
 | copy-if-missing | humanitz, motortown, wreckfest, wurmunlimited, soulmask (also DLL copy) |
 | in-place ini edit | killingfloor, redorchestra, squad (also Workshop download) |
-| random secret (generated password) | icarus, soulmask |
+| random secret (`generate`, now supported) | icarus, soulmask |
 | SteamCMD `app_set_config` mod / Workshop collection | hlds, garrysmod, l4d2 |
 | web or zip install, hash checks | minecraft-vanilla, terraria, terraria-vanilla |
 | install branch (`-beta`) | theisle (evrima) |
 
-## Config escaping and file shapes
+## Config escaping and Workshop ids (filters and `ids` now exist)
 
-| Feature | Games |
-|---|---|
-| JSON config with escaping | armareforger, colonysurvival, eco, starbound, unturned (File_IDs list) |
-| no trailing newline | starrupture, dst (cluster_token.txt) |
-| XML / YAML escaping | medievalengineers, spaceengineers, empyrion |
-| Workshop id list expansion into files | avorion (modconfig.lua), dst, unturned |
+eco, starbound, unturned (File_IDs list), medievalengineers, spaceengineers, empyrion.
 
-## Argument and field shapes
+## Other
 
-| Feature | Games |
-|---|---|
-| replace characters (not just strip) | assettocorsa (`;` and `=` become a space), avorion (spaces to `_`), pixark (spaces to `_`) |
-| conditional segment inside one argv element | atlas, pixark |
-| AND of two conditions | astroneer |
-| `start ... /D` line unreadable by the parity harness (pack itself expressible) | killingfloor2 |
+killingfloor2: `start ... /D` line unreadable by the parity harness (pack itself expressible).
 
-## Not carried by any pack yet (all converted games)
+## Known deviations in converted packs
 
-`processName`, `windowMode`, `estimatedInstallBytes`, `postWrite` warnings, the launch-options form, implicit ports, one proto per port (TCP+UDP games declare UDP only), backup `exclude`, port range validation, sanitising of `default_from` fallbacks. Decide per item whether the pack schema or the loader carries it before the old JS is deleted.
+- Ports declare one proto (atlas, colonysurvival are TCP+UDP in the old defs).
+- No port range validation; no derived port defaults (avorion query port = game port + 4 becomes a fixed default).
+- avorion: Settings tab path to the server-made `server.ini` is not declarable; typed name that cleans to empty uses the fallback instead of the fixed "Avorion".
+- `ids` accepts any digit length (the old code required 5 to 12).
+- pixark, dst, astroneer: control characters are removed instead of rejected in some fields; the old `.bat` `quoted()` stripped `"` and doubled `%`, argv passes values through.
+- Not carried: window titles, `launch_options` convention (string "true"/"false" is a guess), old defs' `mods`, `mapChoices`, `queryProtocol`, `patchInstalledConfig`, `copyInstalledFiles`, `webInstall`, `requiresEula`; decide before the JS is deleted.
+- Linux exe names are unverified.

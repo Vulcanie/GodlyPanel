@@ -1,0 +1,68 @@
+schema = 1
+
+[game]
+id = "atlas"
+name = "ATLAS"
+type = "atlas"
+method = "process"
+process_name = "ShooterGameServer.exe"
+
+[install]
+steam_app_id = "1006030"
+store_app_id = "834910"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave blank for a public server)"
+type = "password"
+pattern = '^[A-Za-z0-9._@#$*+~-]+$'
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (for in-game admin commands)"
+type = "password"
+pattern = '^[A-Za-z0-9._@#$*+~-]+$'
+
+[[port]]
+key = "port"
+label = "Game Port (TCP and UDP)"
+default = 7400
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 7402
+proto = "udp"
+
+[[compose]]
+key = "adminSeg"
+when = "adminPassword"
+text = "?ServerAdminPassword={adminPassword}"
+
+[launch]
+cwd = ""
+args = [
+  "Ocean?ServerX=0?ServerY=0?QueryPort={queryPort}?Port={port}{adminSeg}",
+  "-log",
+  "-server",
+  "-NoBattlEye",
+]
+
+[launch.windows]
+exe = "ShooterGame/Binaries/Win64/ShooterGameServer.exe"
+
+[[config_file]]
+path = "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini"
+kind = "lines"
+lines = [
+  "[ServerSettings]",
+  { when = "serverPassword", text = "ServerPassword={serverPassword}" },
+]
+
+[[backup]]
+path = "ShooterGame/Saved"
+label = "Settings and saved worlds"
+exclude = ["Logs"]

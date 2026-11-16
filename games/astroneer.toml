@@ -1,0 +1,122 @@
+schema = 1
+
+[game]
+id = "astroneer"
+name = "Astroneer"
+type = "astroneer"
+method = "process"
+process_name = "AstroServer-Win64-Shipping.exe"
+
+[install]
+steam_app_id = "728470"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser, 60 characters at most)"
+type = "text"
+default_from = "name"
+default = "Astroneer Server"
+clean_default = true
+replace = [
+  { pattern = '^\s+|\s+$', with = "" },
+  { pattern = '[\u0000-\u001f\u007f]', with = "" },
+  { pattern = '\s+', with = " " },
+  { pattern = '^([\s\S]{60})[\s\S]*$', with = "$1" },
+  { pattern = '^\s+|\s+$', with = "" },
+]
+
+[[field]]
+key = "serverPassword"
+label = "Server Password (letters, numbers, - and _ only; empty = anyone can join)"
+type = "text"
+strip = '[^A-Za-z0-9_-]'
+replace = { pattern = '^([\s\S]{100})[\s\S]*$', with = "$1" }
+
+[[field]]
+key = "ownerName"
+label = "Owner's Steam name (required; spelled exactly as other players see it)"
+type = "text"
+replace = [
+  { pattern = '[\u0000-\u001f\u007f]', with = "" },
+  { pattern = '"', with = "" },
+  { pattern = '^([\s\S]{100})[\s\S]*$', with = "$1" },
+  { pattern = '^\s+|\s+$', with = "" },
+]
+
+[[field]]
+key = "ownerGuid"
+label = "Owner's SteamID64 (17 digits; empty or 0 = filled in when the owner first joins)"
+type = "text"
+replace = { pattern = '^(?!\d{17}$)[\s\S]*$', with = "" }
+
+[[field]]
+key = "publicIp"
+label = "Public IP address (required; the address players join with, without a port)"
+type = "text"
+replace = [
+  { pattern = '[\u0000-\u001f\u007f]', with = "" },
+  { pattern = '\s+', with = "" },
+  { pattern = '^(\d{1,3}(?:\.\d{1,3}){3}):\d+$', with = "$1" },
+  { pattern = '[^A-Za-z0-9.:_-]', with = "" },
+  { pattern = '^([\s\S]{253})[\s\S]*$', with = "$1" },
+]
+
+[[compose]]
+key = "guidZero"
+unless = "ownerGuid"
+text = "0"
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 8787
+proto = "udp"
+
+[launch]
+cwd = ""
+
+[launch.windows]
+exe = "Astro/Binaries/Win64/AstroServer-Win64-Shipping.exe"
+
+[[config_file]]
+path = "Astro/Saved/Config/WindowsServer/AstroServerSettings.ini"
+kind = "lines"
+lines = [
+  "[/Script/Astro.AstroServerSettings]",
+  "bLoadAutoSave=true",
+  "MaxServerFramerate=30",
+  "MaxServerIdleFramerate=3.000000",
+  "bWaitForPlayersBeforeShutdown=false",
+  "ConsolePassword=",
+  "PublicIP={publicIp}",
+  "ServerName={sessionName}",
+  "ServerGuid=",
+  "OwnerName={ownerName}",
+  "OwnerGuid={ownerGuid}{guidZero}",
+  "PlayerActivityTimeout=0",
+  "ServerPassword={serverPassword}",
+  "bDisableServerTravel=false",
+  "DenyUnlistedPlayers=false",
+  "VerbosePlayerProperties=false",
+  "AutoSaveGameInterval=900",
+  "BackupSaveGamesInterval=7200",
+  "ActiveSaveFileDescriptiveName=SAVE_1",
+  "ShareCode=",
+  "ServerAdvertisedName=",
+  { when = ["ownerGuid", "ownerName"], text = 'PlayerProperties=(PlayerFirstJoinName="{ownerName}",PlayerCategory=Admin,PlayerGuid="{ownerGuid}",PlayerRecentJoinName="")' },
+]
+
+[[config_file]]
+path = "Astro/Saved/Config/WindowsServer/Engine.ini"
+kind = "lines"
+lines = ["[URL]", "Port={port}"]
+
+[[backup]]
+path = "Astro/Saved/SaveGames"
+label = "Saved worlds"
+
+[[backup]]
+path = "Astro/Saved/Config/WindowsServer"
+label = "Server settings"

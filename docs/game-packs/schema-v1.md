@@ -30,6 +30,8 @@ All paths are relative to the install folder (install dir plus `install.layout_r
 - **`[[config_file]]`** also takes `when` / `unless` (skip the file), `final_newline = false` (no trailing empty line), and in `lines` an entry `{ each = "<ids key>", text = "... {item} ...", sep = "" }`: one line per id, or with `sep` one line joining them.
 - **`[game]`** may carry `process_name`, `window_mode`, `launch_options`. **`[install]`** may carry `branch`, `update_mod`, `estimated_bytes`. `[[backup]]` may carry `exclude` (list of globs). `[[implicit_port]]` `{ offset, label }` names a port kept free next to a declared one. `[[warning]]` `{ text, when|unless }` is shown after the files are written.
 - **`[[install_step]]`** (validated now, executed by the launcher in S1): `type = "copy_if_missing"` (`from`, `to`), `"ini_set"` (`path`, `section`, `set` table of templates), `"web_install"` (`resolver`, `file_name`). Paths are relative to the install folder. Optional `when` / `unless`.
+- **`clean_default = true`** (with `default_from`): the fallback value also goes through `strip`, `replace` and `max_len` (cut, not refused) and control-character removal, like a typed value.
+- **`config_file.path`** may contain templates (`galaxy/{galaxyName}/modconfig.lua`). The filled path is re-checked when the file is written (relative, forward slashes, no `..`); a bad value throws.
 - Templates: an unclosed `{` is an error; write `{{` for a literal brace (a lone `}` is literal).
 
 ## Not covered yet

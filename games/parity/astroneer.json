@@ -1,0 +1,75 @@
+{
+  "base": {
+    "ownerName": "Vulcan Owner",
+    "ownerGuid": "76561198000000000",
+    "publicIp": "203.0.113.5:8787"
+  },
+  "variants": [
+    {
+      "ownerName": ""
+    },
+    {
+      "ownerGuid": ""
+    },
+    {
+      "ownerGuid": "0"
+    },
+    {
+      "ownerGuid": "abc"
+    },
+    {
+      "ownerGuid": "7656119800000000x"
+    },
+    {
+      "ownerName": "  Qu\"o te  "
+    },
+    {
+      "ownerName": "Ro\b\u0001 x"
+    },
+    {
+      "ownerName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "publicIp": "  203.0.113.9 "
+    },
+    {
+      "publicIp": "10.0.0.1"
+    },
+    {
+      "publicIp": "bad ip!"
+    },
+    {
+      "publicIp": ""
+    },
+    {
+      "sessionName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    {
+      "sessionName": "  "
+    },
+    {
+      "sessionName": "Two  spaces\tand tab"
+    },
+    {
+      "serverPassword": "pa ss$%"
+    },
+    {
+      "serverPassword": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "serverPassword": ""
+    },
+    {
+      "sessionName": "",
+      "name": "   Alpha  Beta  Gamma Delta Epsilon Zeta Eta Theta Iota Kappa Lambda Mu Nu Xi Omicron Pi Rho Sigma  "
+    },
+    {
+      "sessionName": "",
+      "name": "Tab\there\u0001 odd;=\"[x]\" name"
+    },
+    {
+      "sessionName": "",
+      "name": "   "
+    }
+  ]
+}

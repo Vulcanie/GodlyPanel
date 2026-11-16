@@ -1,0 +1,75 @@
+schema = 1
+
+[game]
+id = "starrupture"
+name = "StarRupture"
+type = "starrupture"
+method = "process"
+process_name = "StarRuptureServerEOS-Win64-Shipping.exe"
+launch_options = "true"
+
+[install]
+steam_app_id = "3809400"
+store_app_id = "1631270"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "World Name (also its save folder, up to 20 characters)"
+type = "text"
+default = "StarRuptureServer"
+strip = '[<>:"/\\|?*\u0000-\u001f]'
+replace = [
+  { pattern = '^([\s\S]{0,20})[\s\S]*$', with = "$1" },
+  { pattern = '[ .]+$', with = "" },
+]
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 7780
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-Log", "-Port={port}", "-RCWebControlDisable", "-RCWebInterfaceDisable"]
+
+[launch.windows]
+exe = "StarRuptureServerEOS.exe"
+
+[[config_file]]
+path = "DSSettings.txt"
+kind = "lines"
+eol = "lf"
+final_newline = false
+lines = [
+  "{{",
+  '  "SessionName": "{sessionName|json}",',
+  '  "SaveGameInterval": "300",',
+  '  "StartNewGame": "true",',
+  '  "LoadSavedGame": "false",',
+  '  "SaveGameName": "AutoSave0.sav"',
+  "}}",
+]
+
+[[backup]]
+path = "StarRupture/Saved/SaveGames"
+label = "Saved worlds"
+
+[[backup]]
+path = "DSSettings.txt"
+label = "Server settings"
+
+[[backup]]
+path = "Password.json"
+label = "Admin password"
+
+[[backup]]
+path = "PlayerPassword.json"
+label = "Join password"
+
+[[log]]
+kind = "dir"
+path = "StarRupture/Saved/Logs"
+label = "Game log"

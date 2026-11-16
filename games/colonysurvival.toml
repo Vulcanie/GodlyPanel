@@ -1,0 +1,91 @@
+schema = 1
+
+[game]
+id = "colonysurvival"
+name = "Colony Survival"
+type = "colonysurvival"
+method = "process"
+process_name = "colonyserver.exe"
+
+[install]
+steam_app_id = "748090"
+store_app_id = "366090"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server list)"
+type = "text"
+default_from = "name"
+default = "Colony Survival Server"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[field]]
+key = "serverPassword"
+label = "Join password (leave empty for an open server)"
+type = "password"
+pattern = '^[^\u0000-\u001f]*$'
+
+[[port]]
+key = "port"
+label = "Game Port (TCP; the port players connect to)"
+default = 25936
+proto = "tcp"
+
+[launch]
+cwd = ""
+args = ["-batchmode", "-nographics", "+server.config", "{installDir}\\server.config.json"]
+
+[launch.windows]
+exe = "colonyserver.exe"
+
+# The old code joins the JSON with LF and ends the file with CRLF, so the lines are LF-joined and the last line carries its CR.
+[[config_file]]
+path = "server.config.json"
+kind = "lines"
+eol = "lf"
+lines = [
+  '{{',
+  '  "NewOptions": {{',
+  '    "WorldName": "ColonySurvival",',
+  '    "DifficultyKey": "2",',
+  '    "DifficultyIsLocked": false,',
+  '    "WorldType": 2',
+  '  },',
+  '  "ServerSettings": {{',
+  '    "ServerName": "{sessionName|json}",',
+  '    "ServerPassword": "{serverPassword|json}",',
+  '    "ServerIP": "0.0.0.0",',
+  '    "ServerGamePort": {port},',
+  '    "UseVAC": false,',
+  '    "MaxPlayerCount": 10,',
+  '    "NetworkType": "SteamOnline",',
+  '    "ServerListPublicly": false,',
+  '    "ServerListLAN": true,',
+  '    "ServerListFriends": false,',
+  '    "RCONPassword": ""',
+  '  }',
+  "}\r",
+]
+
+[[backup]]
+path = "server.config.json"
+label = "Server settings"
+
+[[backup]]
+path = "gamedata/savegames"
+label = "Saved worlds"
+
+[[backup]]
+path = "gamedata/mods"
+label = "Mods added by hand"
+
+[[backup]]
+path = "gamedata/settings/server.json"
+label = "Server pause and time settings"
+
+[[log]]
+kind = "dir"
+path = "gamedata/logs/server"
+label = "Server log"
