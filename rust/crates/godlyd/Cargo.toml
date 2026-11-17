@@ -1,6 +1,6 @@
 [package]
 name = "godlyd"
-description = "The GodlyPanel daemon (skeleton; real work starts in stage S3)."
+description = "The GodlyPanel daemon."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,6 +9,10 @@ publish.workspace = true
 
 [dependencies]
 gp-core.workspace = true
+gp-api.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
 
 [lints]
 workspace = true

@@ -1,4 +1,8 @@
-//! Shared types for the GodlyPanel daemon. Filled in from stage S3 on.
+//! Shared types for the GodlyPanel daemon: errors, paths, config.
+
+pub mod config;
+pub mod error;
+pub mod paths;
 
 /// The panel version this build reports. Matches `package.json` once S3 wires it up.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

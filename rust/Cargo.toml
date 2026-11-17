@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/gp-core", "crates/godlyd"]
+members = ["crates/gp-core", "crates/gp-store", "crates/gp-api", "crates/godlyd", "crates/godlyctl"]
 
 [workspace.package]
 version = "0.0.0"
@@ -11,6 +11,20 @@ publish = false
 
 [workspace.dependencies]
 gp-core = { path = "crates/gp-core" }
+gp-store = { path = "crates/gp-store" }
+gp-api = { path = "crates/gp-api" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "signal", "time", "fs", "sync"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+hyper = { version = "1", features = ["client", "server", "http1"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio", "server", "service"] }
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
