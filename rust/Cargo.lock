@@ -269,8 +269,8 @@ dependencies = [
 name = "godlyctl"
 version = "0.0.0"
 dependencies = [
+ "gp-auth",
  "gp-core",
- "gp-store",
  "serde_json",
  "tempfile",
 ]

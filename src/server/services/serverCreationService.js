@@ -9,6 +9,7 @@ import { startServer, stopServer } from "./serverControl.js";
 import { pollServers } from "./pollingService.js";
 import { paths } from "../paths.js";
 import { getConfig } from "../config/configStore.js";
+import { panelPort as livePanelPort } from "../util/panelPort.js";
 import { getSecrets } from "../config/secretsStore.js";
 import { ensureSteamCmd, isSteamCmdInstalled } from "./steamCmdProvisioner.js";
 import { installZipRelease, resolveRelease, describeSize } from "./zipInstall.js";
@@ -293,7 +294,7 @@ export async function validateNewServer(template, name, ports, sharedInstallDir)
 
 	// Whole numbers in the range a game can use (below 1024 needs special rights and clashes with system services), and not the
 	// panel's own port or one reserved in Settings: the same rules as changing the ports of a server that exists (serverPorts.js).
-	const panelPort = Number(process.env.GHP_PORT) || getConfig().http.port;
+	const panelPort = livePanelPort();
 	const reserved = new Set(getConfig().portAllocation.reservedPorts);
 	for (const [key, value] of entries) {
 		if (!Number.isInteger(value) || value < 1024 || value > 65535) throw new Error(`${labelOf(key)} must be a whole number from 1024 to 65535.`);

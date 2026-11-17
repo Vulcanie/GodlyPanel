@@ -4,6 +4,7 @@ import path from "node:path";
 import net from "node:net";
 import { update as updateServer } from "../data/serverStore.js";
 import { getConfig } from "../config/configStore.js";
+import { panelPort } from "../util/panelPort.js";
 import { readManagedFile, writeManagedFile } from "../util/managedFiles.js";
 import { portOwners, describeOwners, impliedPortsFor, templateOfServer } from "./serverCreationService.js";
 import { implicitPortsOf, usageOf } from "../data/portRules.js";
@@ -84,7 +85,7 @@ export async function describePorts(server) {
 		current,
 		gameName: template?.displayName ?? null,
 		implicit: implicitPortsOf(template).map(({ offset, label, precaution }) => ({ offset, label, precaution })),
-		panelPort: Number(process.env.GHP_PORT) || getConfig().http.port,
+		panelPort: panelPort(),
 		// Only a server the panel created has files it is allowed to rewrite.
 		canEditFiles: server.source === "created",
 	};
@@ -309,7 +310,7 @@ export async function portsOverview() {
 	}
 	return {
 		servers: servers.sort((a, b) => a.name.localeCompare(b.name)),
-		panelPort: Number(process.env.GHP_PORT) || getConfig().http.port,
+		panelPort: panelPort(),
 		reserved: [...getConfig().portAllocation.reservedPorts].sort((a, b) => a - b),
 	};
 }

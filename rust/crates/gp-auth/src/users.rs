@@ -709,7 +709,7 @@ fn iso_now() -> String {
 }
 
 /// Milliseconds since the Unix epoch as `YYYY-MM-DDTHH:MM:SS.mmmZ`.
-fn iso_from_millis(millis: i64) -> String {
+pub fn iso_from_millis(millis: i64) -> String {
     let days = millis.div_euclid(MS_PER_DAY);
     let rem = millis.rem_euclid(MS_PER_DAY);
     // Civil date from a day count (Howard Hinnant's algorithm), days counted from 1970-01-01.

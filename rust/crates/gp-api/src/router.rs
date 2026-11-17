@@ -70,7 +70,10 @@ pub fn build_app(config: AppConfig) -> Router {
 
     let mut app = api.fallback_service(static_ui(config.ui_dir));
     if let Some(state) = config.state {
-        app = app.layer(from_fn_with_state(state, attach_user));
+        app = crate::routes::owned_routes(state.clone())
+            .merge(app)
+            .layer(from_fn_with_state(state.clone(), crate::routes::setup_gate))
+            .layer(from_fn_with_state(state, attach_user));
     }
     app.layer(from_fn_with_state(
         Arc::new(config.allowed_origins),
@@ -143,14 +146,16 @@ mod tests {
             ui_dir: None,
         };
         let state = Arc::new(AppState::open(dirs).unwrap());
-        let upstream = serve(Router::new().fallback(|req: axum::extract::Request| async move {
-            let h = req.headers();
-            format!(
-                "id={} key={}",
-                h.contains_key("x-gp-identity"),
-                h.contains_key("x-gp-proxy-key")
-            )
-        }))
+        let upstream = serve(
+            Router::new().fallback(|req: axum::extract::Request| async move {
+                let h = req.headers();
+                format!(
+                    "id={} key={}",
+                    h.contains_key("x-gp-identity"),
+                    h.contains_key("x-gp-proxy-key")
+                )
+            }),
+        )
         .await;
         let addr = serve(build_app(
             AppConfig::with_policy(upstream, LanPolicy::default(), Vec::new(), None)

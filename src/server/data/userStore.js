@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import { paths } from "../paths.js";
@@ -10,7 +11,13 @@ import { isKnownRole } from "./roleStore.js";
 const STORE_PATH = path.join(paths.dataDir, "users.json");
 const SCHEMA_VERSION = 1;
 const BCRYPT_ROUNDS = 12;
-const enqueue = createWriteQueue();
+const baseEnqueue = createWriteQueue();
+// Behind godlyd (ADR-010) both programs edit users.json, so every change starts from what is on disk now.
+const enqueue = (job) =>
+	baseEnqueue(() => {
+		refreshFromDisk();
+		return job();
+	});
 // Caps how many per-server roles one account can carry, so a request can't bloat users.json.
 const MAX_SERVER_ROLES = 50;
 // Control characters, which have no place in a server name.
@@ -19,6 +26,32 @@ const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/;
 export { ROLES } from "../middleware/permissions.js";
 
 let users = [];
+
+// What users.json looked like when this process last read or wrote it.
+let seenStamp = "";
+
+function stampOfFile() {
+	try {
+		const s = fs.statSync(STORE_PATH);
+		return `${s.mtimeMs}:${s.size}`;
+	} catch {
+		return "";
+	}
+}
+
+/** Behind godlyd (GP_TRUSTED_PROXY=1) the daemon edits users.json too: pick up its changes before reading or changing anything. */
+function refreshFromDisk() {
+	if (process.env.GP_TRUSTED_PROXY !== "1") return;
+	const now = stampOfFile();
+	if (now === seenStamp) return;
+	try {
+		const stored = JSON.parse(fs.readFileSync(STORE_PATH, "utf8"));
+		if (stored && Array.isArray(stored.users)) users = stored.users;
+		seenStamp = now;
+	} catch (err) {
+		console.warn("[users] Could not re-read users.json; keeping the copy in memory:", err.message);
+	}
+}
 
 function publicView(user) {
 	const { passwordHash, ...rest } = user;
@@ -34,6 +67,7 @@ function canBeLimited(role) {
 
 async function persist() {
 	await writeJsonAtomic(STORE_PATH, { schemaVersion: SCHEMA_VERSION, users });
+	seenStamp = stampOfFile();
 }
 
 /**
@@ -88,6 +122,7 @@ export async function initUserStore() {
 
 	if (stored && Array.isArray(stored.users)) {
 		users = stored.users;
+		seenStamp = stampOfFile();
 	} else if (!(await migrateFromSecrets())) {
 		users = [];
 		await persist();
@@ -98,24 +133,29 @@ export async function initUserStore() {
 }
 
 export function list() {
+	refreshFromDisk();
 	return users.map(publicView);
 }
 
 export function count() {
+	refreshFromDisk();
 	return users.length;
 }
 
 /** True on a brand-new install: nobody can sign in, so setup must run. */
 export function needsSetup() {
+	refreshFromDisk();
 	return !users.some((u) => u.role === "admin" && !u.disabled);
 }
 
 export function getByUsername(username) {
+	refreshFromDisk();
 	const lowered = String(username ?? "").toLowerCase();
 	return users.find((u) => u.username.toLowerCase() === lowered) ?? null;
 }
 
 export function getById(id) {
+	refreshFromDisk();
 	return users.find((u) => u.id === id) ?? null;
 }
 
@@ -309,6 +349,7 @@ export async function setServerRoles(id, map) {
  * role both ways. Synchronous on purpose: the role store only lets a plain 0 mean "unused".
  */
 export function countWithRole(roleId) {
+	refreshFromDisk();
 	return users.filter((u) => u.role === roleId || Object.values(u.serverRoles ?? {}).includes(roleId)).length;
 }
 

@@ -215,6 +215,14 @@ export function resolveTarget(env = process.env) {
 	return { command: binary, args };
 }
 
+/** The daemon for GP_TARGET=rust: GP_GODLYD, else the debug build in rust/target. */
+function godlydBinary() {
+	if (process.env.GP_GODLYD) return process.env.GP_GODLYD;
+	const exe = path.join(ROOT, "rust", "target", "debug", process.platform === "win32" ? "godlyd.exe" : "godlyd");
+	if (!fs.existsSync(exe)) throw new Error(`GP_TARGET=rust needs the daemon: run "cargo build -p godlyd" in rust/, or set GP_GODLYD. Looked for ${exe}`);
+	return exe;
+}
+
 /**
  * @param {object} [options]
  * @param {object[]|((dir: string) => object[])} [options.servers]  entries written to
@@ -246,12 +254,18 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 
 	const logPath = path.join(dir, "api-test.log");
 	const logFd = fs.openSync(logPath, "w");
+	// GP_TARGET=rust (ADR-009): the Node app runs on a private port as the daemon's upstream, and godlyd answers on the public one.
+	const rust = process.env.GP_TARGET === "rust";
+	if (rust && ipc) throw new Error("ipc is not supported with GP_TARGET=rust");
+	const nodePort = rust ? await freePort() : port;
 	const child = spawn(target.command, target.args, {
 		env: {
 			...process.env,
 			GHP_DATA_DIR: dir,
-			GHP_PORT: String(port),
+			GHP_PORT: String(nodePort),
+			...(rust ? { GP_PUBLIC_PORT: String(port) } : {}),
 			GHP_RESOURCE_ROOT: path.join(ROOT, "resources"),
+			...(rust ? { GP_TRUSTED_PROXY: "1" } : {}),
 			...env,
 		},
 		stdio: ipc ? ["ignore", logFd, logFd, "ipc"] : ["ignore", logFd, logFd],
@@ -259,20 +273,49 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 	const messages = [];
 	if (ipc) child.on("message", (m) => messages.push(m));
 
+	const waitReady = async (url) => {
+		for (let i = 0; i < 80; i += 1) {
+			try {
+				if ((await fetch(`${url}/api/setup/status`)).ok) return true;
+			} catch {
+				// not listening yet
+			}
+			await sleep(250);
+		}
+		return false;
+	};
+
+	let daemon = null;
+	let daemonLogFd = null;
+	const daemonLogPath = path.join(dir, "godlyd-test.log");
+	const stopDaemon = async () => {
+		if (!daemon) return;
+		daemon.kill();
+		await new Promise((resolve) => (daemon.exitCode !== null ? resolve() : daemon.once("exit", resolve)));
+		fs.closeSync(daemonLogFd);
+	};
+
+	if (rust && !(await waitReady(`http://127.0.0.1:${nodePort}`))) {
+		child.kill();
+		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}`);
+	}
+	if (rust) {
+		// Started second: by now the Node app has made the keys the daemon reads from secrets.json.
+		daemonLogFd = fs.openSync(daemonLogPath, "w");
+		daemon = spawn(godlydBinary(), [], {
+			env: { ...process.env, ...env, GHP_DATA_DIR: dir, GHP_PORT: String(port), GP_UPSTREAM: `127.0.0.1:${nodePort}` },
+			stdio: ["ignore", daemonLogFd, daemonLogFd],
+		});
+	}
+
 	const base = `http://127.0.0.1:${port}`;
 	const api = new Api(base);
 
-	let ready = false;
-	for (let i = 0; i < 80 && !ready; i += 1) {
-		try {
-			ready = (await fetch(`${base}/api/setup/status`)).ok;
-		} catch {
-			await sleep(250);
-		}
-	}
-	if (!ready) {
+	if (!(await waitReady(base))) {
 		child.kill();
-		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}`);
+		await stopDaemon();
+		const daemonLog = rust ? `\n--- godlyd ---\n${fs.readFileSync(daemonLogPath, "utf8").slice(-1000)}` : "";
+		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}${daemonLog}`);
 	}
 
 	if (admin) {
@@ -285,6 +328,8 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		dir,
 		port,
 		base,
+		/** Where the Node app itself listens: the same as `base`, except with GP_TARGET=rust, where `base` is the daemon in front of it. */
+		upstreamBase: `http://127.0.0.1:${nodePort}`,
 		api,
 		log: () => fs.readFileSync(logPath, "utf8"),
 		messages,
@@ -296,6 +341,7 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 				const lines = fs.readFileSync(logPath, "utf8").split("\n").filter((l) => !/GET \/api\/(status|operations|activity|server)/.test(l));
 				console.log(`----- panel log -----\n${lines.slice(-80).join("\n")}`);
 			}
+			await stopDaemon();
 			child.kill();
 			await new Promise((resolve) => (child.exitCode !== null ? resolve() : child.once("exit", resolve)));
 			fs.closeSync(logFd);

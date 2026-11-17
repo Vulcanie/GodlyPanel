@@ -249,7 +249,13 @@ pub async fn attach_user(
     };
     req.extensions_mut().insert(Auth(resolved.identity));
     let mut res = next.run(req).await;
-    if let Some(cookie) = resolved.set_cookie {
+    // A route that signed someone in or out has already said what the cookie should be; that wins over a clear from before it ran.
+    let route_set_one = res
+        .headers()
+        .get_all(header::SET_COOKIE)
+        .iter()
+        .any(|v| v.as_bytes().starts_with(b"gp_session="));
+    if let (Some(cookie), false) = (resolved.set_cookie, route_set_one) {
         if let Ok(v) = HeaderValue::from_str(&cookie) {
             res.headers_mut().append(header::SET_COOKIE, v);
         }

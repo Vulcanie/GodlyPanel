@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { paths } from "../paths.js";
 import { readJson, writeJsonAtomic, createWriteQueue } from "../util/atomicJson.js";
-import { dropStreamsForSession } from "./sseHub.js";
+import { dropStreamsForSession, dropClientsWhere, clientCount } from "./sseHub.js";
 
 // Every sign-in, as a record the panel keeps: when, from where, on what, and when it was last used. The sign-in token carries the
 // record's id, so a single sign-in can be ended (a phone that was lost, a browser left open on someone else's PC) without
@@ -55,6 +56,29 @@ export async function initSessions() {
 	const raw = await readJson(FILE, { sessions: {} });
 	sessions = new Map(Object.entries(raw?.sessions ?? {}));
 	if (prune()) await save();
+	startEndedStreamWatch();
+}
+
+/**
+ * Behind godlyd (ADR-010) it ends sign-ins, and this process doesn't hear about it. Looking at sessions.json is how it finds out:
+ * a live stream whose sign-in has gone from the file (or expired) is closed.
+ */
+export function dropEndedStreams(now = Date.now()) {
+	if (clientCount() === 0) return;
+	let records;
+	try {
+		records = JSON.parse(fs.readFileSync(FILE, "utf8"))?.sessions ?? {};
+	} catch {
+		return; // unreadable for a moment (mid-rename): try again next time
+	}
+	dropClientsWhere((client) => client.sid && !(records[client.sid]?.expiresAt > now));
+}
+
+let endedWatch = null;
+function startEndedStreamWatch() {
+	if (process.env.GP_TRUSTED_PROXY !== "1" || endedWatch) return;
+	endedWatch = setInterval(dropEndedStreams, 1000);
+	endedWatch.unref?.();
 }
 
 /**

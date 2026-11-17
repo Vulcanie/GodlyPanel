@@ -1,6 +1,6 @@
 //! `godlyctl`: a small command line helper for the GodlyPanel data folder.
 
-use std::io::Write;
+use std::io::{BufRead, Write};
 
 use gp_core::config::Config;
 use gp_core::paths::DataDirs;
@@ -11,7 +11,7 @@ usage: godlyctl <command>
 commands:
   version         print the godlyctl version
   config check    check config.json and print the resolved settings
-  hash-password   (not yet available)
+  hash-password   read a password on stdin, print its bcrypt hash
   help            show this message
 ";
 
@@ -21,6 +21,7 @@ commands:
 pub fn run(
     args: &[String],
     env: &dyn Fn(&str) -> Option<String>,
+    input: &mut dyn BufRead,
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> i32 {
@@ -35,14 +36,39 @@ pub fn run(
             0
         }
         ["config", "check"] => config_check(&DataDirs::from_env(), env, out, err),
-        ["hash-password", ..] => {
-            let _ = writeln!(err, "godlyctl: hash-password is not yet available");
-            2
-        }
+        ["hash-password"] => hash_password(input, out, err),
         _ => {
             let _ = writeln!(err, "godlyctl: unknown command: {}", args.join(" "));
             let _ = err.write_all(USAGE.as_bytes());
             2
+        }
+    }
+}
+
+/// Reads one line from `input` (the password) and prints its bcrypt hash, in the form the Node app stores.
+fn hash_password(input: &mut dyn BufRead, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    let mut line = String::new();
+    if input.read_line(&mut line).is_err() {
+        let _ = writeln!(err, "godlyctl: could not read the password");
+        return 1;
+    }
+    let password = line.trim_end_matches(['\r', '\n']);
+    if password.is_empty() {
+        let _ = writeln!(err, "godlyctl: give the password on stdin");
+        return 2;
+    }
+    if let Some(problem) = gp_auth::password::problem(password, "") {
+        let _ = writeln!(err, "godlyctl: {problem}");
+        return 1;
+    }
+    match gp_auth::password::hash(password) {
+        Ok(hash) => {
+            let _ = writeln!(out, "{hash}");
+            0
+        }
+        Err(message) => {
+            let _ = writeln!(err, "godlyctl: {message}");
+            1
         }
     }
 }
@@ -82,7 +108,14 @@ fn main() {
     let env = |name: &str| std::env::var(name).ok();
     let stdout = std::io::stdout();
     let stderr = std::io::stderr();
-    let code = run(&args, &env, &mut stdout.lock(), &mut stderr.lock());
+    let stdin = std::io::stdin();
+    let code = run(
+        &args,
+        &env,
+        &mut stdin.lock(),
+        &mut stdout.lock(),
+        &mut stderr.lock(),
+    );
     std::process::exit(code);
 }
 
@@ -96,10 +129,18 @@ mod tests {
     }
 
     fn invoke(args: &[&str], env: &dyn Fn(&str) -> Option<String>) -> (i32, String, String) {
+        invoke_with(args, env, "")
+    }
+
+    fn invoke_with(
+        args: &[&str],
+        env: &dyn Fn(&str) -> Option<String>,
+        stdin: &str,
+    ) -> (i32, String, String) {
         let args: Vec<String> = args.iter().map(|s| s.to_string()).collect();
         let mut out = Vec::new();
         let mut err = Vec::new();
-        let code = run(&args, env, &mut out, &mut err);
+        let code = run(&args, env, &mut stdin.as_bytes(), &mut out, &mut err);
         (
             code,
             String::from_utf8(out).unwrap(),
@@ -132,7 +173,7 @@ mod tests {
             let (code, out, err) = invoke(args, &no_env);
             assert_eq!(code, 0);
             assert!(out.starts_with("usage: godlyctl"));
-            assert!(out.contains("hash-password   (not yet available)"));
+            assert!(out.contains("hash-password   read a password"));
             assert!(err.is_empty());
         }
     }
@@ -147,11 +188,18 @@ mod tests {
     }
 
     #[test]
-    fn hash_password_is_not_available_yet() {
-        let (code, out, err) = invoke(&["hash-password"], &no_env);
-        assert_eq!(code, 2);
-        assert!(out.is_empty());
-        assert!(err.contains("not yet available"));
+    fn hash_password_prints_a_hash_the_store_accepts() {
+        let (code, out, err) = invoke_with(&["hash-password"], &no_env, "correct horse battery\n");
+        assert_eq!(code, 0, "{err}");
+        let hash = out.trim();
+        assert!(hash.starts_with("$2"));
+        assert!(gp_auth::password::verify("correct horse battery", hash));
+
+        let (code, out, _) = invoke_with(&["hash-password"], &no_env, "\n");
+        assert_eq!((code, out.as_str()), (2, ""));
+        let (code, _, err) = invoke_with(&["hash-password"], &no_env, "short\n");
+        assert_eq!(code, 1);
+        assert!(!err.is_empty());
     }
 
     #[test]

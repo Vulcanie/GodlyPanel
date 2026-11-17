@@ -2,6 +2,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { getConfig } from "../config/configStore.js";
+import { panelPort as livePanelPort } from "../util/panelPort.js";
 import { all as allServers, get as getServer, add as addServer, remove as removeFromStore } from "../data/serverStore.js";
 import { getTemplate } from "../data/gameTemplates.js";
 import { OPTION_DEFAULTS, setOptions, forgetOptions } from "../data/serverOptions.js";
@@ -197,7 +198,7 @@ function freeName(base) {
 async function choosePorts(template, wanted, name) {
 	const suggested = await suggestParams(template.id);
 	const owners = await portOwners();
-	const panelPort = Number(process.env.GHP_PORT) || getConfig().http.port;
+	const panelPort = livePanelPort();
 	const reserved = new Set(getConfig().portAllocation.reservedPorts);
 	const isFree = (port) => Number.isInteger(port) && port >= 1024 && port <= 65535 && port !== panelPort && !reserved.has(port) && !owners.has(port);
 
