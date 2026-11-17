@@ -6,16 +6,18 @@ import DeleteServer from "./DeleteServer";
 import ExportBundleCard from "./ExportBundleCard";
 import SectionCard from "./ui/SectionCard";
 import { t, useT } from "../i18n";
+import { usePlatform } from "../hooks/usePlatform";
 
 /** The things you rarely need: how the server's window behaves, its start script, moving it to another PC, and removing it. */
 function ServerAdvancedTab({ serverName, serverStatus, onEditBatchFiles, onDeleted }) {
 	// Re-renders this tab when the language changes, so the t() text below switches with it.
 	useT();
+	const { features } = usePlatform();
 	return (
 		<>
-			<SectionCard title={t("server.windowLaunch")} subtitle={t("server.windowLaunchSub")} icon={<WindowIcon />} contentSx={{ p: 0 }}>
+			{features.windowControl && <SectionCard title={t("server.windowLaunch")} subtitle={t("server.windowLaunchSub")} icon={<WindowIcon />} contentSx={{ p: 0 }}>
 				<ServerWindowPanel serverName={serverName} />
-			</SectionCard>
+			</SectionCard>}
 			<SectionCard title={t("server.startScript")} subtitle={t("server.startScriptSub")} icon={<ScriptIcon />}>
 				<Button variant="outlined" color="warning" startIcon={<ScriptIcon />} onClick={onEditBatchFiles} data-testid="edit-batch-files">
 					{t("server.editStartScript")}

@@ -2,6 +2,7 @@ import path from "node:path";
 // Not `node:fs`: see util/rawFs.js. An update is full of files called app.asar.
 import { rawFs as fs, rawFsp as fsp } from "../util/rawFs.js";
 import { paths } from "../paths.js";
+import { platform } from "../platform/index.js";
 import { readJson, writeJsonAtomic } from "../util/atomicJson.js";
 import { listZip, extractZip, unsafeEntries } from "../util/tarZip.js";
 import { downloadVerified } from "../util/downloadVerified.js";
@@ -46,6 +47,9 @@ let writableChecked = { at: 0, ok: true };
 
 /** The installed app this is running inside, or why this copy can't update itself. */
 export function selfUpdateSupport() {
+	if (!platform.features.selfUpdate) {
+		return { ok: false, reason: "On Linux the panel is updated through its package (apt or the release tarball), not by itself." };
+	}
 	const appDir = process.env.GHP_APP_DIR;
 	const exePath = process.env.GHP_APP_EXE;
 	if (process.env.GHP_SELF_UPDATE !== "1" || !appDir || !exePath) {

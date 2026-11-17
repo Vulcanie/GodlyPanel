@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { platform } from "../platform/index.js";
 import path from "node:path";
 import { findMatches } from "./serverResourceStats.js";
 
@@ -9,44 +9,14 @@ import { findMatches } from "./serverResourceStats.js";
 // process (by the same matching the CPU/RAM stats use) and read its command
 // line.
 
-const QUERY =
-	"Get-CimInstance Win32_Process | Select-Object ProcessId, Name, ExecutablePath, CommandLine | ConvertTo-Json -Compress";
-
-function listProcesses() {
-	return new Promise((resolve, reject) => {
-		execFile(
-			"powershell.exe",
-			["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", QUERY],
-			{ windowsHide: true, timeout: 20_000, maxBuffer: 32 * 1024 * 1024 },
-			(error, stdout) => {
-				if (error) return reject(error);
-				try {
-					const parsed = JSON.parse(stdout);
-					resolve(Array.isArray(parsed) ? parsed : [parsed]);
-				} catch {
-					reject(new Error("Couldn't read the list of running programs."));
-				}
-			},
-		);
-	});
+/** Every running process in the shape the stats matcher expects (the Windows CIM names). */
+async function listProcesses() {
+	const list = await platform.listProcesses();
+	if (!list) throw new Error("Couldn't read the list of running programs.");
+	return list.map((p) => ({ ProcessId: p.pid, Name: p.name, ExecutablePath: p.path, CommandLine: p.commandLine }));
 }
 
-/**
- * The ids of programs listening (TCP) on these ports. A server's own ports are a sure way to tell which of
- * several Java programs is its own, where the command line has nothing that says so.
- */
-function ownersOfPorts(ports) {
-	const wanted = [...new Set(ports)].filter((p) => Number.isInteger(p) && p > 0 && p < 65536);
-	if (wanted.length === 0) return Promise.resolve([]);
-	return new Promise((resolve) => {
-		execFile(
-			"powershell.exe",
-			["-NoProfile", "-NonInteractive", "-Command", `(Get-NetTCPConnection -State Listen -LocalPort ${wanted.join(",")} -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique) -join ','`],
-			{ windowsHide: true, timeout: 15_000 },
-			(error, stdout) => resolve(error ? [] : String(stdout).trim().split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0)),
-		);
-	});
-}
+const ownersOfPorts = (ports) => platform.portOwners(ports);
 
 /** Everything after the program name on a Windows command line. */
 export function argumentsOf(commandLine, exe) {

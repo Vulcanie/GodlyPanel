@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { platform } from "../platform/index.js";
 
 // Game servers are launched as genuinely independent processes and are meant
 // to outlive the panel. SteamCMD is the opposite: it's spawned as a direct
@@ -26,7 +26,7 @@ export function untrackSteamCmd(pid) {
 export function killTrackedSteamCmd() {
 	for (const pid of steamCmdPids) {
 		try {
-			execFile("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true }, () => {});
+			platform.killTree(pid);
 			console.log(`[shutdown] Killed in-flight SteamCMD process ${pid}.`);
 		} catch {
 			// Already gone.

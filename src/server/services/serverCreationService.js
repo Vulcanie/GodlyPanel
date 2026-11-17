@@ -1,4 +1,5 @@
 import { spawn } from "child_process";
+import { platform } from "../platform/index.js";
 import crypto from "node:crypto";
 import { promises as fs } from "fs";
 import path from "path";
@@ -17,6 +18,7 @@ import { inspectFolder } from "./folderCheck.js";
 import { resolveResource } from "../../shared/resources.js";
 import { deriveLaunch } from "./batchLaunch.js";
 import { applyInstallSteps, getPack, listingFromPack, planPack } from "../games/packRuntime.js";
+import { supportsOs } from "../games/packs.js";
 import { writeMarker } from "./serverRemoval.js";
 import { implicitPortsOf, usageOf, firstSafePort, blockLayout, firstFreeRun } from "../data/portRules.js";
 import { portBusy } from "../util/portProbe.js";
@@ -64,7 +66,10 @@ function setStatus(jobId, patch) {
  * the rest from their JS definitions. `fromPacks: false` lists every game from the JS definitions (the parity test compares the two).
  */
 export function listTemplates({ fromPacks = true } = {}) {
-	return GAME_TEMPLATES.map((t) => (fromPacks && listingFromPack(getPack(t.id))) || listingFromTemplate(t));
+	return GAME_TEMPLATES.filter((t) => {
+		const pack = getPack(t.id);
+		return !pack || supportsOs(pack, platform.id);
+	}).map((t) => (fromPacks && listingFromPack(getPack(t.id))) || listingFromTemplate(t));
 }
 
 function listingFromTemplate(t) {
@@ -190,8 +195,8 @@ export async function portOwners(extraScanDir, { excludeName, excludeScript } = 
 			const files = await fs.readdir(extraScanDir);
 			for (const file of files) {
 				if (!/^Start_.*\.bat$/i.test(file)) continue;
-				if (excludeScript && path.win32.join(extraScanDir, file).toLowerCase() === String(excludeScript).toLowerCase()) continue;
-				const full = path.win32.join(extraScanDir, file);
+				if (excludeScript && platform.path.join(extraScanDir, file).toLowerCase() === String(excludeScript).toLowerCase()) continue;
+				const full = platform.path.join(extraScanDir, file);
 				const content = await fs.readFile(full, "utf8");
 				const owner = allServers().find((x) => String(x.startScriptPath).toLowerCase() === full.toLowerCase())?.name ?? file;
 				addScriptPorts(add, content, owner);
@@ -261,7 +266,7 @@ export async function suggestParams(templateId) {
 		const sibling = allServers().find(
 			(s) => s.type === template.type && s.updateAppId === template.updateAppId,
 		);
-		sharedInstallDir = sibling?.installDir?.replace(/\\$/, "") ?? null;
+		sharedInstallDir = sibling?.installDir?.replace(/[\\/]$/, "") ?? null;
 	}
 
 	return {
@@ -506,17 +511,17 @@ async function runJob(jobId, template, params, deps = {}) {
 
 		const scriptRelDir =
 			template.installLayoutRoot && !template.scriptAtRoot
-				? path.win32.join(installDir, template.installLayoutRoot)
+				? platform.path.join(installDir, template.installLayoutRoot)
 				: installDir;
 
 		if (template.buildStartScript) {
-			const scriptFullPath = path.win32.join(scriptRelDir, p.startScriptFilename);
+			const scriptFullPath = platform.path.join(scriptRelDir, p.startScriptFilename);
 			log(`Writing start script: ${scriptFullPath}`);
 			await writeFileEnsuringDir(scriptFullPath, template.buildStartScript(p));
 		}
 
 		if (template.buildInnerStartScript) {
-			const innerPath = path.win32.join(scriptRelDir, "Start_Server.bat");
+			const innerPath = platform.path.join(scriptRelDir, "Start_Server.bat");
 			log(`Writing inner start script: ${innerPath}`);
 			await writeFileEnsuringDir(innerPath, template.buildInnerStartScript(p));
 		}
@@ -527,10 +532,10 @@ async function runJob(jobId, template, params, deps = {}) {
 			// (Enshrouded's launcher sits at the install root, but its config
 			// is still nested under installLayoutRoot).
 			const configBaseDir = template.installLayoutRoot
-				? path.win32.join(installDir, template.installLayoutRoot)
+				? platform.path.join(installDir, template.installLayoutRoot)
 				: installDir;
 			const { relPath, content } = template.buildConfigFile(p);
-			const configFullPath = path.win32.join(configBaseDir, relPath);
+			const configFullPath = platform.path.join(configBaseDir, relPath);
 			log(`Writing config file: ${configFullPath}`);
 			await writeFileEnsuringDir(configFullPath, content);
 		}
@@ -539,7 +544,7 @@ async function runJob(jobId, template, params, deps = {}) {
 		if (template.patchInstalledConfig) {
 			// A setting the game keeps in a file its install ships with (Subsistence's ports), changed in place.
 			// Relative to the install folder itself, which is where those files are.
-			const target = path.win32.join(installDir, template.patchInstalledConfig.relPath);
+			const target = platform.path.join(installDir, template.patchInstalledConfig.relPath);
 			const original = await fs.readFile(target, "utf8").catch(() => null);
 			if (original !== null) {
 				const patched = template.patchInstalledConfig.apply(original, p);
@@ -551,7 +556,7 @@ async function runJob(jobId, template, params, deps = {}) {
 				log(`Created ${target} with the server's ports (the game fills in the rest the first time it runs).`);
 			} else {
 				log(`(${target} wasn't found, so the game keeps its own default ports. Set them in that file by hand.)`);
-				installWarnings.push(`${path.win32.basename(target)} wasn't found after the install, so the game will use its own default ports instead of the ones you chose. Set them in that file.`);
+				installWarnings.push(`${platform.path.basename(target)} wasn't found after the install, so the game will use its own default ports instead of the ones you chose. Set them in that file.`);
 			}
 		}
 
@@ -561,9 +566,9 @@ async function runJob(jobId, template, params, deps = {}) {
 			// install ships with it off by default. Same installLayoutRoot
 			// caveat as buildConfigFile above.
 			const rconBaseDir = template.installLayoutRoot
-				? path.win32.join(installDir, template.installLayoutRoot)
+				? platform.path.join(installDir, template.installLayoutRoot)
 				: installDir;
-			const rconPath = path.win32.join(rconBaseDir, template.rconConfigRelPath);
+			const rconPath = platform.path.join(rconBaseDir, template.rconConfigRelPath);
 			log(`Enabling RCON in: ${rconPath}`);
 			let content = await fs.readFile(rconPath, "utf8").catch(() => null);
 			if (content !== null) {
@@ -579,14 +584,14 @@ async function runJob(jobId, template, params, deps = {}) {
 
 		for (const file of template.copyInstalledFiles ?? []) {
 			// A file the game ships inside its own install, copied to where it is read from and edited. Never over one already there.
-			const from = path.win32.join(installDir, file.from);
-			const to = path.win32.join(installDir, file.to);
+			const from = platform.path.join(installDir, file.from);
+			const to = platform.path.join(installDir, file.to);
 			const exists = await fs.access(to).then(() => true, () => false);
 			if (exists) continue;
 			try {
 				await fs.mkdir(path.dirname(to), { recursive: true });
 				await fs.copyFile(from, to);
-				log(`Copied the game's own ${path.win32.basename(from)} to ${to}`);
+				log(`Copied the game's own ${platform.path.basename(from)} to ${to}`);
 			} catch (e) {
 				log(`(Couldn't copy ${from}: ${e.message}. The game uses its built-in copy.)`);
 			}
@@ -595,8 +600,8 @@ async function runJob(jobId, template, params, deps = {}) {
 		if (template.copyStaticAssets) {
 			const templatesRoot = resolveResource("templates");
 			for (const asset of template.copyStaticAssets) {
-				const src = path.win32.join(templatesRoot, asset.from);
-				const dest = path.win32.join(installDir, asset.to);
+				const src = platform.path.join(templatesRoot, asset.from);
+				const dest = platform.path.join(installDir, asset.to);
 				log(`Copying static asset: ${asset.from} -> ${dest}`);
 				await fs.mkdir(path.dirname(dest), { recursive: true });
 				await fs.copyFile(src, dest);
@@ -605,7 +610,7 @@ async function runJob(jobId, template, params, deps = {}) {
 
 		if (template.buildExtraFiles) {
 			for (const { relPath, content } of template.buildExtraFiles(p)) {
-				const fullPath = path.win32.join(installDir, relPath);
+				const fullPath = platform.path.join(installDir, relPath);
 				log(`Writing file: ${fullPath}`);
 				await writeFileEnsuringDir(fullPath, content);
 			}
@@ -646,7 +651,7 @@ async function runJob(jobId, template, params, deps = {}) {
 		}
 		// A game with a pack (games/<id>.toml) launches from the pack's argv, not from the script just written;
 		// its install steps (copy_if_missing, ini_set) run here. Games without a pack keep the derived launch above.
-		const pack = process.platform === "win32" ? getPack(template.id) : null;
+		const pack = getPack(template.id);
 		if (pack) {
 			try {
 				const installRoot = path.join(installDir, pack.install?.layout_root ?? "");
@@ -688,7 +693,7 @@ async function runJob(jobId, template, params, deps = {}) {
 			await stopServer(entry).catch(() => {});
 			await new Promise((r) => setTimeout(r, 3_000));
 
-			const patchPath = path.win32.join(scriptRelDir, template.patchAfterFirstBoot.relPath);
+			const patchPath = platform.path.join(scriptRelDir, template.patchAfterFirstBoot.relPath);
 			const raw = await fs.readFile(patchPath, "utf8").catch(() => null);
 			if (raw !== null) {
 				const patched = template.patchAfterFirstBoot.apply(raw, p);
@@ -824,7 +829,7 @@ export async function createServer(templateId, rawParams, deps = {}) {
 	}
 	const installDir = reusingShared
 		? suggested.sharedInstallDir
-		: path.win32.join(parentDir, slug);
+		: platform.path.join(parentDir, slug);
 	if (!reusingShared) {
 		// Free space on the drive it's actually going to, not the first one tracked.
 		assertStorageHeadroom(template.estimatedInstallBytes ?? 0, installDir);

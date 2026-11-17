@@ -5,6 +5,7 @@ import { buildInstallSteps, buildLaunch, buildStop, buildWarnings, loadAllPacks,
 import { runInstallSteps } from "./packInstall.js";
 import { mojangServerJar, terrariaServerZip } from "../services/webResolvers.js";
 import { implicitPortsOf } from "../data/portRules.js";
+import { platform } from "../platform/index.js";
 
 // Packs ship in the repo's games/ folder (inside app.asar when packaged; plain fs reads work there).
 const GAMES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "games");
@@ -67,7 +68,7 @@ const bareCommand = (exe) => !exe.includes("/") && !/\.[A-Za-z0-9]+$/.test(exe);
 
 /** The full path of `name` on this machine's PATH, or null (also null when `os` is not the OS running the panel). */
 function onPath(name, os) {
-	if ((os === "windows") !== (process.platform === "win32")) return null;
+	if (os !== platform.id) return null;
 	const exts = os === "windows" ? [".exe", ".cmd", ".bat"] : [""];
 	for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
 		if (!dir) continue;
@@ -90,7 +91,7 @@ const underRoot =(root, rel) => (rel ? path.join(root, ...rel.split("/")) : root
  * `secretsPending` lists generate-fields that are still empty: their value would differ from whatever else was
  * written from the same settings, so the caller should fall back until it passes them in.
  */
-export function planPack(pack, params, { installRoot, os = process.platform === "win32" ? "windows" : "linux" }) {
+export function planPack(pack, params, { installRoot, os = platform.id }) {
 	const values = resolveValues(pack, params);
 	const l = buildLaunch(pack, values, os);
 	const cwd = underRoot(installRoot, l.cwd);

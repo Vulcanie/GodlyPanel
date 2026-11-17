@@ -1,0 +1,29 @@
+[Unit]
+Description=GodlyPanel game server panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=godlypanel
+Group=godlypanel
+WorkingDirectory=/opt/godlypanel
+ExecStart=/usr/bin/node src/server/index.js
+Environment=NODE_ENV=production
+Environment=GHP_PORT=3000
+Environment=GHP_DATA_DIR=/var/lib/godlypanel
+Environment=GHP_UI_DIR=/opt/godlypanel/ui/build
+# Game servers are children of the panel; stopping the panel must not kill them mid-save, so only the main process gets the signal.
+KillMode=process
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+# Hardening that does not get in the way of running game servers.
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/godlypanel
+
+[Install]
+WantedBy=multi-user.target

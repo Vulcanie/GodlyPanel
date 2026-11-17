@@ -4,10 +4,10 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import AdmZip from "adm-zip";
 import { getConfig } from "../config/configStore.js";
+import { platform } from "../platform/index.js";
 
-// Pinned in code rather than config: it's the official distribution point, and
+// The download URL is pinned in code (platform.steamcmd): it's the official distribution point, and
 // a settable download URL in an admin tool is an obvious footgun.
-const STEAMCMD_ZIP_URL = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip";
 
 let inFlight = null;
 
@@ -17,26 +17,38 @@ async function download(url) {
 	return Buffer.from(await res.arrayBuffer());
 }
 
+/** Unpack the downloaded archive into dir: a zip on Windows, a .tar.gz (through the system tar) on Linux. */
+async function extractSteamCmd(buffer, dir) {
+	const { exeName, archive } = platform.steamcmd;
+	if (archive === "tgz") {
+		// gzip magic bytes: a captive portal or error page would otherwise fail much later and more confusingly.
+		if (buffer.length < 1024 || buffer[0] !== 0x1f || buffer[1] !== 0x8b) throw new Error("Downloaded file is not a gzip archive.");
+		const tgz = path.join(dir, "steamcmd_linux.tar.gz");
+		await fs.writeFile(tgz, buffer);
+		await new Promise((resolve, reject) => {
+			const tar = spawn("tar", ["-xzf", tgz, "-C", dir]);
+			tar.on("error", (e) => reject(new Error(`Couldn't run tar: ${e.message}`)));
+			tar.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`tar exited with code ${code}.`))));
+		});
+		await fs.rm(tgz, { force: true });
+		await fs.chmod(path.join(dir, exeName), 0o755).catch(() => {});
+		return;
+	}
+	if (buffer.length < 1024 || buffer[0] !== 0x50 || buffer[1] !== 0x4b) throw new Error("Downloaded file is not a zip archive.");
+	const zip = new AdmZip(buffer);
+	if (!zip.getEntries().some((e) => e.entryName.toLowerCase() === exeName)) throw new Error(`Archive did not contain ${exeName}.`);
+	zip.extractAllTo(dir, true);
+}
+
 async function installSteamCmd(targetExe, log) {
 	const dir = path.dirname(targetExe);
 	await fs.mkdir(dir, { recursive: true });
 
-	log(`Downloading SteamCMD from Valve (${STEAMCMD_ZIP_URL})...`);
-	const buffer = await download(STEAMCMD_ZIP_URL);
+	const libs = platform.missingSteamLibs?.();
+	if (libs) log(libs);
 
-	// Sanity-check before trusting it: a captive portal or an error page would
-	// otherwise get written to disk and fail much later, much more confusingly.
-	if (buffer.length < 1024 || buffer[0] !== 0x50 || buffer[1] !== 0x4b) {
-		throw new Error("Downloaded file is not a zip archive.");
-	}
-
-	const zip = new AdmZip(buffer);
-	const hasExe = zip
-		.getEntries()
-		.some((e) => e.entryName.toLowerCase() === "steamcmd.exe");
-	if (!hasExe) throw new Error("Archive did not contain steamcmd.exe.");
-
-	zip.extractAllTo(dir, true);
+	log(`Downloading SteamCMD from Valve (${platform.steamcmd.url})...`);
+	await extractSteamCmd(await download(platform.steamcmd.url), dir);
 	if (!existsSync(targetExe)) {
 		throw new Error(`Extraction did not produce ${targetExe}.`);
 	}

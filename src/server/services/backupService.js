@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { platform } from "../platform/index.js";
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -153,7 +154,7 @@ export function validateBackupPaths(list) {
 		const raw = typeof item === "string" ? item : item?.path;
 		if (typeof raw !== "string" || raw.trim() === "") throw new BackupError("Each backup folder needs a path. Remove any blank entry.", "bad_paths");
 		const expanded = expandEnv(raw.trim());
-		if (!path.win32.isAbsolute(expanded)) throw new BackupError(`"${raw}" isn't a full path (like D:\\Servers\\World).`, "bad_paths");
+		if (!platform.path.isAbsolute(expanded)) throw new BackupError(`"${raw}" isn't a full path (like D:\\Servers\\World).`, "bad_paths");
 		const full = path.resolve(expanded);
 		const reason = protectedReason(full);
 		if (reason) throw new BackupError(`"${raw}" can't be a backup folder. ${reason}`, "bad_paths");

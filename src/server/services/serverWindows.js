@@ -6,6 +6,7 @@ import { paths } from "../paths.js";
 import { getConfig } from "../config/configStore.js";
 import { all as allServers } from "../data/serverStore.js";
 import { resolveResource } from "../../shared/resources.js";
+import { platform } from "../platform/index.js";
 
 // How a game server's window is treated. Three modes, chosen per server:
 //
@@ -115,6 +116,7 @@ const baseArgs = (specFile, action, seconds) => [
  * wait — it runs alongside whatever started it.
  */
 export function hideWindows(servers, seconds = 90) {
+	if (!platform.features.windowControl) return; // headless: there are no windows to hide
 	const specFile = writeSpec(servers.filter(usesWindows));
 	if (!specFile) return;
 	const child = spawn("powershell.exe", baseArgs(specFile, "hide", seconds), {
@@ -133,6 +135,7 @@ export function hideWindows(servers, seconds = 90) {
 
 /** Bring back windows this panel hid. Resolves with how many were restored. */
 export function showWindows(servers) {
+	if (!platform.features.windowControl) return Promise.resolve(0);
 	cancelHiding(servers);
 	const specFile = writeSpec(servers.filter(usesWindows));
 	if (!specFile) return Promise.resolve(0);

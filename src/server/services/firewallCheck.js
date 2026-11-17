@@ -6,6 +6,7 @@ import { findServerProcesses } from "./serverProcesses.js";
 import { describePorts } from "./serverPorts.js";
 import { templateOfServer } from "./serverCreationService.js";
 import { implicitPortsOf } from "../data/portRules.js";
+import { platform } from "../platform/index.js";
 
 // "Can my friends actually join?" The usual reasons they can't are a closed firewall, a
 // closed router, and a wrong address. The panel can look at the first directly (Windows
@@ -181,6 +182,11 @@ function noteFor(server) {
 
 export async function firewallReport(server, { force = false } = {}) {
 	const needs = await portsPlayersNeed(server);
+	if (!platform.features.firewallRules) {
+		// Linux: the panel can't read or change the firewall (it doesn't run as root), so it says which commands would open the ports.
+		const advice = platform.firewallAdvice?.(needs) ?? { tool: "none", commands: [] };
+		return { readable: false, unsupported: true, error: "The panel doesn't manage this machine's firewall. Open the ports with the commands below.", needs, note: noteFor(server), advice, ports: needs.map((n) => ({ ...n, open: null })) };
+	}
 	let rules;
 	try {
 		rules = await readFirewallRules({ force });

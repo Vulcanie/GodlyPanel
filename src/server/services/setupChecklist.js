@@ -95,7 +95,8 @@ export async function serverChecklist(server, { withFirewall = true } = {}) {
 
 	if (withFirewall && (server.port || server.queryPort)) {
 		const report = await firewallReport(server).catch((err) => ({ readable: false, error: err.message }));
-		if (!report.readable) items.push(item("firewall", "info", "Couldn't check Windows Firewall", report.error ?? "", { tab: "network" }));
+		if (report.unsupported) { /* Linux: nothing the panel can check, the Network tab shows the commands */ }
+		else if (!report.readable) items.push(item("firewall", "info", "Couldn't check Windows Firewall", report.error ?? "", { tab: "network" }));
 		else if (report.allOpen) items.push(item("firewall", "ok", "Windows Firewall lets players in", report.ports.map((p) => `${p.port}/${p.protocol}`).join(", "), { tab: "network" }));
 		else items.push(item("firewall", "todo", "Windows Firewall may be blocking players", `No rule covers ${report.missing.map((p) => `${p.port}/${p.protocol}`).join(", ")}.`, { tab: "network" }));
 	}

@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { platform } from "../platform/index.js";
 
 // The data folder holds the password hashes, the key that signs sessions, the Discord and cloud-storage
 // secrets, the tunnel token and every server's RCON password. A folder made under C:\ inherits permissions that
@@ -32,6 +33,21 @@ export async function currentUserSid() {
 	return sid;
 }
 
+/**
+ * POSIX: the folder is private to the account running the panel (mode 0700), which keeps every other account out of everything
+ * beneath it. Files already inside keep their modes; the secrets file and .env are tightened to 0600. Never throws.
+ */
+async function lockPosix(dir) {
+	try {
+		await fs.mkdir(dir, { recursive: true });
+		await fs.chmod(dir, 0o700);
+		for (const name of ["secrets.json", ".env"]) await fs.chmod(path.join(dir, name), 0o600).catch(() => {});
+		return { locked: true };
+	} catch (err) {
+		return { locked: false, error: err.message };
+	}
+}
+
 /** The icacls arguments that make `dir` private to these accounts. Exposed for testing. */
 export function lockArguments(dir, sid) {
 	return [dir, "/inheritance:r", "/grant:r", `*${SYSTEM}:(OI)(CI)F`, `*${ADMINISTRATORS}:(OI)(CI)F`, `*${sid}:(OI)(CI)F`, "/C", "/Q"];
@@ -43,7 +59,7 @@ export function lockArguments(dir, sid) {
  * @returns {Promise<{ locked: boolean, skipped?: string, error?: string }>}
  */
 export async function lockDownPrivateDir(dir) {
-	if (process.platform !== "win32") return { locked: false, skipped: "not Windows" };
+	if (platform.id !== "windows") return lockPosix(dir);
 	try {
 		await run("icacls.exe", lockArguments(dir, await currentUserSid()));
 		await run("attrib.exe", ["+H", dir]);
@@ -59,7 +75,7 @@ export async function lockDownPrivateDir(dir) {
  * @returns {Promise<{ locked: boolean, skipped?: string, error?: string }>}
  */
 export async function lockDownDataDir(dir) {
-	if (process.platform !== "win32") return { locked: false, skipped: "not Windows" };
+	if (platform.id !== "windows") return lockPosix(dir);
 	try {
 		const sid = await currentUserSid();
 		const markerFile = path.join(dir, MARKER);

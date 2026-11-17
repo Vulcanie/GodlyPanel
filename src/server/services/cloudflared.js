@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { paths } from "../paths.js";
+import { platform } from "../platform/index.js";
 
 // cloudflared is Cloudflare's own tunnel program. It makes an outbound connection from this PC to
 // Cloudflare and lets people reach one local web address through a public name, so nothing on
@@ -15,10 +16,10 @@ import { paths } from "../paths.js";
 // settable download address in an admin tool would be an easy way to be tricked into running
 // someone else's program.
 const RELEASE_API = "https://api.github.com/repos/cloudflare/cloudflared/releases/latest";
-const ASSET_NAME = "cloudflared-windows-amd64.exe";
+const ASSET_NAME = platform.cloudflared.assetName;
 
 export const toolsDir = path.join(paths.dataDir, "tools", "cloudflared");
-export const managedExe = path.join(toolsDir, "cloudflared.exe");
+export const managedExe = path.join(toolsDir, platform.cloudflared.exeName);
 const pidFile = path.join(paths.dataDir, "state", "cloudflared-pid.json");
 const configFile = path.join(paths.dataDir, "state", "cloudflared-community.yml");
 const quickConfigFile = path.join(paths.dataDir, "state", "cloudflared-quick.yml");
@@ -26,11 +27,7 @@ const quickConfigFile = path.join(paths.dataDir, "state", "cloudflared-quick.yml
 // A seam for tests: a stand-in program (and the arguments that make it behave) instead of the real one.
 const override = () => (process.env.GHP_CLOUDFLARED_EXE ? { exe: process.env.GHP_CLOUDFLARED_EXE, pre: JSON.parse(process.env.GHP_CLOUDFLARED_PREARGS || "[]") } : null);
 
-const SYSTEM_CANDIDATES = () => [
-	path.join(process.env["ProgramFiles(x86)"] ?? "C:\\Program Files (x86)", "cloudflared", "cloudflared.exe"),
-	path.join(process.env.ProgramFiles ?? "C:\\Program Files", "cloudflared", "cloudflared.exe"),
-	path.join(process.env.LOCALAPPDATA ?? "", "Microsoft", "WinGet", "Links", "cloudflared.exe"),
-];
+const SYSTEM_CANDIDATES = () => platform.cloudflared.systemCandidates();
 
 /** Where cloudflared is: the copy the panel downloaded, else one already on this PC, else nowhere. */
 export function findCloudflared() {
@@ -79,19 +76,19 @@ async function doInstall(log) {
 	const bytes = Buffer.from(await res.arrayBuffer());
 
 	// An error page or a captive portal would otherwise be saved as a program.
-	if (bytes.length < 5_000_000 || bytes[0] !== 0x4d || bytes[1] !== 0x5a) throw new Error("The download isn't a Windows program.");
+	if (bytes.length < 5_000_000 || bytes[0] !== platform.cloudflared.magic[0] || bytes[1] !== platform.cloudflared.magic[1]) throw new Error(`The download isn't ${platform.cloudflared.kind}.`);
 	const expected = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest ?? "")?.[1];
 	if (expected) {
 		const actual = crypto.createHash("sha256").update(bytes).digest("hex");
 		if (actual.toLowerCase() !== expected.toLowerCase()) throw new Error("The download doesn't match the checksum GitHub published for it, so it was thrown away.");
 		log("Checksum matches what GitHub published.");
 	} else {
-		log("GitHub didn't publish a checksum for this file; checked only that it is a Windows program.");
+		log(`GitHub didn't publish a checksum for this file; checked only that it is ${platform.cloudflared.kind}.`);
 	}
 
 	fs.mkdirSync(toolsDir, { recursive: true });
 	const part = `${managedExe}.download`;
-	fs.writeFileSync(part, bytes);
+	fs.writeFileSync(part, bytes, { mode: 0o755 });
 	await new Promise((resolve, reject) => {
 		execFile(part, ["--version"], { windowsHide: true, timeout: 20_000 }, (err, stdout) => (err ? reject(new Error(`It was downloaded but won't run: ${err.message.split("\n")[0]}`)) : resolve(stdout)));
 	}).catch((err) => {
@@ -139,24 +136,11 @@ export function detectExistingTunnel() {
 }
 
 /** Other cloudflared programs running on this PC that the panel didn't start (and their tunnel name if the command line shows one). */
-export function otherConnectors(ownPid) {
-	return new Promise((resolve) => {
-		execFile(
-			"powershell",
-			["-NoProfile", "-NonInteractive", "-Command", "Get-CimInstance Win32_Process -Filter \"Name='cloudflared.exe'\" | Select-Object ProcessId, CommandLine | ConvertTo-Json -Compress"],
-			{ windowsHide: true, timeout: 15_000 },
-			(err, stdout) => {
-				if (err || !stdout.trim()) return resolve([]);
-				try {
-					const parsed = JSON.parse(stdout);
-					const list = (Array.isArray(parsed) ? parsed : [parsed]).filter((p) => p?.ProcessId && p.ProcessId !== ownPid);
-					resolve(list.map((p) => ({ pid: p.ProcessId, command: String(p.CommandLine ?? "").replace(/--token\s+\S+/i, "--token <hidden>") })));
-				} catch {
-					resolve([]);
-				}
-			},
-		);
-	});
+export async function otherConnectors(ownPid) {
+	const list = (await platform.listProcessesByName(platform.cloudflared.exeName)) ?? [];
+	return list
+		.filter((p) => p.pid !== ownPid)
+		.map((p) => ({ pid: p.pid, command: String(p.commandLine ?? "").replace(/--token\s+\S+/i, "--token <hidden>") }));
 }
 
 // ---- running a tunnel --------------------------------------------------------------------------------
@@ -198,9 +182,7 @@ async function stopStale() {
 	try {
 		const saved = JSON.parse(fs.readFileSync(pidFile, "utf8"));
 		if (!saved?.pid) return;
-		const found = await new Promise((resolve) =>
-			execFile("powershell", ["-NoProfile", "-NonInteractive", "-Command", `(Get-CimInstance Win32_Process -Filter "ProcessId=${Number(saved.pid)}").ExecutablePath`], { windowsHide: true, timeout: 10_000 }, (e, out) => resolve(String(out ?? "").trim())),
-		);
+		const found = ((await platform.listProcessesByName(platform.cloudflared.exeName)) ?? []).find((p) => p.pid === Number(saved.pid))?.path ?? "";
 		if (found && saved.exe && found.toLowerCase() === saved.exe.toLowerCase()) {
 			try {
 				process.kill(saved.pid);

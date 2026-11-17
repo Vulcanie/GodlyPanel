@@ -1,5 +1,6 @@
 import path from "node:path";
 import { paths } from "../paths.js";
+import { platform } from "../platform/index.js";
 import { writeJsonAtomic, readJson, createWriteQueue } from "../util/atomicJson.js";
 import {
 	coerceConfig,
@@ -21,7 +22,7 @@ function withResolvedPaths(config) {
 		config.paths.serversRoot || path.join(paths.dataDir, "servers");
 	resolved.paths.steamCmdPath =
 		config.paths.steamCmdPath ||
-		path.join(paths.dataDir, "tools", "steamcmd", "steamcmd.exe");
+		path.join(paths.dataDir, "tools", "steamcmd", platform.steamcmd.exeName);
 	resolved.backups.dir = config.backups.dir || path.join(paths.dataDir, "backups");
 	// jcmdPath stays blank when unset — blank means "use jcmd from PATH".
 	return resolved;

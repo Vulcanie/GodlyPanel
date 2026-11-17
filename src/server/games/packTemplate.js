@@ -1,4 +1,5 @@
 import { buildConfigFiles, buildEntryFields, buildLaunch, buildStop, buildWarnings, resolveValues } from "./packs.js";
+import { platform } from "../platform/index.js";
 import { getPack, quoteArg, quoteArgv, webInstallFromPack } from "./packRuntime.js";
 import { loadAllPacksCached } from "./packRuntime.js";
 
@@ -9,7 +10,9 @@ import { loadAllPacksCached } from "./packRuntime.js";
  * `[entry]` paths are relative to the install folder itself.
  */
 
-const back = (rel) => rel.split("/").join("\\");
+// Server file paths use the host's own separator (installDir, scripts and config files are what the OS opens).
+const sep = () => (platform.id === "linux" ? "/" : "\\");
+const back = (rel) => rel.split("/").join(sep());
 const WINDOW_TITLE = /["%&|<>^!\u0000-\u001f]/g;
 const windowTitle = (name, fallback) => String(name ?? "").replace(WINDOW_TITLE, "").trim() || fallback;
 
@@ -23,12 +26,17 @@ function batArg(arg) {
 	return quoteArg(s);
 }
 
-const join = (root, rel) => (rel ? `${root}\\${back(rel)}` : root);
+const join = (root, rel) => (rel ? `${root}${sep()}${back(rel)}` : root);
 const underLayout = (layout, rel) => (layout ? `${layout}/${rel}` : rel);
 
 /** The process name the panel watches: [game] process_name, else the launched program's own file name. */
 function exeName(pack, values) {
-	return buildLaunch(pack, values, "windows").exe.split("/").pop();
+	return buildLaunch(pack, values, platform.id).exe.split("/").pop();
+}
+
+function processNameOf(pack, values) {
+	const name = pack.game.process_name ?? exeName(pack, values);
+	return platform.id === "linux" ? name.replace(/.exe$/i, "") : name;
 }
 
 function optional(obj) {
@@ -77,11 +85,24 @@ export function templateFromPack(pack) {
 		return out;
 	};
 
-	template.buildStartScriptFilename = () => entryDef?.start_script ?? "Start_Server.bat";
+	template.buildStartScriptFilename = () => {
+		const name = entryDef?.start_script ?? "Start_Server.bat";
+		return platform.id === "linux" ? name.replace(/\.bat$/i, ".sh") : name;
+	};
 
 	// The hand-launch fallback: the same command the panel starts directly, as a .bat. The panel does not run it.
 	template.buildStartScript = (p) => {
-		const l = buildLaunch(pack, resolveValues(pack, p), "windows");
+		const l = buildLaunch(pack, resolveValues(pack, p), platform.id);
+		if (platform.id === "linux") {
+			const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+			return [
+				"#!/bin/sh",
+				`cd "$(dirname "$0")"${l.cwd ? ` && cd ${q(l.cwd)}` : ""}`,
+				...Object.entries(l.env ?? {}).map(([k, v]) => `export ${k}=${q(v)}`),
+				`exec ${[l.exe, ...l.args].map(q).join(" ")}`,
+				"",
+			].join("\n");
+		}
 		const exe = back(l.exe);
 		const args = l.args.map(batArg).join(" ").replace(/%/g, "%%");
 		return [
@@ -122,9 +143,9 @@ export function templateFromPack(pack) {
 		Object.assign(entry, {
 			startScriptPath: join(p.installDir, underLayout(layout, p.startScriptFilename)),
 			workingDir: join(p.installDir, e.workingDir),
-			processName: g.process_name ?? exeName(pack, values),
+			processName: processNameOf(pack, values),
 			steamCmdPath: p.steamCmdExe,
-			installDir: `${p.installDir}\\`,
+			installDir: `${p.installDir}${sep()}`,
 			updateAppId: inst.steam_app_id,
 			autoUpdate: false,
 		});

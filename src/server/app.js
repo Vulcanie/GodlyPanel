@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import authRoutes from "./routes/auth.js";
 import setupRoutes from "./routes/setup.js";
+import { describePlatform } from "./platform/index.js";
 import { attachUser } from "./middleware/auth.js";
 import { auditActions } from "./services/auditTrail.js";
 import { createPanelRouter } from "./routes/panelRoutes.js";
@@ -106,6 +107,8 @@ export function buildApp({ quiet = false, serveUi = true } = {}) {
 	app.use(attachUser);
 	app.use(auditActions);
 
+	// What this machine's OS can do (hides Windows-only features in the UI); nothing private in it.
+	app.get("/api/platform", (req, res) => res.json(describePlatform()));
 	app.use("/api/setup", setupRoutes);
 	app.use("/api/auth", authRoutes);
 	// Roles are enforced per route group inside the panel router. The community address

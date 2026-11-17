@@ -4,9 +4,9 @@
 
 The routes the panel's Express app serves, and the ones the community listener serves on its own. The Rust server must match this list.
 
-Total: 220 routes (panel 195, community listener 25).
+Total: 221 routes (panel 196, community listener 25).
 
-## Panel (195)
+## Panel (196)
 
 ### activity (3)
 
@@ -130,6 +130,12 @@ Total: 220 routes (panel 195, community listener 25).
 | Method | Path |
 | --- | --- |
 | GET | /api/operations |
+
+### platform (1)
+
+| Method | Path |
+| --- | --- |
+| GET | /api/platform |
 
 ### ports (1)
 

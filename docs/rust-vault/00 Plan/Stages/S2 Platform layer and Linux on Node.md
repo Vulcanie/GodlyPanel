@@ -3,7 +3,7 @@ tags: [stage, linux]
 stage: S2
 size: L
 depends: [S1]
-status: not-started
+status: done-pending-linux-ci
 ---
 # S2 Platform layer and Linux on Node
 
@@ -31,3 +31,10 @@ Windows-only assumptions hidden in utils; Java-based mod installers; permissions
 
 ## Inventory findings
 See [[electron-scripts-packaging]]: each `resources/scripts/*.ps1` has a one-line Linux equivalent listed there, and `tests/helpers/winshim` already stubs them for CI.
+
+## Outcome (2026-11-16)
+- `src/server/platform/{index,win32,linux}.js` in place; all services use `platform.*`; a unit test forbids `process.platform` outside `platform/`. `GHP_PLATFORM=win32` forces the Windows code path (the existing Linux CI shim lane uses it).
+- Linux: `/proc` process scan and sampling, detached spawn with process-group SIGTERM/SIGKILL, ufw/firewalld/nftables advice, XDG data dir, SteamCMD tarball + 32-bit lib check, `.sh` start scripts, `[launch.linux]` pack support (`supportsOs`; only Minecraft vanilla so far, Windows-only packs are hidden from the Linux Create list).
+- UI: `/api/platform` + `usePlatform` hide window control, firewall button and self-update on Linux.
+- Packaging: `packaging/linux/{godlypanel.service,install.sh}`, `scripts/build-linux-tarball.mjs`, `docs/linux-install.md`, `.github/workflows/linux.yml` (Ubuntu 22.04/24.04, Debian 12).
+- **Open:** native-Linux exit criteria (clean-VM install/start/stop/backup/restore, Linux CI green) cannot be run on the Windows dev host; verify on first CI run. `.deb` not built (tarball only). More packs need `[launch.linux]` (srcds_run, Terraria) - tracked for S10.

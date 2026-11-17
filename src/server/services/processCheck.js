@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { platform } from "../platform/index.js";
 
 // One `tasklist` for everyone. This used to spawn a filtered tasklist per
 // process-detected server per poll — six or seven spawns at ~140ms each, every
@@ -9,27 +9,7 @@ const SNAPSHOT_TTL_MS = 1500;
 let cached = null;
 
 function takeSnapshot() {
-	return new Promise((resolve) => {
-		// execFile, no shell: the image name never gets interpolated into a
-		// command line, so a hostile or mistyped processName can't inject one.
-		execFile(
-			"tasklist",
-			["/FO", "CSV", "/NH"],
-			{ windowsHide: true, timeout: 8000, maxBuffer: 16 * 1024 * 1024 },
-			(error, stdout) => {
-				if (error) {
-					console.warn("[process-check] tasklist failed:", error.message);
-					return resolve(null);
-				}
-				const names = new Set();
-				for (const line of stdout.split("\n")) {
-					const match = line.match(/^"([^"]*)"/);
-					if (match) names.add(match[1].toLowerCase());
-				}
-				resolve(names);
-			},
-		);
-	});
+	return platform.processNameSnapshot();
 }
 
 function snapshot(fresh = false) {
@@ -69,5 +49,7 @@ export async function checkProcess(processName, { fresh = false } = {}) {
 	// which a 25-character comparison never matched. The short form is also accepted in case
 	// another Windows build does cut them.
 	const wanted = processName.trim().toLowerCase();
-	return names.has(wanted) || (wanted.length > 25 && names.has(wanted.slice(0, 25)));
+	// Linux cuts a program's short name (comm) to 15 characters.
+	const cut = platform.id === "windows" ? 25 : 15;
+	return names.has(wanted) || (wanted.length > cut && names.has(wanted.slice(0, cut)));
 }

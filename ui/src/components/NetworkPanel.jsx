@@ -8,6 +8,7 @@ import SectionCard from "./ui/SectionCard";
 import InfoTip from "./InfoTip";
 import TipRow from "./TipRow";
 import { t, useT, errorText } from "../i18n";
+import { usePlatform } from "../hooks/usePlatform";
 
 // The colour of each checklist status. Its words are in statusText.
 const STATUS = { ok: "success", warn: "warning", todo: "error", info: "default" };
@@ -20,7 +21,9 @@ const statusText = (status) => {
 };
 
 /** Can people reach this server? The checklist, the addresses to share, and Windows Firewall. */
-function NetworkPanel({ serverName, canChangeFirewall }) {
+function NetworkPanel({ serverName, canChangeFirewall: canChange }) {
+	const platformFeatures = usePlatform().features;
+	const canChangeFirewall = canChange && platformFeatures.firewallRules;
 	useT();
 	const base = `/api/server/${encodeURIComponent(serverName)}`;
 	const toast = useToast();

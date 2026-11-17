@@ -1,0 +1,64 @@
+name: Linux
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "src/**"
+      - "games/**"
+      - "tests/**"
+      - "packaging/**"
+      - "scripts/**"
+      - ".github/workflows/linux.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+jobs:
+  # The platform layer and the Linux-native paths, on the systems the Linux build supports.
+  # The Windows-tool shims in test.yml cover the Windows code on Linux; this lane runs the Linux code for real.
+  native:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Ubuntu 22.04, runner: ubuntu-22.04 }
+          - { name: Ubuntu 24.04, runner: ubuntu-24.04 }
+          - { name: Debian 12, runner: ubuntu-latest, container: "debian:12" }
+    steps:
+      - name: Debian prerequisites
+        if: matrix.container
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git procps tar gzip xz-utils
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: ${{ !matrix.container }}
+        with: { node-version: 22 }
+      - name: Node on Debian
+        if: matrix.container
+        run: curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs
+      - run: npm ci
+      # Real Linux behaviour: platform module, launch building, /proc, process groups.
+      - run: node --test tests/unit/platform.test.js tests/unit/platformLinux.test.js tests/unit/packTemplate.test.js
+      - name: Build tarball and check the unit file
+        run: |
+          npm --prefix ui ci && npm run build:ui
+          node scripts/build-linux-tarball.mjs
+          tar -tzf dist/godlypanel-*-linux.tar.gz | grep -q 'godlypanel/packaging/linux/godlypanel.service'
+      - name: Smoke test the packaged app
+        run: |
+          mkdir /tmp/gp && tar -xzf dist/godlypanel-*-linux.tar.gz -C /tmp/gp
+          cd /tmp/gp/godlypanel
+          GHP_PORT=3999 GHP_DATA_DIR=/tmp/gp-data GHP_UI_DIR=/tmp/gp/godlypanel/ui/build node src/server/index.js &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3999/api/platform && break; sleep 1; done
+          curl -fs http://127.0.0.1:3999/api/platform | grep -q '"linux"'

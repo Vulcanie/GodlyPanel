@@ -1,4 +1,5 @@
 import { resolveResource } from "../../shared/resources.js";
+import { platform as currentPlatform } from "../platform/index.js";
 
 // Pack games are started without a .bat: PowerShell's Start-Process runs the game program itself, with the
 // pack's argument line, folder and environment (the environment is passed on the spawn, not through the shell).
@@ -7,8 +8,8 @@ import { resolveResource } from "../../shared/resources.js";
 const SCRIPT = resolveResource("scripts/launch-direct.ps1");
 
 /** True for a server whose launch came from a game pack on Windows (the data is the whole recipe). */
-export function isDirectLaunch(server, platform = process.platform) {
-	return platform === "win32" && server?.launch?.fromPack === true && typeof server.launch.exe === "string";
+export function isDirectLaunch(server, platform = currentPlatform.id) {
+	return (platform === "win32" || platform === "windows") && server?.launch?.fromPack === true && typeof server.launch.exe === "string";
 }
 
 /** The PowerShell arguments for launch-direct.ps1. `mode` is "minimized" or "hidden". */

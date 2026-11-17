@@ -21,6 +21,8 @@ const SHIM = path.join(import.meta.dirname, "winshim");
 
 if (!onWindows && !process.env.GP_WINSHIM_ON) {
 	process.env.GP_WINSHIM_ON = "1";
+	// Run the panel's Windows code paths (against the stand-ins); the real Linux paths have their own tests.
+	process.env.GHP_PLATFORM = "win32";
 	// The wrappers start node by this path, so a PATH without node on it still works.
 	process.env.GP_WINSHIM_NODE = process.execPath;
 	process.env.PATH = `${path.join(SHIM, "bin")}${path.delimiter}${process.env.PATH ?? ""}`;

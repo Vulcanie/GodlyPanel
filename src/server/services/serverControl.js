@@ -1,4 +1,5 @@
-import { execFile, spawn } from "child_process";
+import { spawn } from "child_process";
+import { platform } from "../platform/index.js";
 import net from "net";
 import { withRcon } from "./rconClient.js";
 import { sleep } from "../util/async.js";
@@ -70,9 +71,11 @@ async function launchServer(server) {
 	setIntent(server.name, "running");
 	// "No window" mode skips the start script entirely and runs the program
 	// itself; every other mode goes through the script below.
-	const windowMode = effectiveWindowMode(server);
+	// Without window control (Linux) there is nothing to hide: always run the program itself, detached.
+	const windowMode = platform.features.windowControl ? effectiveWindowMode(server) : "windowless";
 	if (windowMode === "windowless") {
 		await launchWindowless(server);
+		if (!platform.features.windowControl) return { success: true, message: `${server.name} is starting...` };
 		// Some programs open a console of their own after they start (a launcher that starts the real server),
 		// which no launch setting can prevent. Keep any window it makes hidden for a while.
 		markHidingStarted(server);
@@ -278,7 +281,7 @@ export async function stopServer(server) {
 // would let a hostile or mistyped entry inject one.
 function killPid(pid, { force = false } = {}) {
 	return new Promise((resolve) => {
-		execFile("taskkill", ["/PID", String(pid), ...(force ? ["/T", "/F"] : [])], { windowsHide: true }, (error, stdout, stderr) => resolve({ error, stdout, stderr }));
+		platform.terminate(pid, { force }).then(resolve);
 	});
 }
 
@@ -351,7 +354,7 @@ async function gracefulThenForceKill(server, graceMs = stopGraceMs(server), poll
 async function stopByPid(server, pid, graceMs = stopGraceMs(server), pollMs = 2000) {
 	const kill = (force) =>
 		new Promise((resolve) => {
-			execFile("taskkill", ["/PID", String(pid), ...(force ? ["/T", "/F"] : [])], { windowsHide: true }, () => resolve());
+			platform.terminate(pid, { force }).then(() => resolve());
 		});
 
 	await kill(false);

@@ -1,4 +1,5 @@
 import { promises as fs } from "node:fs";
+import { platform } from "../platform/index.js";
 import path from "node:path";
 import { asaConfigSync } from "../data/configSync.js";
 import { update as updateServer, all as allServers } from "../data/serverStore.js";
@@ -105,8 +106,8 @@ export async function migrateSharedConfigs() {
 
 // The name of the start script ("Start_Ragnarok.bat") is the map's slug; it is what the panel made the folder name from.
 function slugOf(server) {
-	const file = path.win32.basename(String(server.startScriptPath ?? ""));
-	const match = /^Start_(.+)\.bat$/i.exec(file);
+	const file = platform.path.basename(String(server.startScriptPath ?? ""));
+	const match = /^Start_(.+)\.(?:bat|sh)$/i.exec(file);
 	const slug = (match ? match[1] : server.name).replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
 	return slug || null;
 }

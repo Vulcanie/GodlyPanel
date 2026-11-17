@@ -564,6 +564,15 @@ function fill(template, values) {
 }
 
 /** The launch for one OS: { exe, cwd, args, env }, with cwd relative to the install folder and exe relative to cwd (forward slashes). */
+/** Does the pack have a program to launch on this OS? */
+export function supportsOs(pack, os) {
+	const l = pack.launch ?? {};
+	const own = isObj(l[os]) ? l[os].exe : undefined;
+	if (own) return true;
+	// A shared program (java, dotnet) runs anywhere; a Windows file name does not run on Linux.
+	return Boolean(l.exe) && (os !== "linux" || !/.(exe|bat|cmd)$/i.test(l.exe));
+}
+
 export function buildLaunch(pack, values, os = "windows") {
 	const l = pack.launch;
 	const o = isObj(l[os]) ? l[os] : {};

@@ -437,6 +437,7 @@ router.post("/server/:serverName/network/firewall-rule", async (req, res) => {
 	if (req.user?.role !== "admin") return res.status(403).json({ error: "Only an administrator can change the firewall.", code: "forbidden" });
 	try {
 		const firewall = await firewallReport(req.server, { force: true });
+		if (firewall.unsupported) return res.json({ changed: false, unsupported: true, message: firewall.error, advice: firewall.advice });
 		const missing = (firewall.missing ?? firewall.needs ?? []).filter((p) => p.open !== true);
 		if (missing.length === 0) return res.json({ changed: false, message: "Every port is already allowed." });
 		const plan = ruleCommands(req.server, missing, { publicNetworks: req.body?.publicNetworks === true });

@@ -2,36 +2,13 @@ import { execFile } from "child_process";
 import { readFileSync } from "fs";
 import path from "path";
 import { all as allServers } from "../data/serverStore.js";
-import { resolveResource } from "../../shared/resources.js";
+import { platform } from "../platform/index.js";
 import { getConfig } from "../config/configStore.js";
-
-const SAMPLE_SCRIPT = resolveResource("scripts/process-resource-sample.ps1");
 
 // Last successful reading, served to clients that connect between poll
 // ticks (mirrors latestStats in systemStats.js).
 export let latestServerStats = [];
 let latestServerStatsAt = 0;
-
-function runSampleScript() {
-	return new Promise((resolve, reject) => {
-		execFile(
-			"powershell",
-			["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SAMPLE_SCRIPT],
-			// Two CIM queries and a one-second pause; a busy or freshly started
-			// machine (a game server booting) can take well over 8s, so the limit
-			// sits just under the 15s poll interval instead.
-			{ windowsHide: true, timeout: 14000, maxBuffer: 10 * 1024 * 1024 },
-			(error, stdout) => {
-				if (error) return reject(error.killed ? new Error("the process sampler took longer than 14s") : error);
-				try {
-					resolve(JSON.parse(stdout));
-				} catch (e) {
-					reject(new Error(`Failed to parse process sample: ${e.message}`));
-				}
-			},
-		);
-	});
-}
 
 // Every Minecraft server here launches as a plain "java" (or a specific
 // JDK's java.exe) process running ServerPackCreator's generic
@@ -178,7 +155,7 @@ function getHeapInfo(pid) {
 }
 
 async function sampleServerResources() {
-	const processes = await runSampleScript();
+	const processes = await platform.sampleProcesses();
 
 	const stats = await Promise.all(
 		allServers().map(async (server) => {

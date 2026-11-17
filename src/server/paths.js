@@ -1,5 +1,6 @@
 import path from "node:path";
 import fs from "node:fs";
+import { platform } from "./platform/index.js";
 
 // Every writable path the server touches hangs off one root, handed down from
 // the Electron main process as GHP_DATA_DIR. This replaces the nine
@@ -9,7 +10,7 @@ import fs from "node:fs";
 // arbitrary and the app directory is a read-only asar archive.
 const FALLBACK_DATA_DIR = path.resolve(process.cwd(), "data");
 
-export const dataDir = process.env.GHP_DATA_DIR || FALLBACK_DATA_DIR;
+export const dataDir = process.env.GHP_DATA_DIR || platform.defaultDataDir() || FALLBACK_DATA_DIR;
 
 // Where secrets.json lives. The app hands down a hidden folder beside the data folder (GHP_SECRETS_DIR), so a copy or backup of
 // `data` doesn't carry the signing key, RCON passwords and cloud/Discord secrets with it. Without it (tests, a bare `node`

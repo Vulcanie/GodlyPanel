@@ -55,6 +55,10 @@ cwd = ""
 exe = "java"
 args = ["-Xmx{maxMemoryGB}G", "-jar", '{installDir}\server.jar', "--nogui"]
 
+[launch.linux]
+exe = "java"
+args = ["-Xmx{maxMemoryGB}G", "-jar", "{installDir}/server.jar", "--nogui"]
+
 [[config_file]]
 kind = "lines"
 path = "server.properties"
