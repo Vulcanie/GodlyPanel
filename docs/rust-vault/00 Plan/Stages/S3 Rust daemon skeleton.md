@@ -3,7 +3,7 @@ tags: [stage, rust]
 stage: S3
 size: L
 depends: [S0]
-status: in-progress
+status: done
 ---
 # S3 Rust daemon skeleton
 
