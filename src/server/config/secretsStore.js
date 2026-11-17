@@ -116,12 +116,43 @@ export async function initSecrets() {
 	// an install upgrading from an older version can be migrated across
 	// (see userStore.migrateFromSecrets), after which they're cleared. A
 	// fresh install has no account at all and is sent to the setup wizard.
-	if (!stored) await persist();
+	// Behind `godlyd` (ADR-010) the two processes share a key. Whichever starts first makes it; the other reads it.
+	let madeKey = false;
+	if (process.env.GP_TRUSTED_PROXY === "1" && !current.proxyKey) {
+		current.proxyKey = crypto.randomBytes(32).toString("hex");
+		madeKey = true;
+	}
+
+	if (!stored || madeKey) await persist();
 
 	return current;
 }
 
+function readProxyKeyFromDisk() {
+	try {
+		const raw = JSON.parse(fs.readFileSync(SECRETS_PATH, "utf8"));
+		return typeof raw?.proxyKey === "string" ? raw.proxyKey : "";
+	} catch {
+		return "";
+	}
+}
+
+/** The shared key with `godlyd`, as loaded. Empty when none has been made. */
+export const getProxyKey = () => (current && typeof current.proxyKey === "string" ? current.proxyKey : "");
+
+/** Read the shared key from disk again, in case `godlyd` made it after this process loaded its secrets. */
+export function reloadProxyKey() {
+	const fresh = readProxyKeyFromDisk();
+	if (fresh && current) current.proxyKey = fresh;
+	return fresh;
+}
+
 async function persist() {
+	// Don't overwrite a key `godlyd` wrote since this process loaded the file.
+	if (process.env.GP_TRUSTED_PROXY === "1" && current && !current.proxyKey) {
+		const fresh = readProxyKeyFromDisk();
+		if (fresh) current.proxyKey = fresh;
+	}
 	await writeJsonAtomic(SECRETS_PATH, current);
 	// Best-effort tightening; on NTFS this is advisory at best, but it costs
 	// nothing and signals intent.

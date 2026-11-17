@@ -22,9 +22,11 @@ let sessions = new Map();
 let dirty = false;
 let timer = null;
 
+// Behind `godlyd` (ADR-010) it owns sessions.json; this process's copy is only a stale in-memory view and must never be written back.
 const save = () =>
 	enqueue(async () => {
 		dirty = false;
+		if (process.env.GP_TRUSTED_PROXY === "1") return;
 		await writeJsonAtomic(FILE, { sessions: Object.fromEntries(sessions) });
 	});
 

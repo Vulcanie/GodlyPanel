@@ -3,6 +3,7 @@ import { getSecrets } from "../config/secretsStore.js";
 import { getById } from "../data/userStore.js";
 import { createSession, findSession, touchSession, revokeSession } from "../services/sessionStore.js";
 import { isKnownRole, permissionsFor } from "../data/roleStore.js";
+import { forwardedIdentity } from "./trustedProxy.js";
 
 const COOKIE_NAME = "gp_session";
 const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -91,6 +92,14 @@ export function endSession(req, res) {
  */
 export function attachUser(req, res, next) {
 	req.user = null;
+	// Behind `godlyd` (ADR-010): it has already signed the person in, and says so. Without a valid forwarded identity this falls
+	// through to the cookie, so the panel still works when reached directly.
+	const forwarded = forwardedIdentity(req);
+	if (forwarded) {
+		req.sid = forwarded.sid;
+		req.user = forwarded.user;
+		return next();
+	}
 	const token = readSessionCookie(req);
 	if (!token) return next();
 
