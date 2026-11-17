@@ -3,7 +3,7 @@ tags: [stage, rust]
 stage: S4
 size: XL
 depends: [S2, S3]
-status: planned
+status: in-progress
 ---
 # S4 Process engine
 
@@ -23,7 +23,7 @@ About 3,200 lines across `serverControl`, `serverLifecycle`, `serverState`, `ser
 | Wave | Work | Done when |
 |---|---|---|
 | 0 research (Haiku) | Which query protocol each pack uses; every Node caller of start/stop/status/RCON; SSE event types and payloads; the quirks behind `747fcf6`, `c93eb1f` and other process fixes; the fake-game tool's current behaviour | Notes in `01 Inventory`, gap list reviewed |
-| 1 `gp-games` | Pack loader, validators, argv/env/config rendering | Golden parity against all 89 packs |
+| 1 `gp-games` | Pack loader, validators, argv/env/config rendering; add `[poll]`/`[console]` pack tables and convert the 17 template-level games (RCON/gamedig) | Golden parity against all 87 packs and the 17 templates |
 | 2 `gp-platform` | Traits plus Windows and Linux impls, fake child for tests | Unit and OS-gated tests, no `unsafe` outside the crate |
 | 3 `gp-protocols` | RCON x2, telnet, A2S, Minecraft status; recorded-packet tests | Round-trip tests against fake servers |
 | 4 `gp-process` core | Registry, op locks, start/stop with the fake game, console capture | Lifecycle test file passes in-process |
@@ -49,4 +49,4 @@ Orphaned processes on cutover ([[Risk Register]] R-06), Windows quirks (hidden w
 - Query gaps are settled per game after wave 0, not all at once.
 
 ## Progress
-Nothing started. Plan written 2026-11-17.
+Plan accepted 2026-11-17 ([[ADR-012 Process ownership and handover]] accepted). Wave 0 (research) done: notes in `01 Inventory` (`S4 query protocols`, `S4 process callers and events`, `S4 process quirks and tests`). Findings: only 7 games use gamedig and 4 use RCON, all defined in `gameTemplates.js` rather than packs; the fake game needs slow-stop, leftover, locked-log and port-binding modes before the soak; ADR-012 supersedes the callers note on locks, intent and SSE.

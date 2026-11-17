@@ -1,6 +1,6 @@
 ---
 tags: [adr, rust, process]
-status: proposed
+status: accepted
 stage: S4
 ---
 # ADR-012 Process ownership and handover
