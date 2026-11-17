@@ -35,7 +35,8 @@ Dual-writer file conflicts, SSE ordering, JWT claim compatibility. [[Risk Regist
 - **Wave 1 (`acab226`)**: `gp-core` config/paths/error, `gp-store` atomic JSON + lock, `gp-api` LAN gate / same-origin / security headers.
 - **Wave 2**: streaming reverse proxy (SSE, upgrade tunnel, hop-by-hop stripping, 502 on backend down), static UI + SPA fallback, `router::build_app`, real `godlyd` entry point, `godlyctl version|config check`. 96 Rust tests green; fmt/clippy `-D warnings` clean.
 - Live smoke: Node on `GP_UPSTREAM`, `godlyd` in front. `/api/*` passes through with one set of security headers, cross-site POST gets 403, non-API paths hit the UI fallback.
-- **Remaining**: `gp-auth` (users, bcrypt, JWT, sessions, limiter), owned routes (auth, users, settings, activity, SSE hub, `GET /api/platform`), `godlyctl hash-password`, `GP_TARGET=rust` full-suite run, p99 proxy overhead benchmark.
+- **Wave 3a**: `gp-auth` library: bcrypt + password rules, login limiter, hand-rolled HS256 JWT (byte-identical to Node `jsonwebtoken`), cookie helpers, `users.json` and `sessions.json` stores (unknown fields preserved, Node-generated fixtures). Deviations: a damaged `sessions.json` or a `users.json` without a users list is an error rather than a silent reset. [[ADR-010 Trusted identity forwarding]] proposed for Node-proxied routes.
+- **Remaining**: owned routes (auth, users, settings, activity, SSE hub, `GET /api/platform`), `godlyctl hash-password`, `GP_TARGET=rust` full-suite run, p99 proxy overhead benchmark.
 
 ## Deviations / notes
 - New env var `GP_UPSTREAM` (default `127.0.0.1:8766`): where Node listens when `godlyd` owns the public port.
