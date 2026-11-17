@@ -1,10 +1,12 @@
 //! HTTP surface of the GodlyPanel daemon: middleware, reverse proxy to the Node app, static UI.
 
+pub mod identity;
 pub mod lan_only;
 pub mod proxy;
 pub mod router;
 pub mod same_origin;
 pub mod security_headers;
+pub mod state;
 pub mod static_ui;
 
 use std::future::Future;

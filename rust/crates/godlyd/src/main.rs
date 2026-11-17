@@ -3,13 +3,17 @@
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::process::ExitCode;
+use std::sync::Arc;
+use std::time::Duration;
 
 use gp_api::lan_only::LanPolicy;
 use gp_api::router::{build_app, AppConfig};
+use gp_api::state::AppState;
 use gp_core::config::Config;
 use gp_core::paths::DataDirs;
 
 const DEFAULT_UPSTREAM: &str = "127.0.0.1:8766";
+const SESSION_FLUSH_EVERY: Duration = Duration::from_secs(60);
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.trim().is_empty())
@@ -59,21 +63,38 @@ async fn run() -> Result<(), String> {
         extra_hosts: config.network.extra_allowed_hosts.clone(),
         own_hostnames: own_hostnames(),
     };
-    let app = build_app(AppConfig::with_policy(
-        upstream,
-        policy,
-        allowed_origins(),
-        dirs.ui_dir.clone(),
-    ));
+    let ui_dir = dirs.ui_dir.clone();
+    let state = Arc::new(AppState::open(dirs)?);
+    let app = build_app(
+        AppConfig::with_policy(upstream, policy, allowed_origins(), ui_dir)
+            .with_state(state.clone()),
+    );
 
     let addr = SocketAddr::new(ip, port);
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .map_err(|e| format!("cannot listen on {addr}: {e}"))?;
     tracing::info!(%addr, %upstream, "godlyd listening");
-    gp_api::serve(listener, app, shutdown())
-        .await
-        .map_err(|e| e.to_string())
+
+    let flusher = tokio::spawn(flush_sessions_every(state.clone(), SESSION_FLUSH_EVERY));
+    let served = gp_api::serve(listener, app, shutdown()).await;
+    flusher.abort();
+    if let Err(err) = state.sessions.flush() {
+        tracing::warn!(error = %err, "could not save sessions at shutdown");
+    }
+    served.map_err(|e| e.to_string())
+}
+
+/// Sign-in records note "last used" on every request; they are written out on a timer, not each time.
+async fn flush_sessions_every(state: Arc<AppState>, every: Duration) {
+    let mut tick = tokio::time::interval(every);
+    tick.tick().await;
+    loop {
+        tick.tick().await;
+        if let Err(err) = state.sessions.flush() {
+            tracing::warn!(error = %err, "could not save sessions");
+        }
+    }
 }
 
 #[tokio::main]

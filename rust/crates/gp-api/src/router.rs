@@ -8,10 +8,12 @@ use axum::middleware::{from_fn, from_fn_with_state};
 use axum::routing::any;
 use axum::Router;
 
+use crate::identity::attach_user;
 use crate::lan_only::{lan_only, LanPolicy, SharedLanPolicy};
 use crate::proxy::{proxy, ProxyState};
 use crate::same_origin::same_origin;
 use crate::security_headers::security_headers;
+use crate::state::AppState;
 use crate::static_ui::static_ui;
 
 /// Everything [`build_app`] needs.
@@ -24,9 +26,17 @@ pub struct AppConfig {
     pub allowed_origins: Vec<String>,
     /// A built UI directory, or `None` for the "not built" 503.
     pub ui_dir: Option<PathBuf>,
+    /// Accounts, sessions and keys. With it the daemon signs requests in and forwards the identity to Node (ADR-010).
+    pub state: Option<Arc<AppState>>,
 }
 
 impl AppConfig {
+    /// Adds the shared state, turning on sign-in and identity forwarding.
+    pub fn with_state(mut self, state: Arc<AppState>) -> AppConfig {
+        self.state = Some(state);
+        self
+    }
+
     /// Convenience for callers holding a plain policy.
     pub fn with_policy(
         upstream: SocketAddr,
@@ -39,6 +49,7 @@ impl AppConfig {
             lan_policy: Arc::new(RwLock::new(policy)),
             allowed_origins,
             ui_dir,
+            state: None,
         }
     }
 }
@@ -48,19 +59,25 @@ impl AppConfig {
 /// Order, outermost first: LAN gate, security headers, same-origin check, then routes. The security
 /// headers sit inside the LAN gate because the Node app gave LAN refusals none.
 pub fn build_app(config: AppConfig) -> Router {
-    let proxy_state = ProxyState::new(config.upstream);
+    let proxy_state = match &config.state {
+        Some(state) => ProxyState::with_identity(config.upstream, &state.secrets.proxy_key),
+        None => ProxyState::new(config.upstream),
+    };
     let api = Router::new()
         .route("/api", any(proxy))
         .route("/api/{*rest}", any(proxy))
         .with_state(proxy_state);
 
-    api.fallback_service(static_ui(config.ui_dir))
-        .layer(from_fn_with_state(
-            Arc::new(config.allowed_origins),
-            same_origin,
-        ))
-        .layer(from_fn(security_headers))
-        .layer(from_fn_with_state(config.lan_policy, lan_only))
+    let mut app = api.fallback_service(static_ui(config.ui_dir));
+    if let Some(state) = config.state {
+        app = app.layer(from_fn_with_state(state, attach_user));
+    }
+    app.layer(from_fn_with_state(
+        Arc::new(config.allowed_origins),
+        same_origin,
+    ))
+    .layer(from_fn(security_headers))
+    .layer(from_fn_with_state(config.lan_policy, lan_only))
 }
 
 #[cfg(test)]
@@ -115,6 +132,34 @@ mod tests {
         assert!(res.starts_with("HTTP/1.1 200"), "{res}");
         assert!(res.contains("from-node"));
         assert!(res.to_ascii_lowercase().contains("content-security-policy"));
+    }
+
+    #[tokio::test]
+    async fn with_state_the_app_forwards_no_identity_to_anonymous_callers() {
+        let dir = tempfile::tempdir().unwrap();
+        let dirs = gp_core::paths::DataDirs {
+            data_dir: dir.path().to_path_buf(),
+            secrets_dir: dir.path().join("secrets"),
+            ui_dir: None,
+        };
+        let state = Arc::new(AppState::open(dirs).unwrap());
+        let upstream = serve(Router::new().fallback(|req: axum::extract::Request| async move {
+            let h = req.headers();
+            format!(
+                "id={} key={}",
+                h.contains_key("x-gp-identity"),
+                h.contains_key("x-gp-proxy-key")
+            )
+        }))
+        .await;
+        let addr = serve(build_app(
+            AppConfig::with_policy(upstream, LanPolicy::default(), Vec::new(), None)
+                .with_state(state),
+        ))
+        .await;
+        let raw = "GET /api/x HTTP/1.1\r\nHost: localhost\r\nX-GP-Identity: {\"id\":\"x\"}\r\nConnection: close\r\n\r\n";
+        let res = request(addr, raw).await;
+        assert!(res.contains("id=false key=false"), "{res}");
     }
 
     #[tokio::test]

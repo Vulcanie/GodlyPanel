@@ -2,6 +2,7 @@
 
 pub mod limiter;
 pub mod password;
+pub mod secrets;
 pub mod sessions;
 pub mod token;
 pub mod users;

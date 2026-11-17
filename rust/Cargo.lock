@@ -291,11 +291,13 @@ name = "gp-api"
 version = "0.0.0"
 dependencies = [
  "axum",
+ "gp-auth",
  "gp-core",
  "gp-store",
  "http-body-util",
  "hyper",
  "hyper-util",
+ "serde",
  "serde_json",
  "tempfile",
  "tokio",

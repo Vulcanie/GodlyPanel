@@ -6,6 +6,7 @@
 //! hop-by-hop headers are stripped on each side.
 
 use std::net::SocketAddr;
+use std::sync::Arc;
 use std::time::Duration;
 
 use axum::body::Body;
@@ -17,10 +18,14 @@ use hyper_util::client::legacy::connect::HttpConnector;
 use hyper_util::client::legacy::Client;
 use hyper_util::rt::{TokioExecutor, TokioIo};
 
+use crate::identity::Auth;
+
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const POOL_IDLE_TIMEOUT: Duration = Duration::from_secs(90);
 const X_FORWARDED_FOR: &str = "x-forwarded-for";
 const X_FORWARDED_PROTO: &str = "x-forwarded-proto";
+const IDENTITY_HEADER: &str = "x-gp-identity";
+const KEY_HEADER: &str = "x-gp-proxy-key";
 const UNREACHABLE_BODY: &str = r#"{"error":"The panel backend is not reachable."}"#;
 
 /// Shared state for [`proxy`]: the upstream address and a pooled HTTP/1 client.
@@ -28,17 +33,32 @@ const UNREACHABLE_BODY: &str = r#"{"error":"The panel backend is not reachable."
 pub struct ProxyState {
     upstream: SocketAddr,
     client: Client<HttpConnector, Body>,
+    /// With a key set, the proxy speaks ADR-010: it forwards the signed-in identity and hides the sign-in cookie.
+    proxy_key: Option<Arc<str>>,
 }
 
 impl ProxyState {
-    /// Creates a proxy state that forwards requests to `upstream`.
+    /// Creates a proxy state that forwards requests to `upstream`, without identity forwarding.
     pub fn new(upstream: SocketAddr) -> ProxyState {
         let mut connector = HttpConnector::new();
         connector.set_connect_timeout(Some(CONNECT_TIMEOUT));
         let client = Client::builder(TokioExecutor::new())
             .pool_idle_timeout(POOL_IDLE_TIMEOUT)
             .build(connector);
-        ProxyState { upstream, client }
+        ProxyState {
+            upstream,
+            client,
+            proxy_key: None,
+        }
+    }
+
+    /// Like [`ProxyState::new`], and forwards the identity the daemon resolved (ADR-010), proven by `proxy_key`.
+    pub fn with_identity(upstream: SocketAddr, proxy_key: &str) -> ProxyState {
+        let mut state = ProxyState::new(upstream);
+        if !proxy_key.is_empty() {
+            state.proxy_key = Some(Arc::from(proxy_key));
+        }
+        state
     }
 }
 
@@ -75,6 +95,20 @@ pub async fn proxy(
     parts.uri = uri;
     parts.version = Version::HTTP_11;
     strip_hop_by_hop(&mut parts.headers, is_upgrade);
+    strip_identity_headers(&mut parts.headers);
+    if let Some(key) = &state.proxy_key {
+        strip_session_cookie(&mut parts.headers);
+        let identity = parts.extensions.get::<Auth>().and_then(|a| a.0.as_ref());
+        if let Some(identity) = identity {
+            if let (Ok(id), Ok(key)) = (
+                HeaderValue::from_str(&identity.header_json().to_string()),
+                HeaderValue::from_str(key),
+            ) {
+                parts.headers.insert(IDENTITY_HEADER, id);
+                parts.headers.insert(KEY_HEADER, key);
+            }
+        }
+    }
     if is_upgrade {
         parts
             .headers
@@ -186,6 +220,47 @@ fn strip_hop_by_hop(headers: &mut HeaderMap, keep_upgrade: bool) {
     }
     if !keep_upgrade {
         headers.remove(header::UPGRADE);
+    }
+}
+
+/// Drops every `x-gp-*` header a client sent, so none can pass for ours.
+fn strip_identity_headers(headers: &mut HeaderMap) {
+    let names: Vec<HeaderName> = headers
+        .keys()
+        .filter(|n| n.as_str().starts_with("x-gp-"))
+        .cloned()
+        .collect();
+    for name in names {
+        headers.remove(name);
+    }
+}
+
+/// Removes the `gp_session` cookie from `Cookie` headers and keeps the others (ADR-010 addendum).
+fn strip_session_cookie(headers: &mut HeaderMap) {
+    let lines: Vec<String> = headers
+        .get_all(header::COOKIE)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .map(str::to_owned)
+        .collect();
+    if lines.is_empty() {
+        return;
+    }
+    headers.remove(header::COOKIE);
+    let kept: Vec<&str> = lines
+        .iter()
+        .flat_map(|line| line.split(';'))
+        .map(str::trim)
+        .filter(|pair| {
+            !pair.is_empty()
+                && pair.split('=').next().map(str::trim) != Some(gp_auth::token::COOKIE_NAME)
+        })
+        .collect();
+    if kept.is_empty() {
+        return;
+    }
+    if let Ok(value) = HeaderValue::from_str(&kept.join("; ")) {
+        headers.insert(header::COOKIE, value);
     }
 }
 
@@ -322,6 +397,118 @@ mod tests {
             body,
             &b"/api/state?verbose=1\npanel.test:7000\n10.0.0.9, 127.0.0.1\nhttp"[..]
         );
+    }
+
+    async fn serve_identity_proxy(
+        upstream: SocketAddr,
+        who: Option<crate::identity::Identity>,
+    ) -> SocketAddr {
+        let (listener, addr) = bind().await;
+        let app = Router::new()
+            .fallback(proxy)
+            .with_state(ProxyState::with_identity(upstream, "the-key"))
+            .layer(axum::middleware::from_fn(
+                move |mut req: Request, next: axum::middleware::Next| {
+                    let who = who.clone();
+                    async move {
+                        req.extensions_mut().insert(Auth(who));
+                        next.run(req).await
+                    }
+                },
+            ));
+        tokio::spawn(async move {
+            axum::serve(
+                listener,
+                app.into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .await
+            .ok();
+        });
+        addr
+    }
+
+    /// Echoes the identity, key and cookie headers the upstream saw.
+    async fn echo_upstream() -> SocketAddr {
+        serve_upstream(Router::new().fallback(|req: Request| async move {
+            let get = |n: &str| {
+                req.headers()
+                    .get(n)
+                    .and_then(|v| v.to_str().ok())
+                    .unwrap_or("-")
+                    .to_owned()
+            };
+            format!(
+                "{}\n{}\n{}\n{}",
+                get("x-gp-identity"),
+                get("x-gp-proxy-key"),
+                get("x-gp-other"),
+                get("cookie")
+            )
+        }))
+        .await
+    }
+
+    fn ann() -> crate::identity::Identity {
+        crate::identity::Identity {
+            id: "u1".into(),
+            username: "ann".into(),
+            role: "admin".into(),
+            servers: None,
+            server_roles: None,
+            sid: "s1".into(),
+        }
+    }
+
+    #[tokio::test]
+    async fn spoofed_identity_headers_are_removed_and_none_is_added_when_anonymous() {
+        let proxy_addr = serve_identity_proxy(echo_upstream().await, None).await;
+        let raw = send(
+            proxy_addr,
+            "GET /x HTTP/1.1\r\nHost: p\r\nX-GP-Identity: {\"id\":\"1\"}\r\nX-GP-Proxy-Key: the-key\r\nX-GP-Other: 1\r\nConnection: close\r\n\r\n",
+            b"",
+        )
+        .await;
+        let (_, body) = split(&raw);
+        assert_eq!(String::from_utf8_lossy(body), "-\n-\n-\n-");
+    }
+
+    #[tokio::test]
+    async fn signed_in_identity_and_key_are_added() {
+        let proxy_addr = serve_identity_proxy(echo_upstream().await, Some(ann())).await;
+        let raw = send(
+            proxy_addr,
+            "GET /x HTTP/1.1\r\nHost: p\r\nX-GP-Identity: spoof\r\nConnection: close\r\n\r\n",
+            b"",
+        )
+        .await;
+        let (_, body) = split(&raw);
+        let text = String::from_utf8_lossy(body).into_owned();
+        let mut lines = text.lines();
+        let ident: serde_json::Value = serde_json::from_str(lines.next().unwrap()).unwrap();
+        assert_eq!(ident["username"], "ann");
+        assert_eq!(ident["sid"], "s1");
+        assert_eq!(lines.next(), Some("the-key"));
+    }
+
+    #[tokio::test]
+    async fn the_session_cookie_is_hidden_and_other_cookies_kept() {
+        let proxy_addr = serve_identity_proxy(echo_upstream().await, Some(ann())).await;
+        let raw = send(
+            proxy_addr,
+            "GET /x HTTP/1.1\r\nHost: p\r\nCookie: a=1; gp_session=tok; b=2\r\nConnection: close\r\n\r\n",
+            b"",
+        )
+        .await;
+        let (_, body) = split(&raw);
+        assert!(String::from_utf8_lossy(body).ends_with("\na=1; b=2"));
+        let raw = send(
+            proxy_addr,
+            "GET /x HTTP/1.1\r\nHost: p\r\nCookie: gp_session=tok\r\nConnection: close\r\n\r\n",
+            b"",
+        )
+        .await;
+        let (_, body) = split(&raw);
+        assert!(String::from_utf8_lossy(body).ends_with("\n-"));
     }
 
     #[tokio::test]

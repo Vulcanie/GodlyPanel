@@ -216,9 +216,14 @@ fn hex_value(byte: u8) -> Option<u8> {
 /// `HttpOnly`, `Secure` when `secure`, and `SameSite=Strict`. The token is written unencoded, which is safe because a JWT
 /// is only base64url characters and dots.
 pub fn set_cookie(token: &str, secure: bool, now_ms: i64) -> String {
-    let expires_secs = now_ms.div_euclid(1000).saturating_add(TOKEN_TTL_SECONDS);
+    set_cookie_for(token, secure, now_ms, TOKEN_TTL_SECONDS)
+}
+
+/// Like [`set_cookie`], with a lifetime of `max_age_secs` instead of seven days (a re-issued older sign-in keeps the time it had left).
+pub fn set_cookie_for(token: &str, secure: bool, now_ms: i64, max_age_secs: i64) -> String {
+    let expires_secs = now_ms.div_euclid(1000).saturating_add(max_age_secs);
     let mut cookie = format!(
-        "{COOKIE_NAME}={token}; Max-Age={TOKEN_TTL_SECONDS}; Path=/; Expires={}; HttpOnly",
+        "{COOKIE_NAME}={token}; Max-Age={max_age_secs}; Path=/; Expires={}; HttpOnly",
         http_date(expires_secs)
     );
     if secure {
@@ -545,6 +550,15 @@ mod tests {
         let got = set_cookie(NODE_TOKEN, true, NOW * 1000);
         let expected = format!(
             "gp_session={NODE_TOKEN}; Max-Age=604800; Path=/; Expires=Tue, 21 Nov 2023 22:15:00 GMT; HttpOnly; Secure; SameSite=Strict"
+        );
+        assert_eq!(got, expected);
+    }
+
+    #[test]
+    fn set_cookie_for_uses_the_given_lifetime() {
+        let got = set_cookie_for(NODE_TOKEN, false, NOW * 1000, 120);
+        let expected = format!(
+            "gp_session={NODE_TOKEN}; Max-Age=120; Path=/; Expires=Tue, 14 Nov 2023 22:17:00 GMT; HttpOnly; SameSite=Strict"
         );
         assert_eq!(got, expected);
     }
