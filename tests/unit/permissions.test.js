@@ -24,12 +24,24 @@ const OLD = [
 	"schedules.view",
 	"metrics.view",
 ];
-const NEW = ["files.view", "files.edit", "files.delete", "mods.manage", "servers.migrate", "roles.manage"];
+const NEW = [
+	"files.view",
+	"files.edit",
+	"files.delete",
+	"mods.manage",
+	"servers.migrate",
+	"roles.manage",
+	"backup.restore",
+	"backup.delete",
+	"backup.settings",
+	"schedules.manage",
+	"server.options",
+];
 
 const user = (role, extra = {}) => ({ username: "u", role, ...extra });
 
 describe("the permission table", () => {
-	it("keeps the 11 old names and adds the 6 new ones in order", () => {
+	it("keeps the 11 old names and adds the 11 new ones in order", () => {
 		assert.deepEqual(PERMISSIONS, [...OLD, ...NEW]);
 	});
 

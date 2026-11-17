@@ -20,6 +20,11 @@ export const PERMISSIONS = [
 	"mods.manage", // install, update and remove mods
 	"servers.migrate", // move a server to another folder or machine
 	"roles.manage", // create, change and remove roles
+	"backup.restore", // restore a backup over a server's files, or fetch one back from an offsite destination
+	"backup.delete", // delete backups
+	"backup.settings", // change backup settings and offsite destinations
+	"schedules.manage", // create, change and remove schedules
+	"server.options", // change a server's launch options
 ];
 
 // What a moderator could do before roles became data. The built-in moderator role gets exactly these, so existing moderators
@@ -40,8 +45,8 @@ export const MODERATOR_PERMISSIONS = [
 
 // Groups for showing permissions together in the role editor. Each permission is in exactly one group.
 export const PERMISSION_GROUPS = {
-	control: ["server.control", "server.console", "server.update"],
-	backups: ["server.backup"],
+	control: ["server.control", "server.console", "server.update", "server.options", "schedules.manage"],
+	backups: ["server.backup", "backup.restore", "backup.delete", "backup.settings"],
 	monitoring: ["server.logs", "server.players", "activity.view", "schedules.view", "metrics.view"],
 	players: ["players.kick", "players.ban"],
 	files: ["files.view", "files.edit", "files.delete"],

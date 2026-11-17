@@ -22,6 +22,11 @@ export const PERMISSION_LABELS = {
 	"mods.manage": "Manage mods",
 	"servers.migrate": "Move servers",
 	"roles.manage": "Create and edit roles",
+	"backup.restore": "Restore backups",
+	"backup.delete": "Delete backups",
+	"backup.settings": "Change backup settings",
+	"schedules.manage": "Manage schedules",
+	"server.options": "Change server options",
 };
 
 export const GROUP_LABELS = {

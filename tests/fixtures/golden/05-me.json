@@ -38,7 +38,12 @@
 					"files.delete",
 					"mods.manage",
 					"servers.migrate",
-					"roles.manage"
+					"roles.manage",
+					"backup.restore",
+					"backup.delete",
+					"backup.settings",
+					"schedules.manage",
+					"server.options"
 				],
 				"serverPermissions": {},
 				"roleName": "Administrator"

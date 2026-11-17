@@ -42,6 +42,11 @@ const ALL_PERMISSIONS = [
 	"mods.manage",
 	"servers.migrate",
 	"roles.manage",
+	"backup.restore",
+	"backup.delete",
+	"backup.settings",
+	"schedules.manage",
+	"server.options",
 ];
 
 const GROUPS = {
@@ -55,7 +60,7 @@ const GROUPS = {
 };
 
 describe("PERMISSION_LABELS and permissionLabel", () => {
-	it("has a plain-English label for each of the 17 permissions", () => {
+	it("has a plain-English label for each of the 22 permissions", () => {
 		expect(Object.keys(PERMISSION_LABELS).sort()).toEqual([...ALL_PERMISSIONS].sort());
 		expect(PERMISSION_LABELS["server.control"]).toBe("Start, stop and restart");
 		expect(PERMISSION_LABELS["roles.manage"]).toBe("Create and edit roles");

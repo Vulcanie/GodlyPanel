@@ -40,4 +40,4 @@ Dual-writer file conflicts, SSE ordering, JWT claim compatibility. [[Risk Regist
 ## Deviations / notes
 - New env var `GP_UPSTREAM` (default `127.0.0.1:8766`): where Node listens when `godlyd` owns the public port.
 - `godlyd` has no built-in UI dir default (Node used `<repo>/ui/build`). Set `GHP_UI_DIR` until packaging in S9 decides the layout.
-- **Open decision**: route guards reference five permission names missing from the catalog (`backup.restore`, `backup.delete`, `backup.settings`, `schedules.manage`, `server.options`), so those routes are admin-only today. Port as-is or add them to the catalog?
+- **Resolved**: the five permission names (`backup.restore`, `backup.delete`, `backup.settings`, `schedules.manage`, `server.options`) were added to the Node catalog (admin-only by default; not in the moderator set). The Rust port uses the same 22-name catalog.
