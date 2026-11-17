@@ -1,0 +1,139 @@
+//! Assembles the daemon's HTTP app: the middleware stack, the `/api` proxy and the static UI.
+
+use std::net::SocketAddr;
+use std::path::PathBuf;
+use std::sync::{Arc, RwLock};
+
+use axum::middleware::{from_fn, from_fn_with_state};
+use axum::routing::any;
+use axum::Router;
+
+use crate::lan_only::{lan_only, LanPolicy, SharedLanPolicy};
+use crate::proxy::{proxy, ProxyState};
+use crate::same_origin::same_origin;
+use crate::security_headers::security_headers;
+use crate::static_ui::static_ui;
+
+/// Everything [`build_app`] needs.
+pub struct AppConfig {
+    /// The Node backend that receives every `/api` request the daemon does not own.
+    pub upstream: SocketAddr,
+    /// Live LAN gate policy.
+    pub lan_policy: SharedLanPolicy,
+    /// Extra origins accepted by the same-origin check (`GHP_ALLOW_ORIGINS`).
+    pub allowed_origins: Vec<String>,
+    /// A built UI directory, or `None` for the "not built" 503.
+    pub ui_dir: Option<PathBuf>,
+}
+
+impl AppConfig {
+    /// Convenience for callers holding a plain policy.
+    pub fn with_policy(
+        upstream: SocketAddr,
+        policy: LanPolicy,
+        allowed_origins: Vec<String>,
+        ui_dir: Option<PathBuf>,
+    ) -> AppConfig {
+        AppConfig {
+            upstream,
+            lan_policy: Arc::new(RwLock::new(policy)),
+            allowed_origins,
+            ui_dir,
+        }
+    }
+}
+
+/// Builds the app. Serve it with `into_make_service_with_connect_info::<SocketAddr>()`.
+///
+/// Order, outermost first: LAN gate, security headers, same-origin check, then routes. The security
+/// headers sit inside the LAN gate because the Node app gave LAN refusals none.
+pub fn build_app(config: AppConfig) -> Router {
+    let proxy_state = ProxyState::new(config.upstream);
+    let api = Router::new()
+        .route("/api", any(proxy))
+        .route("/api/{*rest}", any(proxy))
+        .with_state(proxy_state);
+
+    api.fallback_service(static_ui(config.ui_dir))
+        .layer(from_fn_with_state(
+            Arc::new(config.allowed_origins),
+            same_origin,
+        ))
+        .layer(from_fn(security_headers))
+        .layer(from_fn_with_state(config.lan_policy, lan_only))
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::expect_used)]
+
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::{TcpListener, TcpStream};
+
+    async fn serve(app: Router) -> SocketAddr {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            axum::serve(
+                listener,
+                app.into_make_service_with_connect_info::<SocketAddr>(),
+            )
+            .await
+            .ok();
+        });
+        addr
+    }
+
+    async fn request(addr: SocketAddr, raw: &str) -> String {
+        let mut stream = TcpStream::connect(addr).await.unwrap();
+        stream.write_all(raw.as_bytes()).await.unwrap();
+        let mut out = Vec::new();
+        stream.read_to_end(&mut out).await.unwrap();
+        String::from_utf8_lossy(&out).into_owned()
+    }
+
+    async fn app(policy: LanPolicy, ui: Option<PathBuf>) -> SocketAddr {
+        let upstream = serve(Router::new().fallback(|| async { "from-node" })).await;
+        serve(build_app(AppConfig::with_policy(
+            upstream,
+            policy,
+            Vec::new(),
+            ui,
+        )))
+        .await
+    }
+
+    fn get(path: &str) -> String {
+        format!("GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+    }
+
+    #[tokio::test]
+    async fn api_goes_to_the_proxy_with_security_headers() {
+        let addr = app(LanPolicy::default(), None).await;
+        let res = request(addr, &get("/api/anything")).await;
+        assert!(res.starts_with("HTTP/1.1 200"), "{res}");
+        assert!(res.contains("from-node"));
+        assert!(res.to_ascii_lowercase().contains("content-security-policy"));
+    }
+
+    #[tokio::test]
+    async fn cross_site_write_is_refused() {
+        let addr = app(LanPolicy::default(), None).await;
+        let raw = "POST /api/x HTTP/1.1\r\nHost: localhost\r\nSec-Fetch-Site: cross-site\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+        let res = request(addr, raw).await;
+        assert!(res.starts_with("HTTP/1.1 403"), "{res}");
+    }
+
+    #[tokio::test]
+    async fn non_api_paths_get_the_ui_fallback() {
+        let addr = app(LanPolicy::default(), None).await;
+        let res = request(addr, &get("/dashboard")).await;
+        assert!(res.starts_with("HTTP/1.1 503"), "{res}");
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("index.html"), "<html>ui</html>").unwrap();
+        let addr = app(LanPolicy::default(), Some(dir.path().to_path_buf())).await;
+        let res = request(addr, &get("/dashboard")).await;
+        assert!(res.starts_with("HTTP/1.1 200") && res.contains("<html>ui</html>"));
+    }
+}

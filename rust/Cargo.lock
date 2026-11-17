@@ -166,6 +166,7 @@ dependencies = [
  "gp-core",
  "gp-store",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

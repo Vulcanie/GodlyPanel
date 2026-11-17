@@ -1,5 +1,89 @@
-//! `godlyd`: the GodlyPanel daemon. Stage S0 only proves the workspace builds.
+//! The GodlyPanel daemon. Serves the public port, owns the routes ported to Rust and
+//! reverse-proxies the rest to the Node app (`GP_UPSTREAM`, default `127.0.0.1:8766`).
 
-fn main() {
-    println!("godlyd {}", gp_core::VERSION);
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::process::ExitCode;
+
+use gp_api::lan_only::LanPolicy;
+use gp_api::router::{build_app, AppConfig};
+use gp_core::config::Config;
+use gp_core::paths::DataDirs;
+
+const DEFAULT_UPSTREAM: &str = "127.0.0.1:8766";
+
+fn env(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+}
+
+fn own_hostnames() -> Vec<String> {
+    ["COMPUTERNAME", "HOSTNAME"]
+        .iter()
+        .filter_map(|n| env(n))
+        .collect()
+}
+
+fn allowed_origins() -> Vec<String> {
+    env("GHP_ALLOW_ORIGINS")
+        .map(|raw| {
+            raw.split(',')
+                .map(|s| s.trim().trim_end_matches('/').to_string())
+                .filter(|s| !s.is_empty())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+async fn shutdown() {
+    let _ = tokio::signal::ctrl_c().await;
+}
+
+async fn run() -> Result<(), String> {
+    let dirs = DataDirs::from_env();
+    let config = Config::load(&dirs.config_path()).map_err(|e| e.to_string())?;
+    let port = config.effective_port(env("GHP_PORT").as_deref());
+    let ip = if config.http.bind_all {
+        IpAddr::V4(Ipv4Addr::UNSPECIFIED)
+    } else {
+        IpAddr::V4(Ipv4Addr::LOCALHOST)
+    };
+    let upstream: SocketAddr = env("GP_UPSTREAM")
+        .unwrap_or_else(|| DEFAULT_UPSTREAM.to_string())
+        .parse()
+        .map_err(|e| format!("GP_UPSTREAM is not a host:port address: {e}"))?;
+
+    let policy = LanPolicy {
+        allow_cgnat: config.network.allow_cgnat,
+        allow_link_local: config.network.allow_link_local,
+        extra_cidrs: config.network.extra_allowed_cidrs.clone(),
+        extra_ips: config.network.extra_allowed_ips.clone(),
+        extra_hosts: config.network.extra_allowed_hosts.clone(),
+        own_hostnames: own_hostnames(),
+    };
+    let app = build_app(AppConfig::with_policy(
+        upstream,
+        policy,
+        allowed_origins(),
+        dirs.ui_dir.clone(),
+    ));
+
+    let addr = SocketAddr::new(ip, port);
+    let listener = tokio::net::TcpListener::bind(addr)
+        .await
+        .map_err(|e| format!("cannot listen on {addr}: {e}"))?;
+    tracing::info!(%addr, %upstream, "godlyd listening");
+    gp_api::serve(listener, app, shutdown())
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    tracing_subscriber::fmt().init();
+    match run().await {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(msg) => {
+            tracing::error!("{msg}");
+            ExitCode::FAILURE
+        }
+    }
 }
