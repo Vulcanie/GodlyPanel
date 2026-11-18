@@ -13,7 +13,7 @@ status: in-progress
 About 3,200 lines across `serverControl`, `serverLifecycle`, `serverState`, `serverOps`, `serverProcesses`, `processRegistry`/`processCheck`, `windowlessLauncher`, `directLaunch`, `launchCapture`, `serverWindows`, `crashWatcher`/`crashPolicy`, `pollingService`, `gameCommands`/`commandScope`, `playerTracker`, `metricsSampler`, `serverResourceStats`, `rconClient`/`telnetClient`, `portCheck`, `batchLaunch`, `logService`, plus `sseHub`. Two launch paths: pack-driven direct launch, and a legacy start script (`.bat` through hidden PowerShell on Windows). Routes: `control.js`, `serverWindowRoutes.js` and the status, console, players, metrics and logs routes in `operations.js`. No Rust crates exist for any of it yet.
 
 ## Scope
-- `gp-games`: pack loader, field validation, port allocation, argv builder, config-file renderer, optional Lua hook. Parity-tested against the JS pack output.
+- `gp-games`: runtime profiles (`games/runtime/profiles.toml`) and the `Launch` recipe a server entry carries. Pack rendering (fields, argv, config files) is creation-time work and moves in S5; start-time only needs the saved `launch`.
 - `gp-platform`: Windows (windows-sys) and Linux (nix) implementations, the only crate allowed `unsafe`: detached spawn, alive-by-pid-and-start-time, process listing, graceful close, kill tree, priority, resource sampling, port probe.
 - `gp-protocols`: Source RCON, Minecraft RCON, telnet, A2S and Minecraft status queries, player list parsing; gap list against `gamedig`.
 - `gp-process`: pid registry, state machine (stopped/starting/running/stopping/crashed), op locks, start/stop/restart/kill, crash policy and auto-restart, auto-start, console log capture and tail, status polling, resource stats, adoption.
@@ -23,7 +23,7 @@ About 3,200 lines across `serverControl`, `serverLifecycle`, `serverState`, `ser
 | Wave | Work | Done when |
 |---|---|---|
 | 0 research (Haiku) | Which query protocol each pack uses; every Node caller of start/stop/status/RCON; SSE event types and payloads; the quirks behind `747fcf6`, `c93eb1f` and other process fixes; the fake-game tool's current behaviour | Notes in `01 Inventory`, gap list reviewed |
-| 1 `gp-games` | Pack loader, validators, argv/env/config rendering; add `[poll]`/`[console]` pack tables and convert the 17 template-level games (RCON/gamedig) | Golden parity against all 87 packs and the 17 templates |
+| 1 `gp-games` | Runtime profiles as data (replaces the type switches in `gameCommands`, `pollingService`, `rconClient`, `serverControl`) plus `Launch`; Node parity test | Done: profiles.toml, `runtimeProfiles.test.js` (14), Rust crate (8 tests) |
 | 2 `gp-platform` | Traits plus Windows and Linux impls, fake child for tests | Unit and OS-gated tests, no `unsafe` outside the crate |
 | 3 `gp-protocols` | RCON x2, telnet, A2S, Minecraft status; recorded-packet tests | Round-trip tests against fake servers |
 | 4 `gp-process` core | Registry, op locks, start/stop with the fake game, console capture | Lifecycle test file passes in-process |

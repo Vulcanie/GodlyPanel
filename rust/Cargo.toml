@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/gp-core", "crates/gp-store", "crates/gp-auth", "crates/gp-api", "crates/godlyd", "crates/godlyctl"]
+members = ["crates/gp-core", "crates/gp-store", "crates/gp-auth", "crates/gp-games", "crates/gp-api", "crates/godlyd", "crates/godlyctl"]
 
 [workspace.package]
 version = "0.0.0"
@@ -13,6 +13,7 @@ publish = false
 gp-core = { path = "crates/gp-core" }
 gp-store = { path = "crates/gp-store" }
 gp-auth = { path = "crates/gp-auth" }
+gp-games = { path = "crates/gp-games" }
 gp-api = { path = "crates/gp-api" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }

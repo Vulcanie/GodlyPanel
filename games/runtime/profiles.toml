@@ -1,0 +1,71 @@
+# Runtime profiles: what the panel does with a game that is running, keyed by the server entry's `type`.
+#
+# Packs describe how a game is created and launched. A few games also need console commands, a player-list format or a longer stop
+# time, and the Node code kept those in switch statements (gameCommands.js, pollingService.js, rconClient.js, serverControl.js).
+# This file is that knowledge as data, so the Rust process engine reads data and never the JS. tests/unit/runtimeProfiles.test.js
+# keeps it equal to the JS until the JS is removed in S9. See docs/game-packs/runtime-profiles.md.
+#
+# A type with no [[game]] entry gets [default]. `type` strings are the entry's exact value (the Palworld one really is "Palword").
+schema = 1
+
+[default]
+stop_command = "DoExit"        # sent over RCON to shut the server down cleanly
+stop_grace_secs = 15           # how long a closing server gets before it is forced
+rcon_dialect = "source"        # "source" matches replies by request id; "sequential" takes the next reply as the answer
+players_command = "ListPlayers"
+players_parse = "numbered"     # "numbered" (ARK: `0. Name, id`), "dash" (Zomboid: `-name`), "json_display_name" (Rust)
+
+[[game]]
+type = "ark"
+save = "saveworld"
+broadcast = "serverchat {message}"
+
+[[game]]
+type = "minecraft"
+save = "save-all flush"
+save_pause_off = "save-off"    # a live backup turns saving off while it copies and must turn it back on, even if the copy fails
+save_pause_on = "save-on"
+broadcast = "say {message}"
+stop_command = "stop"
+
+[[game]]
+type = "conan"                 # Conan's RCON has no save command; Shutdown saves as it exits
+broadcast = "broadcast {message}"
+stop_command = "Shutdown"
+rcon_dialect = "sequential"    # replies carry the wrong request id (one less than sent)
+
+[[game]]
+type = "Palword"
+save = "Save"
+broadcast = "Broadcast {message}"
+rcon_dialect = "sequential"
+
+[[game]]
+type = "rust"
+save = "server.save"
+broadcast = "say {message}"
+stop_command = "quit"
+players_command = "playerlist"
+players_parse = "json_display_name"
+no_reply = '^say '             # commands matching this get no answer, so waiting for one only times out
+
+[[game]]
+type = "zomboid"
+save = "save"
+broadcast = 'servermsg "{message}"'
+broadcast_quotes = "apostrophe" # double quotes in the message become single quotes
+stop_command = "quit"
+players_command = "players"
+players_parse = "dash"
+
+[[game]]
+type = "valheim"
+names_from_log = true          # the query counts players but names none; the server log has the names
+
+[[game]]
+type = "satisfactory"
+stop_grace_secs = 30           # saves the whole world on the way out
+
+[[game]]
+type = "scum"
+stop_grace_secs = 30
