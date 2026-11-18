@@ -1,0 +1,22 @@
+[package]
+name = "gp-bundle"
+description = "Server bundles (.gpserver): export and import."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gp-archive.workspace = true
+serde_json.workspace = true
+# Same version and features as gp-archive, so the lock file gains no new package.
+zip = { version = "2", default-features = false, features = ["deflate"] }
+# Random passwords for imported servers. 0.2 is already in the lock file.
+getrandom = "0.2"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

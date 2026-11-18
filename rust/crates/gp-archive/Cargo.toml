@@ -1,0 +1,21 @@
+[package]
+name = "gp-archive"
+description = "Reading and writing zip and tar archives with every entry checked before anything is written."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+zip = { version = "2", default-features = false, features = ["deflate"] }
+tar = { version = "0.4", default-features = false }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+ruzstd = { version = "0.8", default-features = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

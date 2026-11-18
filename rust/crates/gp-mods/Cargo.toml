@@ -1,0 +1,33 @@
+[package]
+name = "gp-mods"
+description = "Mod sources, the installer and modpacks."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Mirrors gp-net: HTTPS needs rustls, whose crypto library compiles C. A machine without a cross compiler checks with --no-default-features.
+default = ["tls"]
+tls = ["gp-net/tls"]
+
+[dependencies]
+gp-fs.workspace = true
+gp-archive.workspace = true
+gp-net = { path = "../gp-net", default-features = false }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+url = "2"
+futures-util = "0.3"
+
+[dev-dependencies]
+tempfile.workspace = true
+axum.workspace = true
+sha1 = "0.10"
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "time", "fs", "sync"] }
+
+[lints]
+workspace = true

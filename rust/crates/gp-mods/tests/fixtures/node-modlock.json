@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "mods": [
+    {
+      "id": "modrinth:sodium",
+      "source": "modrinth",
+      "ref": "sodium",
+      "version": "0.5.8",
+      "side": "both",
+      "names": [
+        "sodium-0.5.8.jar"
+      ],
+      "files": [
+        {
+          "path": "sodium-0.5.8.jar",
+          "sha256": "77aa0599564b610a352a022924991e6af6e36c4eeb08ef07e82030a73cdb9ba3"
+        }
+      ],
+      "dependencyOf": [],
+      "installedAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "modrinth:fabric-api",
+      "source": "modrinth",
+      "ref": "fabric-api",
+      "version": "0.90.0",
+      "side": "both",
+      "names": [
+        "fabric-api-0.90.0.jar"
+      ],
+      "files": [
+        {
+          "path": "fabric-api-0.90.0.jar",
+          "sha256": "f23f3e0dd21fd58212b150a01c843d9ae6423d2e7d6980ce4926c5d2592edeb3"
+        }
+      ],
+      "dependencyOf": [
+        "modrinth:sodium"
+      ],
+      "installedAt": "2024-01-01T00:00:00.000Z"
+    }
+  ]
+}

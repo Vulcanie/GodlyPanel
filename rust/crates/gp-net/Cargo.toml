@@ -1,0 +1,31 @@
+[package]
+name = "gp-net"
+description = "The one guarded HTTPS client: no automatic redirects, checked addresses, size caps, checksums, backoff."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# HTTPS needs rustls, whose crypto library (ring) compiles C: a machine with no cross compiler can check the Linux build with --no-default-features.
+default = ["tls"]
+tls = ["reqwest/rustls-tls"]
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = [] }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.10"
+sha1 = "0.10"
+md-5 = "0.10"
+
+[dev-dependencies]
+tempfile.workspace = true
+axum = { workspace = true }
+futures-util = "0.3"
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util", "time", "fs", "sync"] }
+
+[lints]
+workspace = true

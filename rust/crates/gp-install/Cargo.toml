@@ -1,0 +1,46 @@
+[package]
+name = "gp-install"
+description = "Getting a game server onto disk: the servers.json writer, SteamCMD, build tracking, creation and update flows."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# HTTPS (SteamCMD bootstrap download) needs gp-net's rustls stack. A machine with no C cross compiler can check the
+# rest with --no-default-features; the download then refuses at run time instead of at build time.
+default = ["tls"]
+tls = ["gp-net/tls"]
+
+[dependencies]
+gp-core.workspace = true
+gp-store.workspace = true
+gp-fs.workspace = true
+gp-archive.workspace = true
+gp-net = { path = "../gp-net", default-features = false }
+gp-games.workspace = true
+gp-platform.workspace = true
+gp-process.workspace = true
+tokio = { workspace = true, features = ["process", "io-util"] }
+serde.workspace = true
+serde_json.workspace = true
+uuid = { version = "1", default-features = false, features = ["v4"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+regex = "1"
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "macros"] }
+axum = { workspace = true }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
+
+[[bin]]
+# A stand-in SteamCMD for tests: scripted output, exit codes, hangs. Std only.
+name = "fakesteamcmd"
+path = "src/bin/fakesteamcmd.rs"
+test = false
+
+[lints]
+workspace = true
