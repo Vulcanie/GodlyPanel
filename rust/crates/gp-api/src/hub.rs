@@ -31,6 +31,8 @@ pub enum Audience {
     All,
     /// Administrators only.
     Admin,
+    /// Everyone signed in except administrators.
+    NonAdmin,
     /// People holding a permission, judged by the role that applies on `server`; with a server named, also only those who may
     /// reach that server at all (a moderator limited to some servers does not hear about the rest).
     #[serde(rename_all = "camelCase")]
@@ -94,6 +96,7 @@ impl Viewer {
         match audience {
             Audience::All => self.role.is_some(),
             Audience::Admin => self.role.as_deref() == Some("admin"),
+            Audience::NonAdmin => self.role.as_ref().is_some_and(|r| r != "admin"),
             Audience::Permission { permission, server } => {
                 self.can(book, permission, server.as_deref())
                     && server.as_deref().is_none_or(|s| self.may_reach(s))
@@ -305,6 +308,10 @@ mod tests {
         assert!(moderator.try_recv().is_err(), "B is not theirs");
         assert!(admin.try_recv().is_ok() && admin.try_recv().is_ok());
         assert!(guest.try_recv().is_err(), "guests hold no permissions");
+
+        hub.broadcast(&json!({"type": "rest"}), &Audience::NonAdmin, &book);
+        assert!(admin.try_recv().is_err());
+        assert!(moderator.try_recv().is_ok() && guest.try_recv().is_ok());
 
         hub.broadcast(&json!({"type": "all"}), &Audience::All, &book);
         assert!(guest.try_recv().is_ok());

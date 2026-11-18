@@ -14,7 +14,7 @@ use axum::middleware::{from_fn_with_state, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::Router;
-use gp_process::control::ProcError;
+use gp_process::control::{effective_window_mode, ProcError};
 use gp_process::entry::ServerEntry;
 use gp_process::intent::Desired;
 use gp_process::lifecycle;
@@ -108,7 +108,13 @@ async fn start(State(host): State<Arc<ProcessHost>>, Path(name): Path<String>) -
         Err(r) => return r,
     };
     match host.engine.start(&entry).await {
-        Ok(o) => json_response(200, &json!({ "success": o.success, "message": o.message })),
+        Ok(o) => {
+            let mode = effective_window_mode(&entry, &(host.engine.default_window_mode)());
+            json_response(
+                200,
+                &json!({ "success": o.success, "message": o.message, "windowMode": mode }),
+            )
+        }
         Err(e) => proc_error(&e),
     }
 }

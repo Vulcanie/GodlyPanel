@@ -338,6 +338,7 @@ impl ProcessHost {
         }
         json!({
             "statuses": statuses, "ops": ops, "recovery": recovery, "intent": intent,
+            "streams": self.hub.count(),
             "at": crate::identity::now_ms(),
         })
     }
@@ -347,17 +348,21 @@ impl ProcessHost {
     pub fn spawn_background(self: &Arc<Self>) {
         crate::hub::spawn_heartbeat(self.hub.clone());
 
-        let mut changes = self.poller.subscribe();
-        let me = self.clone();
-        tokio::spawn(async move {
-            loop {
-                match changes.recv().await {
-                    Ok(change) => me.publish_status(&change),
-                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
-                    Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+        // Status updates are published by the Node app for now, which knows fields the engine does not yet (join address, session
+        // name, tags); this is for when it is gone.
+        if std::env::var("GP_RUST_STATUS_EVENTS").is_ok_and(|v| v == "1") {
+            let mut changes = self.poller.subscribe();
+            let me = self.clone();
+            tokio::spawn(async move {
+                loop {
+                    match changes.recv().await {
+                        Ok(change) => me.publish_status(&change),
+                        Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
+                        Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+                    }
                 }
-            }
-        });
+            });
+        }
 
         let me = self.clone();
         tokio::spawn(async move {
@@ -367,6 +372,13 @@ impl ProcessHost {
                 for name in me.leases.sweep() {
                     tracing::warn!(server = %name, "a job lock held for the Node app expired and was released");
                 }
+                // A stream outlives its sign-in only until the next look.
+                let now = crate::identity::now_ms();
+                me.hub.drop_where(|v| {
+                    v.sid
+                        .as_deref()
+                        .is_some_and(|sid| me.state.sessions.find(sid, now).is_none())
+                });
             }
         });
 
