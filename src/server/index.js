@@ -2,6 +2,8 @@ import { broadcastSseEvent, clientCount } from "./services/sseHub.js";
 import { localAddresses } from "./middleware/lanOnly.js";
 import { lockDownDataDir } from "./util/lockDownDataDir.js";
 import { pollServers } from "./services/pollingService.js";
+import { rustOwned, pumpFeed } from "./services/processClient.js";
+import { ingestActivity } from "./services/activityLog.js";
 import { checkAndHandleUpdates } from "./services/autoUpdateService.js";
 import { getSystemStats } from "./services/systemStats.js";
 import { getServerResourceStats } from "./services/serverResourceStats.js";
@@ -67,11 +69,16 @@ const HOST = config.http.bindAll ? "0.0.0.0" : "127.0.0.1";
 
 // Every recurring job goes through the timer manager so intervals can be
 // changed from settings without a restart.
+// With the daemon owning the process engine (GP_PROCESS_OWNER=rust) it does the polling; this process only takes its answers,
+// often enough that the dashboard stays as live as before, and hands on the activity it writes.
 registerTimer(
 	"servers",
 	() => pollServers(),
 	(c) => c.polling.serversMs,
+	() => !rustOwned(),
 );
+registerTimer("engine-mirror", () => pollServers(), () => 2_000, () => rustOwned());
+registerTimer("engine-feed", () => pumpFeed(ingestActivity), () => 2_000, () => rustOwned());
 // Run a reader and push its result to every connected dashboard.
 const publish = (label, read, type, key) => () =>
 	read()

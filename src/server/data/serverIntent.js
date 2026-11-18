@@ -1,5 +1,6 @@
 import path from "node:path";
 import { paths } from "../paths.js";
+import { client as engine, rustOwned } from "../services/processClient.js";
 import { readJson, writeJsonAtomic, createWriteQueue } from "../util/atomicJson.js";
 
 // Whether each server is meant to be running. The panel records it every time it
@@ -32,6 +33,7 @@ export function setIntent(name, desired) {
 }
 
 export function forgetIntent(name) {
+	if (rustOwned()) engine.forget(name).catch(() => {});
 	if (!(name in intent)) return;
 	const { [name]: _gone, ...rest } = intent;
 	intent = rest;

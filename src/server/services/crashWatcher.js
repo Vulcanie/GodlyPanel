@@ -10,6 +10,7 @@ import { currentOperation, runOperation } from "./serverOps.js";
 import { logActivity } from "./activityLog.js";
 import { initialState, step } from "./crashPolicy.js";
 import { sleep } from "../util/async.js";
+import { client as engine, rustOwned, remoteRecovery } from "./processClient.js";
 
 // Restarts a server that dies while it is meant to be running, for servers that
 // have asked for it (autoRestart). Runs every few seconds off the poller's view of
@@ -25,6 +26,8 @@ const cfg = () => {
 
 /** What the watcher currently thinks of a server, for the UI. */
 export function recoveryState(name) {
+	// The daemon runs the watching; what it thinks is in its snapshot.
+	if (rustOwned()) return remoteRecovery(name);
 	const s = states.get(name)?.policy;
 	if (!s) return { gaveUp: false, restartsInWindow: 0, unresponsive: false, seenUp: false };
 	// seenUp: the watcher has watched it come online, so from now on its going down counts as a crash.
@@ -33,10 +36,12 @@ export function recoveryState(name) {
 
 /** Forget a server's history, so a manual start gives it a fresh set of tries. */
 export function resetRecovery(name) {
+	if (rustOwned()) engine.resetRecovery(name).catch(() => {});
 	states.delete(name);
 }
 
 export async function checkServersOnce(now = Date.now()) {
+	if (rustOwned()) return; // the daemon's supervisor does this
 	for (const server of allServers()) {
 		const options = getOptions(server.name);
 		if (!options.autoRestart) {
@@ -139,6 +144,7 @@ async function restart(server, reason) {
  * at once. Skips any already running (the panel restarting doesn't stop games).
  */
 export async function startAutoStartServers() {
+	if (rustOwned()) return; // the daemon starts them when it has adopted what is already running
 	const delay = getConfig().startup.autoStartDelaySec * 1000;
 	let first = true;
 	for (const server of allServers()) {

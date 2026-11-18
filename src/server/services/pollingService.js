@@ -18,6 +18,7 @@ import { noteServerPlayers } from "./playerTracker.js";
 import { roleMention } from "../util/discordRole.js";
 import { detectFromScript } from "../util/scriptPorts.js";
 import { promises as fsp } from "node:fs";
+import { client as engine, rustOwned, refreshMirror } from "./processClient.js";
 
 // The port players connect to. Most entries record it; ARK's don't, so it is read from the start script (re-read only when
 // the script changes).
@@ -40,6 +41,31 @@ async function connectPortOf(server) {
 // Holds the latest known status
 export let serverStatus = {};
 
+// The static, known-without-asking fields of a server's status: they come from config, not from polling, so withholding them until
+// the first poll lands just means the dashboard groups every server under "Unknown" for the first few seconds — longer when a poll
+// is slow or hangs, since a hung poll never writes a status entry at all. (With the daemon polling, they are what its status lacks.)
+function seedStatus(s, port = s.port) {
+	const joinAddress = joinAddressFor(s, port);
+	return {
+		type: s.type,
+		sessionName: s.sessionName,
+		serverPassword: s.serverPassword,
+		joinAddress,
+		session: sessionFor(s, joinAddress),
+		sessionLabel: s.sessionLabel,
+		port,
+		tags: s.tags ?? [],
+		// Not yet checked. This used to default to `true`, which meant
+		// anything the panel hadn't successfully polled — a server
+		// that's simply down, or one whose poll hangs — was reported
+		// as up. Claiming a server is running when nothing has
+		// confirmed it is the worse failure of the two.
+		online: false,
+		playerList: [],
+		playerCount: 0,
+	};
+}
+
 /**
  * Bring serverStatus in line with the server list: seed an entry for anything
  * new so it appears on the dashboard immediately rather than only after the
@@ -53,31 +79,7 @@ export function syncServerStatusKeys() {
 	const names = new Set();
 	for (const s of allServers()) {
 		names.add(s.name);
-		if (!serverStatus[s.name]) {
-			// Seed the static, known-without-asking fields too. These come from
-			// config, not from polling, so withholding them until the first
-			// poll lands just means the dashboard groups every server under
-			// "Unknown" for the first few seconds — longer when a poll is slow
-			// or hangs, since a hung poll never writes a status entry at all.
-			serverStatus[s.name] = {
-				type: s.type,
-				sessionName: s.sessionName,
-				serverPassword: s.serverPassword,
-				joinAddress: joinAddressFor(s, s.port),
-				session: sessionFor(s, joinAddressFor(s, s.port)),
-				sessionLabel: s.sessionLabel,
-				port: s.port,
-				tags: s.tags ?? [],
-				// Not yet checked. This used to default to `true`, which meant
-				// anything the panel hadn't successfully polled — a server
-				// that's simply down, or one whose poll hangs — was reported
-				// as up. Claiming a server is running when nothing has
-				// confirmed it is the worse failure of the two.
-				online: false,
-				playerList: [],
-				playerCount: 0,
-			};
-		}
+		if (!serverStatus[s.name]) serverStatus[s.name] = seedStatus(s);
 	}
 	for (const name of Object.keys(serverStatus)) {
 		if (!names.has(name)) delete serverStatus[name];
@@ -102,6 +104,7 @@ function broadcastServerUpdate(serverName, status) {
 	broadcastSseEvent(
 		{ type: "server_update", serverName, status },
 		(client) => client.role === "admin",
+		{ kind: "admin" },
 	);
 	broadcastSseEvent(
 		{
@@ -110,6 +113,7 @@ function broadcastServerUpdate(serverName, status) {
 			status: sanitizeServerStatus(status, "guest"),
 		},
 		(client) => client.role !== "admin",
+		{ kind: "nonAdmin" },
 	);
 }
 
@@ -314,6 +318,11 @@ async function pollOne(server) {
 export async function pollServerNow(name) {
 	const server = getServerEntry(name);
 	if (!server) return null;
+	if (rustOwned()) {
+		const status = await engine.poll(name);
+		await mergeRustStatus(server, status);
+		return serverStatus[name] ?? null;
+	}
 	await pollOne(server);
 	return serverStatus[name] ?? null;
 }
@@ -378,6 +387,52 @@ export function buildServerDashboard(status) {
 	return msg.trim();
 }
 
+// The daemon's status, put over the seed of what only this process knows (the join address, the password, the tags).
+async function mergeRustStatus(server, rust) {
+	if (!hasServer(server.name)) return;
+	const port = (await connectPortOf(server)) ?? rust?.port;
+	const seed = seedStatus(server, port);
+	const known = Object.fromEntries(Object.entries(rust ?? {}).filter(([, v]) => v !== null && v !== undefined));
+	serverStatus[server.name] = { ...seed, ...known, sessionName: seed.sessionName || known.sessionName, port };
+}
+
+let lastDashboardAt = 0;
+
+// What follows a round of polling, whoever did the polling.
+function afterPoll(dashboardDue = true) {
+	for (const [name, status] of Object.entries(serverStatus)) noteServerPlayers(name, status);
+
+	diffAndBroadcast(serverStatus, lastSnapshot);
+	lastSnapshot = structuredClone(serverStatus);
+
+	// Not awaited: a slow or hung Discord request must never hold up the
+	// next poll — the overlap guard above would just skip cycles until it
+	// gave up. Skipped entirely when Discord is off, rather than building
+	// a message nobody will read.
+	if (dashboardDue && discordEnabled()) {
+		sendDiscordAlert(buildServerDashboard(serverStatus)).catch(() => {});
+	}
+}
+
+/**
+ * With the daemon polling: take its latest statuses and do what a polling round used to do with them. The dashboard message goes out
+ * only when the daemon has checked something since the last one, as before (one message per round, not per look).
+ */
+async function refreshFromRust() {
+	const snap = await refreshMirror();
+	if (!snap) return;
+	let newest = 0;
+	for (const server of allServers()) {
+		const rust = snap.statuses?.[server.name];
+		if (!rust) continue;
+		await mergeRustStatus(server, rust);
+		newest = Math.max(newest, Number(rust.lastChecked) || 0);
+	}
+	const due = newest > lastDashboardAt;
+	if (due) lastDashboardAt = newest;
+	afterPoll(due);
+}
+
 // Guards against an overlapping cycle if one run is still in flight when the
 // next tick fires (each server has up to an 8s budget, so a slow cycle could
 // otherwise stack on top of the next one and compound things like ARK's
@@ -386,6 +441,19 @@ let isPolling = false;
 
 // Main polling function
 export const pollServers = async () => {
+	if (rustOwned()) {
+		// The daemon does the polling; this takes its answer. (Callers that ask for a poll want fresh data: a look at its snapshot is that.)
+		if (isPolling) return;
+		isPolling = true;
+		try {
+			await refreshFromRust();
+		} catch (err) {
+			console.error("pollServers (daemon) error:", err);
+		} finally {
+			isPolling = false;
+		}
+		return;
+	}
 	if (isPolling) {
 		console.warn("[poll] Previous cycle still running — skipping this tick.");
 		return;
@@ -394,18 +462,7 @@ export const pollServers = async () => {
 
 	try {
 		await Promise.allSettled(allServers().map(pollOne));
-		for (const [name, status] of Object.entries(serverStatus)) noteServerPlayers(name, status);
-
-		diffAndBroadcast(serverStatus, lastSnapshot);
-		lastSnapshot = structuredClone(serverStatus);
-
-		// Not awaited: a slow or hung Discord request must never hold up the
-		// next poll — the overlap guard above would just skip cycles until it
-		// gave up. Skipped entirely when Discord is off, rather than building
-		// a message nobody will read.
-		if (discordEnabled()) {
-			sendDiscordAlert(buildServerDashboard(serverStatus)).catch(() => {});
-		}
+		afterPoll();
 	} catch (err) {
 		console.error("pollServers fatal error:", err);
 	} finally {

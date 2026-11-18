@@ -11,6 +11,7 @@ import { isDirectLaunch, directLaunchArgs } from "./directLaunch.js";
 import { getSaveCommand, stopCommandFor } from "./gameCommands.js";
 import { setIntent } from "../data/serverIntent.js";
 import { applyServerConfig, adoptMissingConfig } from "./perServerConfig.js";
+import { client as engine, rustOwned } from "./processClient.js";
 
 const LAUNCH_HIDDEN_SCRIPT = resolveResource("scripts/launch-hidden.ps1");
 
@@ -59,10 +60,22 @@ export async function startServer(server) {
 	// A server with settings of its own (the ARK: Survival Ascended maps) gets them put where the game reads them first.
 	const release = await applyServerConfig(server);
 	try {
-		return await launchServer(server);
+		return await (rustOwned() ? launchViaDaemon(server) : launchServer(server));
 	} finally {
 		release();
 	}
+}
+
+// With the daemon owning the process engine it launches the program and records the intent; this keeps the one thing it can't do
+// from here on Windows: hide the console some programs open after they start.
+async function launchViaDaemon(server) {
+	const started = await engine.start(server.name);
+	const mode = started.windowMode;
+	if (platform.features.windowControl && (mode === "hidden" || mode === "windowless")) {
+		markHidingStarted(server);
+		hideWindows([server], 90);
+	}
+	return { success: started.success !== false, message: started.message };
 }
 
 async function launchServer(server) {
@@ -213,9 +226,13 @@ async function launchServer(server) {
 // Shared by the "stop" control action and the update flow (which stops
 // servers before running SteamCMD).
 export async function stopServer(server) {
-	setIntent(server.name, "stopped");
+	if (!rustOwned()) setIntent(server.name, "stopped");
 	// The game writes its default settings the first time it runs; keep them as this server's own.
 	await adoptMissingConfig(server).catch(() => {});
+	if (rustOwned()) {
+		const stopped = await engine.stop(server.name);
+		return { success: stopped.success !== false, message: stopped.message };
+	}
 	if (server.rconPort && server.rconPassword) {
 		try {
 			await withRcon(
@@ -382,6 +399,7 @@ export async function sendRconCommand(server, command, timeoutMs = 8000) {
 		throw new Error(`RCON is not configured for ${server.name}.`);
 	}
 	try {
+		if (rustOwned()) return await engine.rcon(server.name, command);
 		return await withRcon(server, (_rcon, send) => send(command), { timeoutMs });
 	} catch (e) {
 		throw new Error(

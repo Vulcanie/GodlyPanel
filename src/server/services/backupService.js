@@ -244,7 +244,11 @@ export function backupProgressVisibleTo(client, serverName) {
 }
 
 function progress(server, phase, detail = null) {
-	broadcastSseEvent({ type: "backup_progress", serverName: server.name, phase, detail }, (client) => backupProgressVisibleTo(client, server.name));
+	broadcastSseEvent({ type: "backup_progress", serverName: server.name, phase, detail }, (client) => backupProgressVisibleTo(client, server.name), {
+		kind: "permission",
+		permission: "server.backup",
+		server: server.name,
+	});
 }
 
 export async function listBackups(server) {

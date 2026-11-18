@@ -38,7 +38,11 @@ export function logActivity({ type, server = null, level = "info", message, data
 	}
 	// Only people who run servers see this feed, not view-only guests, and a moderator limited to some servers sees only theirs
 	// (the same rule as the activity list: what happened to a server they can't reach is not theirs to read).
-	broadcastSseEvent({ type: "activity", event }, (client) => activityVisibleTo(client, event));
+	broadcastSseEvent({ type: "activity", event }, (client) => activityVisibleTo(client, event), {
+		kind: "permission",
+		permission: "activity.view",
+		...(event.server ? { server: event.server } : {}),
+	});
 	for (const listener of listeners) {
 		try {
 			listener(event);
@@ -56,6 +60,20 @@ export function logActivity({ type, server = null, level = "info", message, data
 export function activityVisibleTo(client, event) {
 	if (!can(client, "activity.view", event.server)) return false;
 	return !event.server || canAccessServer(client, event.server);
+}
+
+/**
+ * An event the daemon wrote (a crash, an automatic restart): already on disk and already sent to the browsers, so only this
+ * process's own listeners (the notifier, Discord) still need to hear it.
+ */
+export function ingestActivity(event) {
+	for (const listener of listeners) {
+		try {
+			listener(event);
+		} catch (err) {
+			console.warn("[activity] A listener failed:", err.message);
+		}
+	}
 }
 
 export function onActivity(listener) {

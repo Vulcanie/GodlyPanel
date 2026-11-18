@@ -6,6 +6,7 @@ import { readJson, writeJsonAtomic, createWriteQueue } from "../util/atomicJson.
 import { sameImage } from "./processCheck.js";
 import { platform } from "../platform/index.js";
 import { cmdSafe } from "../platform/win32.js";
+import { client as engine, rustOwned } from "./processClient.js";
 
 export { cmdSafe };
 
@@ -52,6 +53,8 @@ function recordPid(name, pid, exe) {
 }
 
 export function forgetPid(name) {
+	// The daemon owns the pid file then: writing it from here too would race its own writes.
+	if (rustOwned()) return engine.forget(name).then(() => {}, () => {});
 	return enqueue(async () => {
 		const all = await readPids();
 		if (!(name in all)) return;

@@ -1,6 +1,8 @@
 // Live-update fan-out. Split out of the routes so the guest dashboard, the
 // admin API and the poller all talk to one place.
 
+import { client as engine, rustOwned, remoteStreamCount } from "./processClient.js";
+
 const clients = new Set();
 
 // One machine's panel, so this only needs to stop a misbehaving client from
@@ -13,10 +15,20 @@ const HEARTBEAT_MS = 15000;
 const MAX_BUFFERED_BYTES = 1024 * 1024;
 
 /**
+ * Sends to the streams this process holds. When the daemon owns the process engine, the signed-in viewers' streams are its, so the
+ * event is passed on to it too, with the `audience` that says who may see it (what `filter` says here). Without an audience a
+ * filtered event goes to admins only, never wider than it was meant to.
  * @param {object} payload
  * @param {(client: {userId: string, role: string, servers: string[]|null}) => boolean} [filter]
+ * @param {object} [audience]  {kind:"all"|"admin"|"nonAdmin"} or {kind:"permission", permission, server?}
  */
-export function broadcastSseEvent(payload, filter) {
+export function broadcastSseEvent(payload, filter, audience) {
+	broadcastLocal(payload, filter);
+	if (rustOwned()) engine.publish(payload, audience ?? (filter ? { kind: "admin" } : { kind: "all" })).catch(() => {});
+}
+
+/** To this process's own streams only: for events the daemon has already delivered itself. */
+export function broadcastLocal(payload, filter) {
 	const data = `data: ${JSON.stringify(payload)}\n\n`;
 	for (const client of [...clients]) {
 		if (filter && !filter(client)) continue;
@@ -91,6 +103,7 @@ export function addSseClient(req, res, user, { group = null, maxGroup = MAX_CLIE
 
 /** Ends every stream belonging to a user — used when they're disabled or deleted. */
 export function dropSessionsFor(userId) {
+	if (rustOwned()) engine.dropStreams({ userId }).catch(() => {});
 	for (const client of [...clients]) {
 		if (client.userId === userId) drop(client);
 	}
@@ -98,6 +111,7 @@ export function dropSessionsFor(userId) {
 
 /** Ends the live streams of one sign-in (it was ended, or replaced). */
 export function dropStreamsForSession(sid) {
+	if (rustOwned()) engine.dropStreams({ sid }).catch(() => {});
 	for (const client of [...clients]) {
 		if (client.sid === sid) drop(client);
 	}
@@ -111,5 +125,5 @@ export function dropClientsWhere(test) {
 }
 
 export function clientCount() {
-	return clients.size;
+	return clients.size + (rustOwned() ? remoteStreamCount() : 0);
 }
