@@ -6,7 +6,11 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
+use axum::Router;
+use gp_api::content::ContentHost;
 use gp_api::host::ProcessHost;
+use gp_api::internal;
+use gp_api::internal_servers;
 use gp_api::lan_only::LanPolicy;
 use gp_api::router::{build_app, AppConfig};
 use gp_api::state::AppState;
@@ -76,6 +80,21 @@ async fn run() -> Result<(), String> {
     } else {
         None
     };
+    // Content (ADR-013): with GP_CONTENT_OWNER=rust the daemon writes servers.json and serves the content routes; with anything
+    // else it does not open the file at all.
+    let content = if env("GP_CONTENT_OWNER").as_deref() == Some("rust") {
+        let feed = host.as_ref().map(|h| h.feed.clone()).unwrap_or_default();
+        let content = ContentHost::open(state.clone(), feed)
+            .await
+            .map_err(|e| format!("cannot open servers.json: {e}"))?;
+        content.spawn_background();
+        tracing::info!(
+            "the content owner is on (GP_CONTENT_OWNER=rust): godlyd writes servers.json"
+        );
+        Some(content)
+    } else {
+        None
+    };
     let app = build_app(app_config);
 
     let addr = SocketAddr::new(ip, port);
@@ -85,9 +104,10 @@ async fn run() -> Result<(), String> {
     tracing::info!(%addr, %upstream, "godlyd listening");
 
     let flusher = tokio::spawn(flush_sessions_every(state.clone(), SESSION_FLUSH_EVERY));
-    let internal = match &host {
-        Some(host) => Some(serve_internal(host.clone()).await?),
-        None => None,
+    let internal = if host.is_some() || content.is_some() {
+        Some(serve_internal(internal_app(host.clone(), content)).await?)
+    } else {
+        None
     };
     let served = gp_api::serve(listener, app, shutdown()).await;
     flusher.abort();
@@ -119,8 +139,14 @@ fn start_process_host(state: &Arc<AppState>) -> Result<Arc<ProcessHost>, String>
     Ok(host)
 }
 
-/// The loopback API the Node app drives the engine through. Never on the public port.
-async fn serve_internal(host: Arc<ProcessHost>) -> Result<tokio::task::JoinHandle<()>, String> {
+/// The routes on the loopback listener: the process engine's when it runs, the content routes when the daemon owns content.
+fn internal_app(host: Option<Arc<ProcessHost>>, content: Option<Arc<ContentHost>>) -> Router {
+    let base = host.map_or_else(Router::new, internal::router);
+    internal_servers::mount(content, base)
+}
+
+/// The loopback API the Node app drives the engine and the content through. Never on the public port.
+async fn serve_internal(app: Router) -> Result<tokio::task::JoinHandle<()>, String> {
     let port = env("GP_INTERNAL_PORT")
         .map(|p| {
             p.parse::<u16>()
@@ -134,7 +160,7 @@ async fn serve_internal(host: Arc<ProcessHost>) -> Result<tokio::task::JoinHandl
         .map_err(|e| format!("cannot listen on {addr}: {e}"))?;
     tracing::info!(%addr, "internal API listening");
     Ok(tokio::spawn(async move {
-        if let Err(err) = gp_api::internal::serve(listener, host).await {
+        if let Err(err) = gp_api::internal::serve_router(listener, app).await {
             tracing::warn!(error = %err, "the internal API stopped");
         }
     }))

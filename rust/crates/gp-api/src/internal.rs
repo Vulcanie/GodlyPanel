@@ -24,6 +24,7 @@ use serde_json::{json, Value};
 use crate::host::ProcessHost;
 use crate::hub::Audience;
 use crate::routes::{error_response, json_body, json_response};
+use crate::state::AppState;
 
 /// The longest a job may wait for another to finish before it gets its lock.
 const MAX_WAIT_MS: u64 = 10 * 60 * 1000;
@@ -37,17 +38,27 @@ fn same_key(a: &[u8], b: &[u8]) -> bool {
     diff == 0
 }
 
-async fn require_key(State(host): State<Arc<ProcessHost>>, req: Request, next: Next) -> Response {
-    let key = host.state.secrets.proxy_key.as_bytes();
+/// Whether the request carries the proxy key this daemon shares with the Node app. Shared by every internal route group.
+pub(crate) fn key_matches(state: &AppState, req: &Request) -> bool {
+    let key = state.secrets.proxy_key.as_bytes();
     let given = req
         .headers()
         .get("x-gp-proxy-key")
         .map(|v| v.as_bytes())
         .unwrap_or_default();
-    if key.is_empty() || !same_key(key, given) {
+    !key.is_empty() && same_key(key, given)
+}
+
+/// Answers a request without the key as "not found", so the internal surface cannot be told apart from no surface.
+pub(crate) async fn require_key_for(state: &AppState, req: Request, next: Next) -> Response {
+    if !key_matches(state, &req) {
         return StatusCode::NOT_FOUND.into_response();
     }
     next.run(req).await
+}
+
+async fn require_key(State(host): State<Arc<ProcessHost>>, req: Request, next: Next) -> Response {
+    require_key_for(&host.state, req, next).await
 }
 
 fn proc_error(e: &ProcError) -> Response {
@@ -350,6 +361,11 @@ pub async fn serve(
     host: Arc<ProcessHost>,
 ) -> std::io::Result<()> {
     axum::serve(listener, router(host)).await
+}
+
+/// Serve an already-built internal router (the process routes and the content routes, merged by the daemon).
+pub async fn serve_router(listener: tokio::net::TcpListener, app: Router) -> std::io::Result<()> {
+    axum::serve(listener, app).await
 }
 
 #[cfg(test)]

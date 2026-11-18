@@ -260,7 +260,39 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 	const nodePort = rust ? await freePort() : port;
 	// GP_PROCESS_OWNER=rust (ADR-012): the daemon runs the process engine and the Node app calls it on a loopback port of its own.
 	const owned = rust && process.env.GP_PROCESS_OWNER === "rust";
-	const ownerEnv = owned ? { GP_INTERNAL_PORT: String(await freePort()), GP_PROFILES: path.join(ROOT, "games", "runtime", "profiles.toml"), GHP_RESOURCE_ROOT: path.join(ROOT, "resources") } : {};
+	// GP_CONTENT_OWNER=rust (ADR-013): godlyd writes servers.json and the Node app reaches it on the same loopback port. Both flags
+	// reach both processes through the inherited environment; the port is only needed when either one is on.
+	const contentOwned = rust && process.env.GP_CONTENT_OWNER === "rust";
+	const ownerEnv = owned || contentOwned ? { GP_INTERNAL_PORT: String(await freePort()), GP_PROFILES: path.join(ROOT, "games", "runtime", "profiles.toml"), GHP_RESOURCE_ROOT: path.join(ROOT, "resources") } : {};
+	let daemon = null;
+	let daemonLogFd = null;
+	const daemonLogPath = path.join(dir, "godlyd-test.log");
+	const stopDaemon = async () => {
+		if (!daemon) return;
+		daemon.kill();
+		await new Promise((resolve) => (daemon.exitCode !== null ? resolve() : daemon.once("exit", resolve)));
+		fs.closeSync(daemonLogFd);
+	};
+	const startDaemon = () => {
+		daemonLogFd = fs.openSync(daemonLogPath, "a");
+		daemon = spawn(godlydBinary(), [], {
+			env: { ...process.env, ...ownerEnv, ...env, GHP_DATA_DIR: dir, GHP_PORT: String(port), GP_UPSTREAM: `127.0.0.1:${nodePort}` },
+			stdio: ["ignore", daemonLogFd, daemonLogFd],
+		});
+	};
+	// GP_CONTENT_OWNER=rust: godlyd goes first and is listening before the Node app boots, because the Node app saves server
+	// settings through it while it starts (the per-server config migration). Otherwise the daemon starts second, as below.
+	if (contentOwned) {
+		startDaemon();
+		for (let i = 0; i < 100; i += 1) {
+			try {
+				await fetch(`http://127.0.0.1:${ownerEnv.GP_INTERNAL_PORT}/internal/health`);
+				break;
+			} catch {
+				await sleep(100);
+			}
+		}
+	}
 	const child = spawn(target.command, target.args, {
 		env: {
 			...process.env,
@@ -289,29 +321,13 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		return false;
 	};
 
-	let daemon = null;
-	let daemonLogFd = null;
-	const daemonLogPath = path.join(dir, "godlyd-test.log");
-	const stopDaemon = async () => {
-		if (!daemon) return;
-		daemon.kill();
-		await new Promise((resolve) => (daemon.exitCode !== null ? resolve() : daemon.once("exit", resolve)));
-		fs.closeSync(daemonLogFd);
-	};
-
 	if (rust && !(await waitReady(`http://127.0.0.1:${nodePort}`))) {
 		child.kill();
+		await stopDaemon();
 		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}`);
 	}
-	const startDaemon = () => {
-		daemonLogFd = fs.openSync(daemonLogPath, "a");
-		daemon = spawn(godlydBinary(), [], {
-			env: { ...process.env, ...ownerEnv, ...env, GHP_DATA_DIR: dir, GHP_PORT: String(port), GP_UPSTREAM: `127.0.0.1:${nodePort}` },
-			stdio: ["ignore", daemonLogFd, daemonLogFd],
-		});
-	};
-	// Started second: by now the Node app has made the keys the daemon reads from secrets.json.
-	if (rust) startDaemon();
+	// Started second: by now the Node app has made the keys the daemon reads from secrets.json. (Not with GP_CONTENT_OWNER=rust, above.)
+	if (rust && !contentOwned) startDaemon();
 
 	const base = `http://127.0.0.1:${port}`;
 	const api = new Api(base);

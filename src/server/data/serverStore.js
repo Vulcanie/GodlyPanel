@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { paths } from "../paths.js";
 import { writeJsonAtomic, readJson, createWriteQueue } from "../util/atomicJson.js";
+import { client as content, contentRustOwned } from "../services/contentClient.js";
 
 // Replaces the old ServerData/servers.js, which was simultaneously config and
 // executable source: adding a server meant string-splicing a JS object literal
@@ -27,7 +29,58 @@ function freeze(entry) {
 	return Object.freeze(entry);
 }
 
+// With godlyd as the content owner (GP_CONTENT_OWNER=rust) it is the only writer of servers.json. Node keeps this list in step by
+// reading the file again when its size or mtime moves, at most every RELOAD_EVERY_MS, and after each change it asked godlyd for.
+const RELOAD_EVERY_MS = 250;
+let fileStamp = null; // "mtimeMs:size" of the file as this process last read it
+let checkedAt = 0;
+
+function statNow() {
+	try {
+		const st = fs.statSync(STORE_PATH);
+		return `${st.mtimeMs}:${st.size}`;
+	} catch {
+		return null;
+	}
+}
+
+/** The list in the file, or null when it is missing or damaged right now (a write in progress): the list in memory is kept then. */
+function listOnDisk() {
+	try {
+		const stored = JSON.parse(fs.readFileSync(STORE_PATH, "utf8"));
+		return Array.isArray(stored?.servers) ? stored.servers.map(freeze) : null;
+	} catch {
+		return null;
+	}
+}
+
+/** Re-reads the file. Without `force`, only when the stamp has moved and at most every RELOAD_EVERY_MS. Listeners are told only of a real change. */
+function reloadIfChanged({ force = false, notify = true } = {}) {
+	if (!contentRustOwned()) return;
+	const now = Date.now();
+	if (!force && now - checkedAt < RELOAD_EVERY_MS) return;
+	checkedAt = now;
+	const stamp = statNow();
+	if (!force && stamp === fileStamp) return;
+	const list = listOnDisk();
+	if (!list) return;
+	fileStamp = stamp;
+	const changed = JSON.stringify(list) !== JSON.stringify(servers);
+	servers = list;
+	if (changed && notify) emit({ type: "reload" });
+}
+
 export async function initServerStore() {
+	if (contentRustOwned()) {
+		// godlyd creates and repairs the file; Node only reads it, so a missing file is an empty list until the daemon makes one.
+		const stored = await readJson(STORE_PATH, null, { strict: true });
+		servers = Array.isArray(stored?.servers) ? stored.servers.map(freeze) : [];
+		fileStamp = statNow();
+		checkedAt = Date.now();
+		console.log(`[servers] Loaded ${servers.length} server(s) from godlyd's servers.json.`);
+		return all();
+	}
+
 	const stored = await readJson(STORE_PATH, null, { strict: true });
 
 	if (stored && Array.isArray(stored.servers)) {
@@ -47,14 +100,17 @@ export async function initServerStore() {
  * does — so the 7.5s poll doesn't reallocate or re-read the disk.
  */
 export function all() {
+	reloadIfChanged();
 	return servers;
 }
 
 export function get(name) {
+	reloadIfChanged();
 	return servers.find((s) => s.name === name) ?? null;
 }
 
 export function has(name) {
+	reloadIfChanged();
 	return servers.some((s) => s.name === name);
 }
 
@@ -80,8 +136,19 @@ async function persist() {
 	});
 }
 
+/** Rust mode: after godlyd wrote the file, take its list and say what changed. */
+function adoptDaemonWrite(change) {
+	reloadIfChanged({ force: true, notify: false });
+	emit(change);
+}
+
 export async function add(entry) {
 	return enqueue(async () => {
+		if (contentRustOwned()) {
+			const record = freeze(await content.add(entry));
+			adoptDaemonWrite({ type: "add", name: record.name });
+			return record;
+		}
 		if (servers.some((s) => s.name === entry.name)) {
 			throw new Error(`A server named "${entry.name}" already exists.`);
 		}
@@ -101,6 +168,11 @@ export async function add(entry) {
 /** Add several at once — one write, one event (used by the importer). */
 export async function addMany(entries) {
 	return enqueue(async () => {
+		if (contentRustOwned()) {
+			const added = (await content.addMany(entries)).map(freeze);
+			adoptDaemonWrite({ type: "add-many", count: added.length });
+			return added;
+		}
 		const added = [];
 		let next = servers;
 		for (const entry of entries) {
@@ -123,6 +195,11 @@ export async function addMany(entries) {
 
 export async function update(name, patch) {
 	return enqueue(async () => {
+		if (contentRustOwned()) {
+			const updated = freeze(await content.update(name, patch));
+			adoptDaemonWrite({ type: "update", name: updated.name, previousName: name });
+			return updated;
+		}
 		const index = servers.findIndex((s) => s.name === name);
 		if (index === -1) throw new Error(`No server named "${name}".`);
 
@@ -140,6 +217,11 @@ export async function update(name, patch) {
 
 export async function remove(name) {
 	return enqueue(async () => {
+		if (contentRustOwned()) {
+			await content.remove(name);
+			adoptDaemonWrite({ type: "remove", name });
+			return;
+		}
 		if (!servers.some((s) => s.name === name)) {
 			throw new Error(`No server named "${name}".`);
 		}

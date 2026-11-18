@@ -2,11 +2,13 @@
 
 pub mod access;
 pub mod audit;
+pub mod content;
 pub mod events;
 pub mod host;
 pub mod hub;
 pub mod identity;
 pub mod internal;
+pub mod internal_servers;
 pub mod lan_only;
 pub mod proxy;
 pub mod router;

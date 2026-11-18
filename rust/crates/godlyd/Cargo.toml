@@ -7,10 +7,15 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[features]
+default = ["tls"]
+tls = ["gp-api/tls"]
+
 [dependencies]
 gp-core.workspace = true
-gp-api.workspace = true
+gp-api = { path = "../gp-api", default-features = false }
 gp-games.workspace = true
+axum.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
