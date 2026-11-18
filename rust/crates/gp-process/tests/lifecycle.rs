@@ -49,6 +49,7 @@ impl Fixture {
         )
         .unwrap();
         let mut engine = Engine::new(&dirs, Arc::new(profiles), Ops::new(None));
+        engine.default_window_mode = Arc::new(|| "windowless".to_string());
         engine.tuning = Tuning {
             early_exit_window: Duration::from_millis(1500),
             poll: Duration::from_millis(100),
@@ -58,6 +59,7 @@ impl Fixture {
             telnet_timeout: Duration::from_secs(1),
             telnet_settle: Duration::from_millis(50),
             grace_override: Some(Duration::from_secs(2)),
+            script_window: Duration::from_millis(1500),
         };
         Fixture { root, engine }
     }
@@ -306,7 +308,13 @@ async fn another_servers_program_is_left_alone() {
     );
 
     let found = fx.engine.find_processes(&entry).await;
-    assert!(found.owned.is_empty() && found.foreign.len() == 1);
+    // (Programs of tests running at the same time are foreign to it too.)
+    assert!(found.owned.is_empty());
+    let their_root = theirs.to_string_lossy().into_owned();
+    assert!(found.foreign.iter().any(|p| p
+        .exe
+        .as_ref()
+        .is_some_and(|e| e.to_string_lossy().starts_with(&their_root))));
     other.kill().unwrap();
     other.wait().unwrap();
 }
@@ -335,4 +343,191 @@ async fn the_store_reads_entries_the_node_app_wrote() {
     ] });
     std::fs::write(path, entries.to_string()).unwrap();
     assert_eq!(fx.engine.servers.get("Stored").unwrap().kind, "conan");
+}
+
+fn spawn_by_hand(dir: &Path, rcon: u16) -> Child {
+    Command::new(dir.join(image_name()))
+        .args([
+            "--home",
+            &dir.to_string_lossy(),
+            "--rcon",
+            &rcon.to_string(),
+        ])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap()
+}
+
+#[tokio::test]
+async fn a_program_started_elsewhere_is_adopted_and_then_stopped() {
+    use gp_process::adopt::{adopt, Adopted};
+    let fx = Fixture::new();
+    let dir = fx.server_dir("adopt");
+    let port = free_port();
+    let entry = fx.entry("Adopt", &dir, Some(port));
+    // Started by something else, as a Node-started server would be.
+    let mut child = spawn_by_hand(&dir, port);
+    assert!(wait_for_port(port).await);
+    assert!(fx.engine.pids.get("Adopt").is_none());
+
+    let found = adopt(&fx.engine, &entry).await;
+    assert_eq!(found, Adopted::Scanned(child.id()));
+    // Now recorded, so the second look is certain, and a restart of the panel (a new engine over the same files) sees it too.
+    assert_eq!(
+        adopt(&fx.engine, &entry).await,
+        Adopted::Recorded(child.id())
+    );
+    assert_eq!(fx.engine.pids.live_pid("Adopt"), Some(child.id()));
+
+    let stopped = fx.engine.stop(&entry).await.unwrap();
+    assert_eq!(stopped.message, "Adopt stop command sent via RCON.");
+    assert!(wait_for(|| child.try_wait().unwrap().is_some(), 10).await);
+    assert_eq!(adopt(&fx.engine, &entry).await, Adopted::Nothing);
+}
+
+#[tokio::test]
+async fn adoption_ignores_another_servers_program_on_another_port() {
+    use gp_process::adopt::{adopt, Adopted};
+    let fx = Fixture::new();
+    let theirs = fx.server_dir("theirs2");
+    let mine = fx.server_dir("mine2");
+    let their_port = free_port();
+    let mut other = spawn_by_hand(&theirs, their_port);
+    assert!(wait_for_port(their_port).await);
+    let mut entry = fx.entry("Mine2", &mine, None);
+    entry.port = Some(free_port());
+    assert_eq!(adopt(&fx.engine, &entry).await, Adopted::Nothing);
+    other.kill().unwrap();
+    other.wait().unwrap();
+}
+
+#[tokio::test]
+async fn adopt_all_marks_found_servers_as_meant_to_run() {
+    use gp_process::adopt::adopt_all;
+    let fx = Fixture::new();
+    let dir = fx.server_dir("all");
+    let port = free_port();
+    let mut child = spawn_by_hand(&dir, port);
+    assert!(wait_for_port(port).await);
+    let path = fx.root.path().join("data").join("servers.json");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let entry = fx.entry("All", &dir, Some(port));
+    let list = json!({ "servers": [serde_json::to_value(json!({
+        "name": "All", "type": "conan", "processName": image_name(),
+        "installDir": dir.to_string_lossy(), "rconPort": port, "rconPassword": "pw"
+    })).unwrap()] });
+    std::fs::write(path, list.to_string()).unwrap();
+    let results = adopt_all(&fx.engine).await;
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0].1.pid(), Some(child.id()));
+    assert_eq!(fx.engine.intent.get(&entry.name), Some(Desired::Running));
+    child.kill().unwrap();
+    child.wait().unwrap();
+}
+
+#[test]
+fn window_mode_follows_the_servers_setting_then_the_panels_default() {
+    use gp_process::control::effective_window_mode;
+    let with = |kind: &str, mode: Option<&str>, launch: bool| -> ServerEntry {
+        serde_json::from_value(json!({
+            "name": "S", "type": kind, "windowMode": mode,
+            "launch": if launch { json!({ "exe": "x" }) } else { json!(null) },
+        }))
+        .unwrap()
+    };
+    if cfg!(windows) {
+        assert_eq!(
+            effective_window_mode(&with("conan", None, false), "hidden"),
+            "hidden"
+        );
+        assert_eq!(
+            effective_window_mode(&with("conan", Some("minimized"), false), "hidden"),
+            "minimized"
+        );
+        assert_eq!(
+            effective_window_mode(&with("conan", Some("windowless"), true), "hidden"),
+            "windowless"
+        );
+        // Windowless needs a launch definition; without one it quietly becomes hidden.
+        assert_eq!(
+            effective_window_mode(&with("conan", Some("windowless"), false), "hidden"),
+            "hidden"
+        );
+        assert_eq!(
+            effective_window_mode(&with("conan", Some("nonsense"), false), "minimized"),
+            "minimized"
+        );
+        assert_eq!(
+            effective_window_mode(&with("minecraft", Some("minimized"), true), "hidden"),
+            "hidden"
+        );
+        assert_eq!(
+            effective_window_mode(&with("minecraft", Some("windowless"), true), "hidden"),
+            "windowless"
+        );
+    } else {
+        assert_eq!(
+            effective_window_mode(&with("conan", Some("hidden"), false), "hidden"),
+            "windowless"
+        );
+    }
+}
+
+/// A server with only a start script goes through the bundled PowerShell launcher, the way the Node app starts it.
+#[cfg(windows)]
+#[tokio::test]
+async fn a_start_script_is_launched_through_the_hidden_launcher() {
+    let mut fx = Fixture::new();
+    fx.engine.default_window_mode = Arc::new(|| "hidden".to_string());
+    fx.engine.tuning.script_window = Duration::from_secs(20);
+    fx.engine.resource_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../resources");
+    let dir = fx.server_dir("scripted");
+    let port = free_port();
+    let bat = dir.join("start.bat");
+    std::fs::write(
+        &bat,
+        format!(
+            "@echo off\r\nstart \"\" \"{}\" --home \"{}\" --rcon {port}\r\n",
+            dir.join(image_name()).display(),
+            dir.display()
+        ),
+    )
+    .unwrap();
+    let entry: ServerEntry = serde_json::from_value(json!({
+        "name": "Scripted", "type": "conan", "rconPort": port, "rconPassword": "pw",
+        "processName": image_name(), "installDir": dir.to_string_lossy(),
+        "workingDir": dir.to_string_lossy(), "startScriptPath": bat.to_string_lossy(),
+    }))
+    .unwrap();
+
+    let started = fx.engine.start(&entry).await.unwrap();
+    assert_eq!(started.message, "Scripted is starting...");
+    assert!(
+        wait_for_port(port).await,
+        "the script never started the game"
+    );
+    assert!(running_in(&dir));
+    // The panel did not start the program itself, so it finds it by where it runs from.
+    assert!(gp_process::adopt::adopt(&fx.engine, &entry)
+        .await
+        .pid()
+        .is_some());
+    fx.engine.stop(&entry).await.unwrap();
+    assert!(wait_for(|| !running_in(&dir), 10).await);
+}
+
+#[cfg(windows)]
+#[tokio::test]
+async fn a_server_with_no_start_script_and_no_pack_cannot_be_started_hidden() {
+    let mut fx = Fixture::new();
+    fx.engine.default_window_mode = Arc::new(|| "hidden".to_string());
+    let entry: ServerEntry =
+        serde_json::from_value(json!({ "name": "Bare", "type": "conan" })).unwrap();
+    let err = fx.engine.start(&entry).await.unwrap_err();
+    assert!(
+        err.message
+            .starts_with("The panel doesn't know how to start this server"),
+        "{err}"
+    );
 }

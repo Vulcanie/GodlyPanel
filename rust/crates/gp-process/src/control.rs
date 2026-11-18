@@ -88,6 +88,8 @@ pub struct Tuning {
     pub telnet_settle: Duration,
     /// Replaces the profile's stop grace when set (tests).
     pub grace_override: Option<Duration>,
+    /// A start script that has not failed by now is taken to have launched (some launchers stay in the foreground for good).
+    pub script_window: Duration,
 }
 
 impl Default for Tuning {
@@ -101,8 +103,42 @@ impl Default for Tuning {
             telnet_timeout: Duration::from_millis(8000),
             telnet_settle: Duration::from_millis(5000),
             grace_override: None,
+            script_window: Duration::from_millis(5000),
         }
     }
+}
+
+/// What a start will actually do about the window (port of effectiveWindowMode): the server's own setting if it has one,
+/// otherwise the panel's default. Windowless needs a launch definition (without one it quietly becomes hidden, which works for
+/// every script); Minecraft only chooses between direct and script. Without window control (Linux) there is nothing to hide:
+/// always the program itself, detached.
+pub fn effective_window_mode(entry: &ServerEntry, default: &str) -> &'static str {
+    if !IS_WINDOWS {
+        return "windowless";
+    }
+    let known = |m: &str| match m {
+        "minimized" => Some("minimized"),
+        "hidden" => Some("hidden"),
+        "windowless" => Some("windowless"),
+        _ => None,
+    };
+    let requested = entry
+        .window_mode
+        .as_deref()
+        .and_then(known)
+        .or_else(|| known(default))
+        .unwrap_or("hidden");
+    if entry.kind == "minecraft" {
+        return if requested == "windowless" && entry.launch.is_some() {
+            "windowless"
+        } else {
+            "hidden"
+        };
+    }
+    if requested == "windowless" && entry.launch.is_none() {
+        return "hidden";
+    }
+    requested
 }
 
 /// Everything the process engine owns. Cheap to share: wrap it in an `Arc`.
@@ -114,6 +150,10 @@ pub struct Engine {
     pub profiles: Arc<Profiles>,
     pub logs_dir: std::path::PathBuf,
     pub tuning: Tuning,
+    /// Where the bundled launch scripts live (scripts/launch-hidden.ps1, scripts/launch-direct.ps1).
+    pub resource_root: std::path::PathBuf,
+    /// The panel's default window mode (servers.defaultWindowMode), asked each time a server starts.
+    pub default_window_mode: Arc<dyn Fn() -> String + Send + Sync>,
 }
 
 impl Engine {
@@ -129,6 +169,11 @@ impl Engine {
             profiles,
             logs_dir: data.join("logs").join("servers"),
             tuning: Tuning::default(),
+            resource_root: std::env::var_os("GHP_RESOURCE_ROOT").map_or_else(
+                || std::path::PathBuf::from("resources"),
+                std::path::PathBuf::from,
+            ),
+            default_window_mode: Arc::new(|| "hidden".to_string()),
         }
     }
 
@@ -148,12 +193,126 @@ impl Engine {
         // Recorded first: from here on the server is meant to be running, which is what tells a later crash apart from a
         // deliberate stop.
         self.intent.set(&entry.name, Desired::Running);
-        self.launch_windowless(entry).await?;
-        Ok(ok(format!(
-            "{} is starting{}...",
-            entry.name,
-            if IS_WINDOWS { " (no window)" } else { "" }
-        )))
+        let mode = effective_window_mode(entry, &(self.default_window_mode)());
+        if mode == "windowless" {
+            self.launch_windowless(entry).await?;
+            return Ok(ok(format!(
+                "{} is starting{}...",
+                entry.name,
+                if IS_WINDOWS { " (no window)" } else { "" }
+            )));
+        }
+        self.launch_script(entry, mode).await?;
+        Ok(ok(format!("{} is starting...", entry.name)))
+    }
+
+    /// Windows servers that keep a console window (hidden or minimised) start through PowerShell, which chooses the window
+    /// style: a pack game runs its program directly, anything else runs its start script. Hiding and showing the window
+    /// afterwards is the panel's window code, not here.
+    async fn launch_script(&self, entry: &ServerEntry, mode: &str) -> Result<(), ProcError> {
+        let scripts = self.resource_root.join("scripts");
+        let launch = entry
+            .launch
+            .as_ref()
+            .filter(|l| l.from_pack && !l.exe.is_empty());
+        let mut argv: Vec<String> = [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+        ]
+        .map(String::from)
+        .to_vec();
+        let mut env = std::collections::BTreeMap::new();
+        let mut cwd = entry.working_dir.clone().filter(|w| !w.is_empty());
+        if let Some(l) = launch {
+            if let Some(problem) = l.problem() {
+                return Err(ProcError::new(problem));
+            }
+            l.write_script_files();
+            argv.push(
+                scripts
+                    .join("launch-direct.ps1")
+                    .to_string_lossy()
+                    .into_owned(),
+            );
+            argv.extend(["-FilePath".to_string(), l.exe.clone()]);
+            argv.extend([
+                "-WindowStyle".to_string(),
+                if mode == "minimized" {
+                    "Minimized"
+                } else {
+                    "Hidden"
+                }
+                .to_string(),
+            ]);
+            if let Some(dir) = l.cwd.as_deref().filter(|d| !d.is_empty()) {
+                argv.extend(["-WorkingDir".to_string(), dir.to_string()]);
+            }
+            if let Some(line) = l.args.as_deref().filter(|a| !a.is_empty()) {
+                argv.extend(["-ArgLine".to_string(), line.to_string()]);
+            }
+            env = l.env.clone();
+            cwd = l.cwd.clone().filter(|d| !d.is_empty()).or(cwd);
+        } else {
+            let Some(script) = entry.start_script_path.as_deref().filter(|s| !s.is_empty()) else {
+                return Err(ProcError::new("The panel doesn't know how to start this server, because it has no start script. Add one in the server's settings."));
+            };
+            argv.push(
+                scripts
+                    .join("launch-hidden.ps1")
+                    .to_string_lossy()
+                    .into_owned(),
+            );
+            argv.extend(["-ScriptPath".to_string(), script.to_string()]);
+            if !entry.skips_working_dir() {
+                if let Some(dir) = &cwd {
+                    argv.extend(["-WorkingDir".to_string(), dir.clone()]);
+                }
+            }
+        }
+        let cwd_path = cwd.map_or_else(
+            || std::env::current_dir().unwrap_or_default(),
+            std::path::PathBuf::from,
+        );
+        let log_path = self.log_path(entry);
+        let log = logs::open_for_start(&log_path)
+            .map_err(|e| ProcError::new(format!("Couldn't open the server's log: {e}")))?;
+        let mut child = gp_platform::spawn_server(SpawnSpec {
+            exe: "powershell.exe",
+            args_line: None,
+            argv: &argv,
+            cwd: &cwd_path,
+            env: &env,
+            priority: None,
+            log,
+        })
+        .map_err(|e| ProcError::new(format!("Failed to execute start script: {e}")))?;
+        // A script that launches the game by detaching it exits almost at once; a non-zero code means the script itself
+        // failed. A launcher that stays in the foreground never exits, which is fine: no error within the window = launched.
+        let deadline = tokio::time::Instant::now() + self.tuning.script_window;
+        while tokio::time::Instant::now() < deadline {
+            if let Ok(Some(status)) = child.try_wait() {
+                if !status.success() {
+                    let output = logs::tail_of(&log_path, 1500);
+                    let reason = if output.trim().is_empty() {
+                        format!("script exited with code {}", status.code().unwrap_or(-1))
+                    } else {
+                        output.trim().to_string()
+                    };
+                    return Err(ProcError::new(format!(
+                        "Failed to execute start script: {reason}"
+                    )));
+                }
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        tokio::task::spawn_blocking(move || {
+            let _ = child.wait();
+        });
+        Ok(())
     }
 
     /// What to run for this entry: its `launch`, or on Linux a start script run with the shell.
