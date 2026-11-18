@@ -89,6 +89,8 @@ export class InProcessApi extends Api {
 export async function startInProcess({ servers = [], config = {}, admin = true, prepare, env = {} } = {}) {
 	if (started) throw new Error("One in-process panel per test file: its data folder is fixed when the server's modules are loaded.");
 	started = true;
+	// This panel runs inside the test, with no daemon beside it: whatever GP_TARGET asks for, it owns its processes.
+	process.env.GP_PROCESS_OWNER = "node";
 
 	const dir = tempDir("inproc");
 	prepare?.(dir);

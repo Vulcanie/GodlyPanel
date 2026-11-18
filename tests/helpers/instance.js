@@ -258,6 +258,9 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 	const rust = process.env.GP_TARGET === "rust";
 	if (rust && ipc) throw new Error("ipc is not supported with GP_TARGET=rust");
 	const nodePort = rust ? await freePort() : port;
+	// GP_PROCESS_OWNER=rust (ADR-012): the daemon runs the process engine and the Node app calls it on a loopback port of its own.
+	const owned = rust && process.env.GP_PROCESS_OWNER === "rust";
+	const ownerEnv = owned ? { GP_INTERNAL_PORT: String(await freePort()), GP_PROFILES: path.join(ROOT, "games", "runtime", "profiles.toml"), GHP_RESOURCE_ROOT: path.join(ROOT, "resources") } : {};
 	const child = spawn(target.command, target.args, {
 		env: {
 			...process.env,
@@ -266,6 +269,7 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 			...(rust ? { GP_PUBLIC_PORT: String(port) } : {}),
 			GHP_RESOURCE_ROOT: path.join(ROOT, "resources"),
 			...(rust ? { GP_TRUSTED_PROXY: "1" } : {}),
+			...ownerEnv,
 			...env,
 		},
 		stdio: ipc ? ["ignore", logFd, logFd, "ipc"] : ["ignore", logFd, logFd],
@@ -299,14 +303,15 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		child.kill();
 		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}`);
 	}
-	if (rust) {
-		// Started second: by now the Node app has made the keys the daemon reads from secrets.json.
-		daemonLogFd = fs.openSync(daemonLogPath, "w");
+	const startDaemon = () => {
+		daemonLogFd = fs.openSync(daemonLogPath, "a");
 		daemon = spawn(godlydBinary(), [], {
-			env: { ...process.env, ...env, GHP_DATA_DIR: dir, GHP_PORT: String(port), GP_UPSTREAM: `127.0.0.1:${nodePort}` },
+			env: { ...process.env, ...ownerEnv, ...env, GHP_DATA_DIR: dir, GHP_PORT: String(port), GP_UPSTREAM: `127.0.0.1:${nodePort}` },
 			stdio: ["ignore", daemonLogFd, daemonLogFd],
 		});
-	}
+	};
+	// Started second: by now the Node app has made the keys the daemon reads from secrets.json.
+	if (rust) startDaemon();
 
 	const base = `http://127.0.0.1:${port}`;
 	const api = new Api(base);
@@ -334,6 +339,13 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		log: () => fs.readFileSync(logPath, "utf8"),
 		messages,
 		send: (message) => child.send(message),
+		/** GP_TARGET=rust: stop the daemon and start it again on the same folder and ports (game servers are left running). */
+		async restartDaemon() {
+			await stopDaemon();
+			daemon = null;
+			startDaemon();
+			if (!(await waitReady(base))) throw new Error("The daemon did not come back.");
+		},
 		async stop() {
 			// GP_TEST_LOG=1 shows the panel's own log at the end of a test file, minus the
 			// request noise, for working out why a test failed.

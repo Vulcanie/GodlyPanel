@@ -47,7 +47,6 @@ export let serverStatus = {};
 function seedStatus(s, port = s.port) {
 	const joinAddress = joinAddressFor(s, port);
 	return {
-		type: s.type,
 		sessionName: s.sessionName,
 		serverPassword: s.serverPassword,
 		joinAddress,
@@ -55,14 +54,15 @@ function seedStatus(s, port = s.port) {
 		sessionLabel: s.sessionLabel,
 		port,
 		tags: s.tags ?? [],
+		type: s.type,
 		// Not yet checked. This used to default to `true`, which meant
 		// anything the panel hadn't successfully polled — a server
 		// that's simply down, or one whose poll hangs — was reported
 		// as up. Claiming a server is running when nothing has
 		// confirmed it is the worse failure of the two.
 		online: false,
-		playerList: [],
 		playerCount: 0,
+		playerList: [],
 	};
 }
 
@@ -392,7 +392,9 @@ async function mergeRustStatus(server, rust) {
 	if (!hasServer(server.name)) return;
 	const port = (await connectPortOf(server)) ?? rust?.port;
 	const seed = seedStatus(server, port);
-	const known = Object.fromEntries(Object.entries(rust ?? {}).filter(([, v]) => v !== null && v !== undefined));
+	// The daemon's own bookkeeping (when it looked, why a look failed) is not part of the status the panel has always served.
+	const { lastChecked: _when, error: _why, ...fields } = rust ?? {};
+	const known = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== null && v !== undefined));
 	serverStatus[server.name] = { ...seed, ...known, sessionName: seed.sessionName || known.sessionName, port };
 }
 

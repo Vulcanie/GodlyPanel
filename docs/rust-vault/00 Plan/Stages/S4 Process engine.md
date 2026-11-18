@@ -3,7 +3,7 @@ tags: [stage, rust]
 stage: S4
 size: XL
 depends: [S2, S3]
-status: in-progress
+status: done-in-code
 ---
 # S4 Process engine
 
@@ -28,7 +28,7 @@ About 3,200 lines across `serverControl`, `serverLifecycle`, `serverState`, `ser
 | 3 `gp-protocols` | RCON x2, telnet, A2S, Minecraft status, Palworld REST; fake-server tests | Done: 49 tests |
 | 4 `gp-process` core | Registry, op locks, start/stop with the fake game, console capture | Done: engine (start, RCON/telnet/process stop, ownership by folder), op locks, pid/intent/log stores, `fakegame` binary; 9 lifecycle tests + 44 unit tests. Non-windowless modes left to wave 5 |
 | 5 `gp-process` supervision | Crash policy, auto-restart, polling, stats, adoption, window modes | Done: crash policy, supervisor, adoption, waits and broadcast, status poller, window modes; 120 unit + 15 lifecycle + 5 supervisor tests. Node-side handover test needs wave 6 |
-| 6 routes and cutover | Routes, SSE hub, `processClient.js`, `GP_PROCESS_OWNER` flag, `GP_TARGET=rust` suite | Exit criteria below |
+| 6 routes and cutover | Routes, SSE hub, `processClient.js`, `GP_PROCESS_OWNER` flag, `GP_TARGET=rust` suite | 6a, 6b and 6c written (see Progress); the machine-time items in the exit criteria are the user's |
 
 Waves 1 to 3 are independent and can run as parallel Haiku jobs on separate crates. Wave 4 needs all three.
 
@@ -56,3 +56,10 @@ Waves 2 and 3 done. `gp-platform` is safe Rust only: `sysinfo` for processes, `n
 Wave 4 done. `gp-process` has `Engine` (control.rs) over `ServerStore`, `PidRegistry`, `IntentStore` and `Ops`. Stop follows Node: RCON (save, settle, stop sent without waiting for a reply, since a stopping server drops the socket), falling back to closing the process when RCON fails and the entry names one; otherwise graceful close then force after the profile grace, only ever on processes running from the server's own folder (others get a 409). Lifecycle tests run a copy of the Rust `fakegame` per server folder. Window modes and script launch came in wave 5.
 
 Wave 5 done. `crash.rs` is the pure crash policy (only judges a server it has seen online or restarted this session), `supervisor.rs` applies it (auto-restart, hung restart, give-up, autostart, activity events), `adopt.rs` takes over running servers (recorded pid, then scan under the server's folders, then port), `lifecycle.rs` has stop/start-and-wait and broadcast, `poll.rs`/`state.rs` the status poller. Window modes: `effective_window_mode` ports the Node rules; windowless is a direct spawn, hidden and minimised go through the bundled PowerShell launchers (`GHP_RESOURCE_ROOT/scripts`), with no pid recorded (found later by folder). Hiding the console window afterwards stays in Node's `serverWindows.js`, called from `processClient.js` in wave 6. Known gaps: status fields for session name, password, join address and tags; GS4/Bedrock query fallbacks.
+
+
+Wave 6 done in code. **6a** `gp-api`: `ProcessHost` (engine, poller, supervisor, SSE `Hub`, job leases, activity feed), the keyed loopback internal API on `GP_INTERNAL_PORT` (default 8767) and `GET /api/events` on the public router. **6b** Node: `services/processClient.js` is the only code that speaks the internal API. With `GP_PROCESS_OWNER=rust`, `serverControl` start, stop and RCON call it (and hide windows after a start the daemon reports as hidden); `serverOps` jobs take a lease on the daemon lock, renewed every 15 s; `pollingService` mirrors the daemon snapshot every 2 s and keeps the fields only Node knows (join address, password, tags) from a seed; `crashWatcher`, auto-start and the Node poller go quiet; `sseHub` forwards each event with an audience (all, admin, nonAdmin, or a permission on a server) and forwards stream drops; activity the daemon writes is pumped to Node listeners (notifier, Discord). With the flag off nothing changes (2454 unit and API tests pass). **6c** The `GP_TARGET=rust` suite runs with `GP_PROCESS_OWNER=rust`; `tests/api/handover.test.js` restarts the daemon with a game running and with its pid record lost; `scripts/soak-process.mjs` is the 24 h harness; the fallback is [[Runbook GP_PROCESS_OWNER]].
+
+**Results (wave 6c).** Flag off: 2460 Node tests pass, 0 fail. `GP_TARGET=rust GP_PROCESS_OWNER=rust`: lifecycle, recovery, console, destination-alert and handover tests pass (handover finds the game by process listing, since a script launch records no pid, and checks the same process after a `godlyd` restart, with and without the pid record). `selfUpdate`, `signedUpdates` and `creationJobs` fail under `GP_TARGET=rust` whatever the owner (S3 harness limits: no IPC channel to the panel, the panel's own port), so they are not S4 regressions. A 4 min, 5-server soak run passes (no errors, worst gap 37 s after a crash, then recovered). Note for the soak: a stop answers when it is under way and the old process needs a few seconds to go, so a start straight after gets 409 busy, then "already running"; the harness waits that out.
+
+**Left for your machine** (cannot be run from here): the 24 h soak on Windows and Linux, the real-game smoke for the 5-game sample on both OSes, and one exercise of the fallback runbook.
