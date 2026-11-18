@@ -24,9 +24,9 @@ About 3,200 lines across `serverControl`, `serverLifecycle`, `serverState`, `ser
 |---|---|---|
 | 0 research (Haiku) | Which query protocol each pack uses; every Node caller of start/stop/status/RCON; SSE event types and payloads; the quirks behind `747fcf6`, `c93eb1f` and other process fixes; the fake-game tool's current behaviour | Notes in `01 Inventory`, gap list reviewed |
 | 1 `gp-games` | Runtime profiles as data (replaces the type switches in `gameCommands`, `pollingService`, `rconClient`, `serverControl`) plus `Launch`; Node parity test | Done: profiles.toml, `runtimeProfiles.test.js` (14), Rust crate (8 tests) |
-| 2 `gp-platform` | Traits plus Windows and Linux impls, fake child for tests | Unit and OS-gated tests, no `unsafe` outside the crate |
-| 3 `gp-protocols` | RCON x2, telnet, A2S, Minecraft status; recorded-packet tests | Round-trip tests against fake servers |
-| 4 `gp-process` core | Registry, op locks, start/stop with the fake game, console capture | Lifecycle test file passes in-process |
+| 2 `gp-platform` | Plain functions with Windows and Linux bodies chosen by `cfg` (no trait needed: the target is fixed at build time); sysinfo for process facts | Done: 11 tests on Windows, Linux compile-checked, no `unsafe` anywhere |
+| 3 `gp-protocols` | RCON x2, telnet, A2S, Minecraft status, Palworld REST; fake-server tests | Done: 49 tests |
+| 4 `gp-process` core | Registry, op locks, start/stop with the fake game, console capture | Done: engine (start, RCON/telnet/process stop, ownership by folder), op locks, pid/intent/log stores, `fakegame` binary; 9 lifecycle tests + 44 unit tests. Non-windowless modes left to wave 5 |
 | 5 `gp-process` supervision | Crash policy, auto-restart, polling, stats, adoption, window modes | Crash-loop and adoption tests, handover test |
 | 6 routes and cutover | Routes, SSE hub, `processClient.js`, `GP_PROCESS_OWNER` flag, `GP_TARGET=rust` suite | Exit criteria below |
 
@@ -50,3 +50,7 @@ Orphaned processes on cutover ([[Risk Register]] R-06), Windows quirks (hidden w
 
 ## Progress
 Plan accepted 2026-11-17 ([[ADR-012 Process ownership and handover]] accepted). Wave 0 (research) done: notes in `01 Inventory` (`S4 query protocols`, `S4 process callers and events`, `S4 process quirks and tests`). Findings: only 7 games use gamedig and 4 use RCON, all defined in `gameTemplates.js` rather than packs; the fake game needs slow-stop, leftover, locked-log and port-binding modes before the soak; ADR-012 supersedes the callers note on locks, intent and SSE.
+
+Waves 2 and 3 done. `gp-platform` is safe Rust only: `sysinfo` for processes, `netstat` (Windows) or `/proc` (Linux) for port owners, `taskkill` or `kill` for stopping, `CommandExt::creation_flags`/`process_group` for detaching. A direct spawn with `CREATE_NO_WINDOW` replaces Node's hidden-`cmd` wrapper, so there is no child pid to hunt for. `gp-protocols` follows gamedig 5.3.3 for A2S, Minecraft status and Palworld REST (skipped: bzip2 split replies, Bedrock, GS4/RakNet fallbacks, the separate ping packet). Source RCON matches `rcon-client` exactly: the first packet with the command's id is the reply, no end marker.
+
+Wave 4 done. `gp-process` has `Engine` (control.rs) over `ServerStore`, `PidRegistry`, `IntentStore` and `Ops`. Stop follows Node: RCON (save, settle, stop sent without waiting for a reply, since a stopping server drops the socket), falling back to closing the process when RCON fails and the entry names one; otherwise graceful close then force after the profile grace, only ever on processes running from the server's own folder (others get a 409). Lifecycle tests run a copy of the Rust `fakegame` per server folder. Not yet ported: window modes and script launch (wave 5).
