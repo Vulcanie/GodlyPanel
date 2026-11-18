@@ -126,8 +126,9 @@ pub async fn logout(State(state): State<Arc<AppState>>, caller: Caller) -> Respo
                 &[("user", &who.username), ("ip", &caller.ip)],
             );
         }
-        if let Err(err) = state.sessions.revoke(&who.sid) {
-            tracing::warn!("couldn't end a sign-in: {err}");
+        match state.sessions.revoke(&who.sid) {
+            Ok(ids) => state.sessions_ended(&ids),
+            Err(err) => tracing::warn!("couldn't end a sign-in: {err}"),
         }
     }
     with_cookie(
@@ -251,8 +252,9 @@ pub async fn change_password(
     };
 
     // Every other sign-in ended with the old password; this one carries on under a fresh token.
-    if let Err(err) = state.sessions.revoke_user_sessions(&who.id, Some(&who.sid)) {
-        tracing::warn!("couldn't end the other sign-ins: {err}");
+    match state.sessions.revoke_user_sessions(&who.id, Some(&who.sid)) {
+        Ok(ids) => state.sessions_ended(&ids),
+        Err(err) => tracing::warn!("couldn't end the other sign-ins: {err}"),
     }
     let now = now_ms();
     let cookie =
@@ -263,8 +265,9 @@ pub async fn change_password(
                 return error_response(500, "Couldn't start a session.", None);
             }
         };
-    if let Err(err) = state.sessions.revoke(&who.sid) {
-        tracing::warn!("couldn't end the old sign-in: {err}");
+    match state.sessions.revoke(&who.sid) {
+        Ok(ids) => state.sessions_ended(&ids),
+        Err(err) => tracing::warn!("couldn't end the old sign-in: {err}"),
     }
     record(
         &state.audit,

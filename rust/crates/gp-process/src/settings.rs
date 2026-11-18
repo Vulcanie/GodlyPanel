@@ -113,6 +113,31 @@ impl SettingsStore {
         }
     }
 
+    /// How often every server is polled, in milliseconds (`polling.serversMs`).
+    pub fn poll_interval_ms(&self) -> u32 {
+        let root = self.root();
+        int_in(
+            section(root.as_ref(), "polling"),
+            "serversMs",
+            7500,
+            2000,
+            120_000,
+        )
+    }
+
+    /// The window mode a server gets when it has none of its own (`servers.defaultWindowMode`): `hidden` unless the file says
+    /// `minimized` or `windowless`.
+    pub fn default_window_mode(&self) -> String {
+        let root = self.root();
+        let mode = section(root.as_ref(), "servers")
+            .and_then(|s| s.get("defaultWindowMode"))
+            .and_then(Value::as_str);
+        match mode {
+            Some(m @ ("minimized" | "windowless")) => m.to_string(),
+            _ => "hidden".to_string(),
+        }
+    }
+
     /// The parsed file, reloaded first if it has changed. A file from a newer schema counts as missing.
     fn root(&self) -> Option<Map<String, Value>> {
         let mut cache = lock(&self.cache);

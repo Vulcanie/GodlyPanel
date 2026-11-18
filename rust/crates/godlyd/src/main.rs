@@ -6,6 +6,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
+use gp_api::host::ProcessHost;
 use gp_api::lan_only::LanPolicy;
 use gp_api::router::{build_app, AppConfig};
 use gp_api::state::AppState;
@@ -14,6 +15,7 @@ use gp_core::paths::DataDirs;
 
 const DEFAULT_UPSTREAM: &str = "127.0.0.1:8766";
 const SESSION_FLUSH_EVERY: Duration = Duration::from_secs(60);
+const DEFAULT_INTERNAL_PORT: u16 = 8767;
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.trim().is_empty())
@@ -65,10 +67,16 @@ async fn run() -> Result<(), String> {
     };
     let ui_dir = dirs.ui_dir.clone();
     let state = Arc::new(AppState::open(dirs)?);
-    let app = build_app(
-        AppConfig::with_policy(upstream, policy, allowed_origins(), ui_dir)
-            .with_state(state.clone()),
-    );
+    let mut app_config = AppConfig::with_policy(upstream, policy, allowed_origins(), ui_dir)
+        .with_state(state.clone());
+    let host = if env("GP_PROCESS_OWNER").as_deref() == Some("rust") {
+        let host = start_process_host(&state)?;
+        app_config = app_config.with_host(host.clone());
+        Some(host)
+    } else {
+        None
+    };
+    let app = build_app(app_config);
 
     let addr = SocketAddr::new(ip, port);
     let listener = tokio::net::TcpListener::bind(addr)
@@ -77,12 +85,59 @@ async fn run() -> Result<(), String> {
     tracing::info!(%addr, %upstream, "godlyd listening");
 
     let flusher = tokio::spawn(flush_sessions_every(state.clone(), SESSION_FLUSH_EVERY));
+    let internal = match &host {
+        Some(host) => Some(serve_internal(host.clone()).await?),
+        None => None,
+    };
     let served = gp_api::serve(listener, app, shutdown()).await;
     flusher.abort();
+    if let Some(task) = internal {
+        task.abort();
+    }
     if let Err(err) = state.sessions.flush() {
         tracing::warn!(error = %err, "could not save sessions at shutdown");
     }
     served.map_err(|e| e.to_string())
+}
+
+/// The process engine: where the game profiles are, then everything that runs in the background. Servers keep running when the
+/// daemon stops; they are adopted again at the next start (ADR-012).
+fn start_process_host(state: &Arc<AppState>) -> Result<Arc<ProcessHost>, String> {
+    let path = env("GP_PROFILES").map_or_else(
+        || {
+            std::path::PathBuf::from(env("GP_GAMES_DIR").unwrap_or_else(|| "games".into()))
+                .join("runtime")
+                .join("profiles.toml")
+        },
+        std::path::PathBuf::from,
+    );
+    let profiles = gp_games::Profiles::load(&path)
+        .map_err(|e| format!("cannot load the game profiles from {}: {e}", path.display()))?;
+    let host = ProcessHost::new(state.clone(), Arc::new(profiles));
+    host.spawn_background();
+    tracing::info!(profiles = %path.display(), "the process engine is on (GP_PROCESS_OWNER=rust)");
+    Ok(host)
+}
+
+/// The loopback API the Node app drives the engine through. Never on the public port.
+async fn serve_internal(host: Arc<ProcessHost>) -> Result<tokio::task::JoinHandle<()>, String> {
+    let port = env("GP_INTERNAL_PORT")
+        .map(|p| {
+            p.parse::<u16>()
+                .map_err(|e| format!("GP_INTERNAL_PORT is not a port: {e}"))
+        })
+        .transpose()?
+        .unwrap_or(DEFAULT_INTERNAL_PORT);
+    let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
+    let listener = tokio::net::TcpListener::bind(addr)
+        .await
+        .map_err(|e| format!("cannot listen on {addr}: {e}"))?;
+    tracing::info!(%addr, "internal API listening");
+    Ok(tokio::spawn(async move {
+        if let Err(err) = gp_api::internal::serve(listener, host).await {
+            tracing::warn!(error = %err, "the internal API stopped");
+        }
+    }))
 }
 
 /// Sign-in records note "last used" on every request; they are written out on a timer, not each time.

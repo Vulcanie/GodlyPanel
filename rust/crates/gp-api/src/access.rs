@@ -160,6 +160,17 @@ impl RoleBook {
         builtin(id).or_else(|| self.custom.get(id).cloned())
     }
 
+    /// Whether a role grants a permission. An unknown role grants none.
+    pub fn can(&self, id: &str, permission: &str) -> bool {
+        match self.get(id) {
+            None => false,
+            Some(RoleInfo { granted: None, .. }) => true,
+            Some(RoleInfo {
+                granted: Some(set), ..
+            }) => set.contains(permission),
+        }
+    }
+
     /// Whether the id names a role.
     pub fn is_known(&self, id: &str) -> bool {
         builtin(id).is_some() || self.custom.contains_key(id)

@@ -92,11 +92,12 @@ fn not_found(what: &str) -> Response {
 }
 
 fn ended(state: &AppState, ids: Result<Vec<String>, gp_core::error::Error>) -> Vec<String> {
-    let _ = state;
-    ids.unwrap_or_else(|err| {
+    let ids = ids.unwrap_or_else(|err| {
         tracing::warn!("couldn't end sign-ins: {err}");
         Vec::new()
-    })
+    });
+    state.sessions_ended(&ids);
+    ids
 }
 
 /// `GET /api/auth/sessions`

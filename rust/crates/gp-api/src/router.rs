@@ -28,12 +28,20 @@ pub struct AppConfig {
     pub ui_dir: Option<PathBuf>,
     /// Accounts, sessions and keys. With it the daemon signs requests in and forwards the identity to Node (ADR-010).
     pub state: Option<Arc<AppState>>,
+    /// The process engine, when the daemon owns it (`GP_PROCESS_OWNER=rust`): adds the live-update stream.
+    pub host: Option<Arc<crate::host::ProcessHost>>,
 }
 
 impl AppConfig {
     /// Adds the shared state, turning on sign-in and identity forwarding.
     pub fn with_state(mut self, state: Arc<AppState>) -> AppConfig {
         self.state = Some(state);
+        self
+    }
+
+    /// Adds the process engine.
+    pub fn with_host(mut self, host: Arc<crate::host::ProcessHost>) -> AppConfig {
+        self.host = Some(host);
         self
     }
 
@@ -50,6 +58,7 @@ impl AppConfig {
             allowed_origins,
             ui_dir,
             state: None,
+            host: None,
         }
     }
 }
@@ -70,7 +79,11 @@ pub fn build_app(config: AppConfig) -> Router {
 
     let mut app = api.fallback_service(static_ui(config.ui_dir));
     if let Some(state) = config.state {
-        app = crate::routes::owned_routes(state.clone())
+        let mut owned = crate::routes::owned_routes(state.clone());
+        if let Some(host) = config.host {
+            owned = owned.merge(crate::events::routes(host));
+        }
+        app = owned
             .merge(app)
             .layer(from_fn_with_state(state.clone(), crate::routes::setup_gate))
             .layer(from_fn_with_state(state, attach_user));

@@ -2,7 +2,7 @@
 
 use std::ops::{Deref, DerefMut};
 use std::path::PathBuf;
-use std::sync::{Mutex, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use std::sync::{Mutex, OnceLock, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::time::SystemTime;
 
 use gp_auth::limiter::{LoginLimiter, DEFAULT_MAX_PER_ACCOUNT, DEFAULT_MAX_PER_ADDRESS};
@@ -15,6 +15,16 @@ use crate::access::{RoleBook, RoleFile};
 use crate::audit::AuditLog;
 
 type Stamp = (SystemTime, u64);
+
+/// What to do once sign-ins have ended: cut their live streams. Set by the process host, which owns the streams.
+type CutFn = Box<dyn Fn(&[String]) + Send + Sync>;
+pub struct StreamCutter(pub CutFn);
+
+impl std::fmt::Debug for StreamCutter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("StreamCutter")
+    }
+}
 
 fn stamp_of(path: &std::path::Path) -> Option<Stamp> {
     let meta = std::fs::metadata(path).ok()?;
@@ -43,6 +53,8 @@ pub struct AppState {
     roles: RoleFile,
     /// `state/activity.jsonl`.
     pub audit: AuditLog,
+    /// Cuts the live streams of sign-ins that ended, when the daemon owns the streams.
+    pub stream_cutter: OnceLock<StreamCutter>,
 }
 
 /// Write access to the accounts. When it is dropped the file stamp is refreshed, so our own write isn't mistaken for the Node app's.
@@ -90,6 +102,7 @@ impl AppState {
             limiter: LoginLimiter::new(DEFAULT_MAX_PER_ACCOUNT, DEFAULT_MAX_PER_ADDRESS),
             password_limiter: LoginLimiter::new(DEFAULT_MAX_PER_ACCOUNT, DEFAULT_MAX_PER_ADDRESS),
             secrets,
+            stream_cutter: OnceLock::new(),
         })
     }
 
@@ -126,6 +139,13 @@ impl AppState {
         UsersWrite {
             guard: self.users.write().unwrap_or_else(|e| e.into_inner()),
             state: self,
+        }
+    }
+
+    /// Sign-ins ended: their live streams end with them.
+    pub fn sessions_ended(&self, ids: &[String]) {
+        if let (Some(cut), false) = (self.stream_cutter.get(), ids.is_empty()) {
+            (cut.0)(ids);
         }
     }
 
