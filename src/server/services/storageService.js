@@ -121,7 +121,23 @@ export async function initStorage() {
 	return getStorage();
 }
 
+let cacheStamp = 0;
+
+/** With the daemon owning the scans (GP_OPS_OWNER=rust) it writes the cache file; pick up a newer one. */
+function adoptDaemonCache() {
+	if (process.env.GP_OPS_OWNER !== "rust") return;
+	try {
+		const { mtimeMs } = fs.statSync(CACHE_PATH);
+		if (mtimeMs === cacheStamp) return;
+		cacheStamp = mtimeMs;
+		cache = { ...cache, ...JSON.parse(fs.readFileSync(CACHE_PATH, "utf8")), status: "idle" };
+	} catch {
+		// No cache yet, or it is mid-write: keep what we have.
+	}
+}
+
 export function getStorage() {
+	adoptDaemonCache();
 	const { storage } = getConfig();
 	const scannedAt = cache.scannedAt ? Date.parse(cache.scannedAt) : 0;
 	const stale = !scannedAt || Date.now() - scannedAt > storage.scanIntervalMs * 1.5;

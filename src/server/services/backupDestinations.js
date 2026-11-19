@@ -38,7 +38,8 @@ let statuses = null;
 // ---- storing the list ---------------------------------------------------------
 
 async function load() {
-	if (destinations) return;
+	// With the daemon owning offsite copies it also writes these files, so read them afresh each time.
+	if (destinations && process.env.GP_OPS_OWNER !== "rust") return;
 	destinations = (await readJson(DESTINATIONS_FILE, { destinations: [] })).destinations ?? [];
 	statuses = await readJson(STATUS_FILE, {});
 }
