@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { startInstance, serverEntry, freePort, until, GUEST } from "../helpers/instance.js";
 import { makeFakeGame, killFakeGames } from "../helpers/fakeGame.js";
+import { fakeSteamCmd } from "../helpers/fakeSteamCmd.js";
 
 // Before a game update the servers are stopped and a backup of their save folders is taken, so SteamCMD never
 // changes files under a save that is still being copied. A backup that fails stops the update and starts the
@@ -11,7 +12,8 @@ import { makeFakeGame, killFakeGames } from "../helpers/fakeGame.js";
 // itself runs a stand-in SteamCMD (node.exe, which exits at once), since only the log file it leaves matters here.
 
 // Makes a fake game updatable: the update needs an app id, and the SteamCMD path has to exist.
-const UPDATABLE = { updateAppId: "2430930", steamCmdPath: process.execPath };
+// The game updates through a fake SteamCMD copied into the panel's folder: it prints the closing "Success!" line and exits 0.
+const updatable = (dir) => ({ updateAppId: "2430930", steamCmdPath: fakeSteamCmd(dir) });
 const enc = encodeURIComponent;
 // Each update writes its own log file here, so a new one appearing means SteamCMD was started.
 const updateLogsOf = (panelDir) => {
@@ -36,9 +38,9 @@ describe("backing up a game before it is updated", () => {
 				const bare = path.join(dir, "bare-game");
 				fs.mkdirSync(bare, { recursive: true });
 				return [
-					{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-update.exe" }), ...UPDATABLE },
+					{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-update.exe" }), ...updatable(dir) },
 					// A game with no save folders set up anywhere: nothing to back up, so the update should still go ahead.
-					serverEntry(bare, { name: "Bare Game", processName: "nope-bare.exe", ...UPDATABLE }),
+					serverEntry(bare, { name: "Bare Game", processName: "nope-bare.exe", ...updatable(dir) }),
 				];
 			},
 		});
@@ -114,7 +116,7 @@ describe("a backup that fails stops the update", () => {
 			config: { backups: { minFreeGB: 100000 } },
 			servers: (dir) => {
 				folder = path.join(dir, "fake-refuse");
-				return [{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-refuse.exe" }), ...UPDATABLE }];
+				return [{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-refuse.exe" }), ...updatable(dir) }];
 			},
 		});
 		api = panel.api;
@@ -177,7 +179,7 @@ describe("a shared ARK install backs up every map the update stops", () => {
 					fs.writeFileSync(file, `start /MIN "${name}" ArkAscendedServer.exe ${map}?SessionName=${name}${alt ? `?AltSaveDirectoryName=${alt}` : ""}?MaxPlayers=10 -RCONPort=27025\r\n`);
 					return file;
 				};
-				const entry = (name, file) => serverEntry(install, { name, type: "ark", processName: `nope-${name}.exe`, startScriptPath: file, workingDir: install, installDir: install, ...UPDATABLE });
+				const entry = (name, file) => serverEntry(install, { name, type: "ark", processName: `nope-${name}.exe`, startScriptPath: file, workingDir: install, installDir: install, ...updatable(dir) });
 				return [entry("Ragnarok", script("Ragnarok", "Ragnarok_WP", "RagnarokSave")), entry("Island", script("Island", "TheIsland_WP", "IslandSave")), entry("Plain", script("Plain", "TheIsland_WP", null))];
 			},
 		});
@@ -218,7 +220,7 @@ describe("the health check after an update-and-reboot", () => {
 		panel = await startInstance({
 			servers: (dir) => {
 				folder = path.join(dir, "fake-health");
-				return [{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-health.exe" }), ...UPDATABLE }];
+				return [{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-health.exe" }), ...updatable(dir) }];
 			},
 		});
 		api = panel.api;
@@ -331,9 +333,9 @@ describe("rolling a failed update back", () => {
 				plainFolder = path.join(dir, "fake-rollback-plain");
 				freshFolder = path.join(dir, "fake-rollback-fresh");
 				return [
-					{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-rollback.exe" }), ...UPDATABLE },
-					{ ...makeFakeGame(plainFolder, { name: plain, rconPort: plainPort, exe: "gp-fake-rollback-plain.exe" }), ...UPDATABLE },
-					{ ...makeFakeGame(freshFolder, { name: fresh, rconPort: freshPort, exe: "gp-fake-rollback-fresh.exe" }), ...UPDATABLE },
+					{ ...makeFakeGame(folder, { name, rconPort, exe: "gp-fake-rollback.exe" }), ...updatable(dir) },
+					{ ...makeFakeGame(plainFolder, { name: plain, rconPort: plainPort, exe: "gp-fake-rollback-plain.exe" }), ...updatable(dir) },
+					{ ...makeFakeGame(freshFolder, { name: fresh, rconPort: freshPort, exe: "gp-fake-rollback-fresh.exe" }), ...updatable(dir) },
 				];
 			},
 		});

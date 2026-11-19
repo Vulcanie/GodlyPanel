@@ -1,3 +1,4 @@
+import { contentRustOwned } from "./contentClient.js";
 import { all as allServers } from "../data/serverStore.js";
 import { checkForUpdates, markBuildIdSeen } from "./buildTracker.js";
 import { updateServer, getUpdateGroup } from "./updateService.js";
@@ -135,6 +136,8 @@ async function runCountdownAndUpdate(appId, oldBuildId, newBuildId) {
 }
 
 export async function checkAndHandleUpdates() {
+	// Under GP_CONTENT_OWNER=rust the daemon runs the build check and the countdowns (ADR-013); this timer does nothing.
+	if (contentRustOwned()) return;
 	let changes;
 	try {
 		changes = await checkForUpdates(allServers());

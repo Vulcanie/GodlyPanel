@@ -1,3 +1,4 @@
+import { contentRustOwned, client } from "./contentClient.js";
 import { spawn } from "child_process";
 import { promises as fs } from "fs";
 import path from "path";
@@ -101,6 +102,11 @@ export async function updateServer(
 	server,
 	{ restart = false, serversToRestart = null, proceedWithoutBackup = false } = {},
 ) {
+	if (contentRustOwned()) {
+		// The daemon runs the update (ADR-013). serversToRestart is Node-only; the daemon restarts what was running.
+		if (!server.updateAppId) throw new Error(`No update is configured for ${server.name}.`);
+		return client.updateServer(server.name, { restart, proceedWithoutBackup });
+	}
 	if (!server.updateAppId) {
 		throw new Error(`No update is configured for ${server.name}.`);
 	}

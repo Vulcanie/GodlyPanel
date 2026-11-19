@@ -10,6 +10,8 @@ export const contentRustOwned = () => process.env.GP_CONTENT_OWNER === "rust";
 const base = () => `http://127.0.0.1:${process.env.GP_INTERNAL_PORT || 8767}`;
 
 const SHORT_MS = 10_000;
+/** A game update can take many minutes (SteamCMD); the call waits for the answer. */
+const UPDATE_MS = 6 * 60 * 60 * 1000;
 
 /** Calls the internal API. Failures carry the daemon's status (and code, if it gave one) like any other error here. */
 async function call(method, path, body, { timeoutMs = SHORT_MS } = {}) {
@@ -66,6 +68,25 @@ export const client = {
 
 	/** Merges `patch` into the server. 404 when there is no such server, 409 when the new name is taken. */
 	update: async (name, patch) => (await call("PATCH", `/internal/servers/${enc(name)}`, patch)).server,
+
+	/**
+	 * Runs the game update the daemon owns (the Rust update flow): stop, pre-update backup, SteamCMD, restart. Answers when the update is
+	 * over, with the record Node's callers read (group, log, backup ids). A refusal is thrown with the daemon's status and code.
+	 */
+	updateServer: async (name, { restart = false, proceedWithoutBackup = false } = {}) => {
+		// The daemon answers once SteamCMD is about to run; `finished` settles when the whole update is over (the daemon's lock).
+		const started = await call("POST", `/internal/servers/${enc(name)}/update`, { restart, proceedWithoutBackup }, { timeoutMs: UPDATE_MS });
+		const finished = (async () => {
+			for (;;) {
+				const { busy } = await call("GET", `/internal/servers/${enc(name)}/update/state`);
+				if (!busy) return;
+				await new Promise((resolve) => setTimeout(resolve, 1000));
+			}
+		})();
+		// Callers that do not wait for it must not crash the process when the daemon goes away mid-update.
+		finished.catch(() => {});
+		return { ...started, finished };
+	},
 
 	/** Removes the server. 404 when there is no such server. */
 	remove: async (name) => {

@@ -4,7 +4,8 @@
 //! Later S5 modules (the creation manager, the update service, the mod service) join [`ContentHost`] as further fields; the
 //! routes take the host, so they do not change.
 
-use std::sync::Arc;
+use std::net::SocketAddr;
+use std::sync::{Arc, OnceLock};
 
 use gp_core::paths::DataDirs;
 use gp_install::servers_store::{Change, ServerStore, StoreError};
@@ -21,9 +22,13 @@ pub struct ContentHost {
     /// The directories the content lives in.
     pub dirs: DataDirs,
     /// The single writer of `servers.json`.
-    pub servers: ServerStore,
+    pub servers: Arc<ServerStore>,
     /// Where each change is announced (`servers.changed`), for the Node app. Shared with the process engine's feed when it runs.
     pub feed: Arc<Feed>,
+    /// The process engine, when the daemon owns it too (`GP_PROCESS_OWNER=rust`). Set once at start-up.
+    pub process: OnceLock<Arc<crate::host::ProcessHost>>,
+    /// The Node app behind the proxy, for the routes that still forward to it. Set once at start-up.
+    pub upstream: OnceLock<SocketAddr>,
 }
 
 impl ContentHost {
@@ -47,8 +52,10 @@ impl ContentHost {
         Arc::new(ContentHost {
             state,
             dirs,
-            servers,
+            servers: Arc::new(servers),
             feed,
+            process: OnceLock::new(),
+            upstream: OnceLock::new(),
         })
     }
 

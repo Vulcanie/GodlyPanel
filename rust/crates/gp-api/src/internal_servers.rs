@@ -155,7 +155,9 @@ pub fn router(content: Arc<ContentHost>) -> Router {
 /// exist and answer 404 (`GP_CONTENT_OWNER=node`).
 pub fn mount(content: Option<Arc<ContentHost>>, app: Router) -> Router {
     match content {
-        Some(content) => app.merge(router(content)),
+        Some(content) => app
+            .merge(router(content.clone()))
+            .merge(crate::content_routes::creation::internal::router(content)),
         None => app,
     }
 }

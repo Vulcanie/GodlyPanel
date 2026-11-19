@@ -3,7 +3,7 @@ tags: [stage, rust]
 stage: S5
 size: XL
 depends: [S4]
-status: in-progress
+status: done-in-code
 ---
 # S5 Install and content
 
@@ -51,4 +51,17 @@ Mod-source API drift, large-file performance, SteamCMD output parsing ([[Risk Re
 See [[ADR-013 Content ownership and servers.json]] (one writer for `servers.json`, one download policy, Rust archives, the fix list, what is not ported).
 
 ## Progress
-Wave 0 done 2026-11-18. Plan accepted under `/goal complete S5`.
+Done in code 2026-11-18 (commits `7a32de6`, `05ac047`, and the wave 9b-e commit after them).
+
+**Built:** `gp-fs` (safe paths), `gp-archive` (zip/tar, pure Rust), `gp-net` (one download policy), pack renderer in `gp-games`, `gp-install` (SteamCMD install/update, locks, rollback), `gp-mods`, `gp-bundle`, and in `gp-api` the `ContentHost` plus the content routes (files, creation, mods, bundle upload) behind `GP_CONTENT_OWNER=rust`. Node's `serverStore` mutations go through the loopback `/internal/servers/*` (`contentClient.js`). Route list and known gaps: [[Runbook GP_CONTENT_OWNER]]. Wave brief: [[S5 wave 9 route brief]].
+
+**Fixes taken (ADR-013):** update checks need `Success!`; builds tracked per (app id, branch); auto-update takes the lock; creation locks, cancel and cleanup; a failed update restarts what it stopped; SteamCMD timeouts; platform filename-case rules; symlinks refused. Fixes made on the way: `godlyd` adopts `secrets.json` from the data folder (`gp-auth` `adopt_legacy`), and the Node options routes refresh the daemon mirror so `recovery.gaveUp` is current.
+
+**Evidence:**
+- Rust workspace tests, clippy `-D warnings`, fmt and the Linux target check are clean.
+- Node API suite under `GP_TARGET=rust GP_PROCESS_OWNER=rust GP_CONTENT_OWNER=rust`: 721 tests, 720 pass; the one failure is the known creationJobs "refuses ports" case (selfUpdate and signedUpdates excluded, they hang under the rust target).
+- Fuzz and traversal: `gp-fs` `hostile_names`, `symlinks` and proptest; `gp-archive` `archive` and `names` (zip-slip, tar zip-slip, symlink/hardlink, zip bomb ratio, size lies, entry count, duplicates, link in destination); gp-api file-route traversal and junction tests. No escapes found.
+
+**Left for the user's machine:** the 5-game install on clean Windows and Linux VMs (S5 exit). Carried from S4: the 24 h soak, the 5-game real-game smoke on both OSes, one fallback-runbook exercise.
+
+**Notes for cutover:** Node's exporter copies unnamed text files unscrubbed, so a secrets-off bundle can leak; Node is frozen, fix it with the Rust exporter in S6. Not ported (ADR-013): Java/VC++ provisioning, 7z/rar, GitHub token, `mods.manage`, trash retention.

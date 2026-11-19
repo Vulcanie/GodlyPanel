@@ -8,6 +8,7 @@ import { getOptions, setOptions } from "../data/serverOptions.js";
 import { requirePermission, canAccessServer, can } from "../middleware/permissions.js";
 import { listTasks, addTask, updateTask, removeTask, runTask } from "../services/scheduler.js";
 import { recoveryState } from "../services/crashWatcher.js";
+import { rustOwned, refreshMirror } from "../services/processClient.js";
 import { recentActivity, logActivity, allActivity, formatActivity, searchActivity } from "../services/activityLog.js";
 import { requireRole } from "../middleware/auth.js";
 import { listLogs, readLog, searchLog } from "../services/logService.js";
@@ -36,6 +37,10 @@ import { listDestinations, replicationFor, listRemote, fetchRemote, backfill } f
 import { FORMATS } from "../util/archiveFormats.js";
 
 const router = express.Router();
+
+// The identity the Rust daemon signs its own loopback calls with (the update flow, ADR-013). Only it may ask for the pre-update
+// backup kind, and for a restore it waits on.
+export const SYSTEM_ACTOR_ID = "godlypanel-system";
 
 router.param("serverName", (req, res, next, name) => {
 	const server = getServer(name);
@@ -69,6 +74,14 @@ router.get("/server/:serverName/backups", requirePermission("server.backup"), as
 // stream and in the activity log.
 router.post("/server/:serverName/backups", requirePermission("server.backup"), async (req, res) => {
 	const { mode, reason } = req.body ?? {};
+	if (req.body?.kind === "pre-update" && req.user?.id === SYSTEM_ACTOR_ID) {
+		// The update flow waits for this backup, as Node's own update does (updateSafety.snapshotBeforeUpdate).
+		try {
+			return res.json({ backup: await createBackup(req.server, { kind: "pre-update", reason: "Before updating the game", mode: "live" }) });
+		} catch (err) {
+			return fail(res, err, "The backup");
+		}
+	}
 	if (mode !== undefined && !["stop", "live"].includes(mode)) {
 		return res.status(400).json({ error: 'mode must be "stop" or "live".' });
 	}
@@ -167,6 +180,13 @@ router.post("/server/:serverName/backups/:id/restore", requirePermission("backup
 	if (safety ? req.body?.confirm !== true && req.body?.confirmName !== req.server.name : req.body?.confirmName !== req.server.name) {
 		return res.status(400).json({ error: safety ? "Confirm the restore first." : "Type the server's exact name to restore without a safety backup.", code: "confirm_mismatch" });
 	}
+	if (req.body?.wait === true && req.user?.id === SYSTEM_ACTOR_ID) {
+		try {
+			return res.json({ restored: await restoreBackup(req.server, req.params.id, { safety, allowShared: req.body?.allowShared === true, restart: req.body?.restart === true }) });
+		} catch (err) {
+			return fail(res, err, "The restore");
+		}
+	}
 	try {
 		const started = await runDetached(req.server.name, "restoring", async (report) => {
 			const result = await restoreBackup(req.server, req.params.id, {
@@ -239,7 +259,9 @@ router.put("/server/:serverName/backups/settings", requirePermission("backup.set
 
 // ---- what a server does on its own ------------------------------------------
 
-router.get("/server/:serverName/options", requirePermission("server.control"), (req, res) => {
+router.get("/server/:serverName/options", requirePermission("server.control"), async (req, res) => {
+	// The daemon owns recovery; the mirror is only refreshed every few seconds, so take a fresh look for the answer.
+	if (rustOwned()) await refreshMirror();
 	const { autoRestart, autoStart, restartWhenUnresponsive, unresponsiveMinutes } = getOptions(req.server.name);
 	res.json({ autoRestart, autoStart, restartWhenUnresponsive, unresponsiveMinutes, recovery: recoveryState(req.server.name) });
 });
@@ -261,6 +283,7 @@ router.put("/server/:serverName/options", requirePermission("server.options"), a
 		patch.unresponsiveMinutes = m;
 	}
 	const { autoRestart, autoStart, restartWhenUnresponsive, unresponsiveMinutes } = await setOptions(req.server.name, patch);
+	if (rustOwned()) await refreshMirror();
 	res.json({ autoRestart, autoStart, restartWhenUnresponsive, unresponsiveMinutes, recovery: recoveryState(req.server.name) });
 });
 

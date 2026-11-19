@@ -243,7 +243,7 @@ pub fn before_update_enabled(server_choice: Option<bool>, panel_setting: bool) -
 
 /// What the update service needs from the rest of the program.
 pub struct Deps {
-    pub store: ServerStore,
+    pub store: Arc<ServerStore>,
     pub ops: Ops,
     pub control: Arc<dyn ServerControl>,
     pub backups: Arc<dyn BackupClient>,
@@ -537,9 +537,13 @@ fn open_log(path: &Path) -> Result<File, UpdateError> {
         .map_err(storage)
 }
 
-fn write_log(log: &StdMutex<File>, line: &str) {
-    let mut file = log.lock().unwrap_or_else(PoisonError::into_inner);
-    let _ = writeln!(file, "{line}");
+/// Writes a line to the update log. The log exists once SteamCMD is about to run (as Node's does), so lines written before
+/// that are dropped: a refused or failed update before SteamCMD leaves no log file.
+fn write_log(log: &StdMutex<Option<File>>, line: &str) {
+    let mut slot = log.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(file) = slot.as_mut() {
+        let _ = writeln!(file, "{line}");
+    }
 }
 
 fn history_record(
@@ -606,7 +610,7 @@ pub fn rollback_refusal(record: Option<&Value>) -> Option<Refusal> {
 
 /// The update flow. Cheap to share: wrap it in an `Arc` for the health watch and the auto-update rollout.
 pub struct UpdateService {
-    store: ServerStore,
+    store: Arc<ServerStore>,
     ops: Ops,
     control: Arc<dyn ServerControl>,
     backups: Arc<dyn BackupClient>,
@@ -780,7 +784,7 @@ impl UpdateService {
             .paths
             .logs_dir
             .join(format!("{}-{}.log", sanitize(name), epoch_ms()));
-        let log = Arc::new(StdMutex::new(open_log(&log_path)?));
+        let log: Arc<StdMutex<Option<File>>> = Arc::new(StdMutex::new(None));
 
         emit(
             &sink,
@@ -829,12 +833,6 @@ impl UpdateService {
                 BackupOutcome::Skipped(reason) => skipped.push((member.clone(), reason)),
                 BackupOutcome::Failed(message) => failed.push((member.clone(), message)),
             }
-        }
-        for (member, reason) in &skipped {
-            write_log(
-                &log,
-                &format!("[backup] {member} not backed up before the update: {reason}"),
-            );
         }
         if let Some((_, first)) = failed.first() {
             let names: Vec<&str> = failed.iter().map(|(n, _)| n.as_str()).collect();
@@ -901,6 +899,15 @@ impl UpdateService {
                     },
                 );
             }));
+        }
+        // The log is created as SteamCMD is about to start, and the skipped backups are written into it then.
+        let file = open_log(&log_path)?;
+        *log.lock().unwrap_or_else(PoisonError::into_inner) = Some(file);
+        for (member, reason) in &skipped {
+            write_log(
+                &log,
+                &format!("[backup] {member} not backed up before the update: {reason}"),
+            );
         }
         emit(
             &sink,
@@ -1163,7 +1170,7 @@ impl UpdateService {
         &self,
         members: &[String],
         warnings: &mut Vec<String>,
-        log: &StdMutex<File>,
+        log: &StdMutex<Option<File>>,
     ) {
         for member in members {
             if self.control.is_running(member).await {
@@ -1430,7 +1437,7 @@ struct Attempt {
     from_builds: Vec<(String, Option<String>)>,
     backup_ids: Vec<(String, String)>,
     at: String,
-    log: Arc<StdMutex<File>>,
+    log: Arc<StdMutex<Option<File>>>,
     sink: Option<EventSink>,
     restart: bool,
 }

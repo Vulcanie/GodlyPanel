@@ -83,11 +83,20 @@ async fn run() -> Result<(), String> {
     // Content (ADR-013): with GP_CONTENT_OWNER=rust the daemon writes servers.json and serves the content routes; with anything
     // else it does not open the file at all.
     let content = if env("GP_CONTENT_OWNER").as_deref() == Some("rust") {
+        // The mod and update routes take their locks and stops from the process engine, so content needs it too (runbook).
+        if host.is_none() {
+            return Err("GP_CONTENT_OWNER=rust needs GP_PROCESS_OWNER=rust as well".into());
+        }
         let feed = host.as_ref().map(|h| h.feed.clone()).unwrap_or_default();
         let content = ContentHost::open(state.clone(), feed)
             .await
             .map_err(|e| format!("cannot open servers.json: {e}"))?;
         content.spawn_background();
+        let _ = content.upstream.set(upstream);
+        if let Some(h) = &host {
+            let _ = content.process.set(h.clone());
+        }
+        app_config = app_config.with_content(content.clone());
         tracing::info!(
             "the content owner is on (GP_CONTENT_OWNER=rust): godlyd writes servers.json"
         );

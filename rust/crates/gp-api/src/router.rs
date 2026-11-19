@@ -30,6 +30,8 @@ pub struct AppConfig {
     pub state: Option<Arc<AppState>>,
     /// The process engine, when the daemon owns it (`GP_PROCESS_OWNER=rust`): adds the live-update stream.
     pub host: Option<Arc<crate::host::ProcessHost>>,
+    /// The content owner, when the daemon has it (`GP_CONTENT_OWNER=rust`): adds the S5 routes.
+    pub content: Option<Arc<crate::content::ContentHost>>,
 }
 
 impl AppConfig {
@@ -42,6 +44,12 @@ impl AppConfig {
     /// Adds the process engine.
     pub fn with_host(mut self, host: Arc<crate::host::ProcessHost>) -> AppConfig {
         self.host = Some(host);
+        self
+    }
+
+    /// Adds the content owner and its routes.
+    pub fn with_content(mut self, content: Arc<crate::content::ContentHost>) -> AppConfig {
+        self.content = Some(content);
         self
     }
 
@@ -59,6 +67,7 @@ impl AppConfig {
             ui_dir,
             state: None,
             host: None,
+            content: None,
         }
     }
 }
@@ -82,6 +91,9 @@ pub fn build_app(config: AppConfig) -> Router {
         let mut owned = crate::routes::owned_routes(state.clone());
         if let Some(host) = config.host {
             owned = owned.merge(crate::events::routes(host));
+        }
+        if let Some(content) = config.content {
+            owned = owned.merge(crate::content_routes::routes(content));
         }
         app = owned
             .merge(app)

@@ -294,7 +294,7 @@ pub async fn harness_with(
         None => fake_info.clone(),
     };
     let service = UpdateService::new(Deps {
-        store,
+        store: Arc::new(store),
         ops: ops.clone(),
         control: control.clone(),
         backups: backups.clone(),

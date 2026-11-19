@@ -89,6 +89,8 @@ impl AppState {
         let users = UserStore::load(&users_path).map_err(|e| format!("users: {e}"))?;
         let sessions = SessionStore::load(sessions::default_path(&dirs.data_dir))
             .map_err(|e| format!("sessions: {e}"))?;
+        secrets::adopt_legacy(&dirs.data_dir.join("secrets.json"), &dirs.secrets_path())
+            .map_err(|e| format!("secrets: {e}"))?;
         let secrets =
             secrets::load_or_create(&dirs.secrets_path()).map_err(|e| format!("secrets: {e}"))?;
         Ok(AppState {

@@ -74,6 +74,39 @@ pub fn load_or_create(path: &Path) -> Result<Secrets, Error> {
     })
 }
 
+/// Older versions kept `secrets.json` in the data folder. When the secrets folder is somewhere else and has no file yet, copy the
+/// old one across, check the copy, and only then remove the original (and the `.bak`/`.tmp` beside it), as the Node app does at
+/// start-up. The daemon may start first, and must not make fresh keys while the real ones still sit in the data folder.
+/// Anything unexpected leaves the original where it was.
+pub fn adopt_legacy(legacy: &Path, path: &Path) -> Result<(), Error> {
+    if legacy == path || path.exists() {
+        return Ok(());
+    }
+    let Some(old) = read_json_strict(legacy)? else {
+        return Ok(());
+    };
+    if !old.is_object() {
+        return Ok(());
+    }
+    write_json_atomic(path, &old)?;
+    restrict(path);
+    if read_json_strict(path)?.as_ref() != Some(&old) {
+        let _ = std::fs::remove_file(path);
+        return Err(Error::Json(format!(
+            "could not copy the secrets to {} correctly, so nothing was moved",
+            path.display()
+        )));
+    }
+    for leftover in [
+        legacy.to_path_buf(),
+        legacy.with_extension("json.bak"),
+        legacy.with_extension("json.tmp"),
+    ] {
+        let _ = std::fs::remove_file(leftover);
+    }
+    Ok(())
+}
+
 /// Best effort: owner-only on Unix. Advisory elsewhere.
 fn restrict(path: &Path) {
     #[cfg(unix)]
@@ -89,6 +122,31 @@ fn restrict(path: &Path) {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
     use super::*;
+
+    #[test]
+    fn adopts_the_old_file_from_the_data_folder_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let legacy = dir.path().join("secrets.json");
+        let path = dir.path().join("private").join("secrets.json");
+        std::fs::write(
+            &legacy,
+            r#"{"jwtSecret":"abc","destinationKeys":{"a":"b"}}"#,
+        )
+        .unwrap();
+        std::fs::write(dir.path().join("secrets.json.bak"), "{}").unwrap();
+        adopt_legacy(&legacy, &path).unwrap();
+        assert!(!legacy.exists());
+        assert!(!dir.path().join("secrets.json.bak").exists());
+        let got = load_or_create(&path).unwrap();
+        assert_eq!(got.jwt_secret, "abc");
+        let kept: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(kept["destinationKeys"]["a"], "b");
+        // A file already in place is never replaced.
+        std::fs::write(&legacy, r#"{"jwtSecret":"zzz"}"#).unwrap();
+        adopt_legacy(&legacy, &path).unwrap();
+        assert!(legacy.exists());
+        assert_eq!(load_or_create(&path).unwrap().jwt_secret, "abc");
+    }
 
     #[test]
     fn makes_both_keys_on_a_fresh_install() {

@@ -3,6 +3,7 @@
 pub mod access;
 pub mod audit;
 pub mod content;
+pub mod content_routes;
 pub mod events;
 pub mod host;
 pub mod hub;
