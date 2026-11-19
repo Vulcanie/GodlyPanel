@@ -652,6 +652,7 @@ dependencies = [
  "serde_json",
  "sha1",
  "sha2",
+ "sysinfo",
  "tar",
  "tempfile",
  "tokio",
