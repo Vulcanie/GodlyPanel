@@ -27,6 +27,7 @@ use serde_json::{json, Value};
 
 use super::loopback::{call, error_text, segment};
 use crate::content::ContentHost;
+use crate::ops_routes::backups::RustBackups;
 
 /// What the daemon keeps running for the content owner.
 pub struct Services {
@@ -240,6 +241,10 @@ impl NodeBackups {
     }
 
     async fn take_backup(&self, name: &str) -> BackupOutcome {
+        // With the ops owner the backup is taken on the service (ADR-014); Node is asked only when there is none.
+        if let Some(ops) = self.host.ops.get() {
+            return BackupClient::pre_update(&RustBackups::new(ops.clone()), name).await;
+        }
         let path = format!("/api/server/{}/backups", segment(name));
         let body = json!({ "kind": "pre-update" });
         match call(&self.host, Method::POST, &path, Some(body)).await {
@@ -279,6 +284,10 @@ impl BackupClient for NodeBackups {
         backup_id: &'a str,
     ) -> BoxFuture<'a, Result<(), String>> {
         Box::pin(async move {
+            if let Some(ops) = self.host.ops.get() {
+                return BackupClient::restore(&RustBackups::new(ops.clone()), name, backup_id)
+                    .await;
+            }
             let path = format!(
                 "/api/server/{}/backups/{}/restore",
                 segment(name),

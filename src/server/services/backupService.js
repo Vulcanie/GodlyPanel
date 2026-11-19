@@ -244,10 +244,18 @@ export function backupProgressVisibleTo(client, serverName) {
 }
 
 function progress(server, phase, detail = null) {
-	broadcastSseEvent({ type: "backup_progress", serverName: server.name, phase, detail }, (client) => backupProgressVisibleTo(client, server.name), {
+	relayBackupProgress({ serverName: server.name, phase, detail });
+}
+
+/**
+ * A progress event the daemon wrote to the feed (ADR-014, `GP_OPS_OWNER=rust`): sent to the browsers the way `progress` sends it
+ * when Node runs the backup itself.
+ */
+export function relayBackupProgress({ serverName, phase, detail = null }) {
+	broadcastSseEvent({ type: "backup_progress", serverName, phase, detail }, (client) => backupProgressVisibleTo(client, serverName), {
 		kind: "permission",
 		permission: "server.backup",
-		server: server.name,
+		server: serverName,
 	});
 }
 

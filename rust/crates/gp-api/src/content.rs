@@ -29,6 +29,8 @@ pub struct ContentHost {
     pub process: OnceLock<Arc<crate::host::ProcessHost>>,
     /// The Node app behind the proxy, for the routes that still forward to it. Set once at start-up.
     pub upstream: OnceLock<SocketAddr>,
+    /// The ops owner, when the daemon has it (`GP_OPS_OWNER=rust`). The update flow's backups go through it. Set once at start-up.
+    pub ops: OnceLock<Arc<crate::ops_routes::OpsHost>>,
 }
 
 impl ContentHost {
@@ -56,6 +58,7 @@ impl ContentHost {
             feed,
             process: OnceLock::new(),
             upstream: OnceLock::new(),
+            ops: OnceLock::new(),
         })
     }
 

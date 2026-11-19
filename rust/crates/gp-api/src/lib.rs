@@ -11,6 +11,7 @@ pub mod identity;
 pub mod internal;
 pub mod internal_servers;
 pub mod lan_only;
+pub mod ops_routes;
 pub mod proxy;
 pub mod router;
 pub mod routes;

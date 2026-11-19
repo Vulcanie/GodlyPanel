@@ -4,6 +4,7 @@ import { lockDownDataDir } from "./util/lockDownDataDir.js";
 import { pollServers } from "./services/pollingService.js";
 import { rustOwned, pumpFeed } from "./services/processClient.js";
 import { ingestActivity } from "./services/activityLog.js";
+import { relayBackupProgress } from "./services/backupService.js";
 import { checkAndHandleUpdates } from "./services/autoUpdateService.js";
 import { getSystemStats } from "./services/systemStats.js";
 import { getServerResourceStats } from "./services/serverResourceStats.js";
@@ -79,7 +80,7 @@ registerTimer(
 	() => !rustOwned(),
 );
 registerTimer("engine-mirror", () => pollServers(), () => 2_000, () => rustOwned());
-registerTimer("engine-feed", () => pumpFeed(ingestActivity), () => 2_000, () => rustOwned());
+registerTimer("engine-feed", () => pumpFeed((event) => (event?.type === "backup_progress" ? relayBackupProgress(event) : ingestActivity(event))), () => 2_000, () => rustOwned());
 // Run a reader and push its result to every connected dashboard.
 const publish = (label, read, type, key) => () =>
 	read()

@@ -10,8 +10,10 @@ publish.workspace = true
 [features]
 # The servers.json writer (gp-install) makes HTTPS downloads (SteamCMD bootstrap) through gp-net's rustls stack. Off, those
 # refuse at run time; the godlyd `tls` feature forwards to this one.
-default = ["tls"]
-tls = ["gp-install/tls", "gp-mods/tls"]
+default = ["tls", "native-compression"]
+tls = ["gp-install/tls", "gp-mods/tls", "gp-backup/tls"]
+# zstd and xz for the backup archives (C libraries, built from source). Off, those two formats are refused at run time.
+native-compression = ["gp-backup/native-compression"]
 
 [dependencies]
 gp-core.workspace = true
@@ -24,6 +26,8 @@ gp-install = { path = "../gp-install", default-features = false }
 gp-mods = { path = "../gp-mods", default-features = false }
 gp-fs = { path = "../gp-fs" }
 gp-archive = { path = "../gp-archive" }
+gp-backup = { path = "../gp-backup", default-features = false }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 tokio-stream = "0.1"
 tokio-util = { version = "0.7", features = ["io"] }
 serde.workspace = true

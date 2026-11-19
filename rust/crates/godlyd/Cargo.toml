@@ -8,8 +8,9 @@ license.workspace = true
 publish.workspace = true
 
 [features]
-default = ["tls"]
+default = ["tls", "native-compression"]
 tls = ["gp-api/tls"]
+native-compression = ["gp-api/native-compression"]
 
 [dependencies]
 gp-core.workspace = true

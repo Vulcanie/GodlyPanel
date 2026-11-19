@@ -263,7 +263,9 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 	// GP_CONTENT_OWNER=rust (ADR-013): godlyd writes servers.json and the Node app reaches it on the same loopback port. Both flags
 	// reach both processes through the inherited environment; the port is only needed when either one is on.
 	const contentOwned = rust && process.env.GP_CONTENT_OWNER === "rust";
-	const ownerEnv = owned || contentOwned ? { GP_INTERNAL_PORT: String(await freePort()), GP_PROFILES: path.join(ROOT, "games", "runtime", "profiles.toml"), GHP_RESOURCE_ROOT: path.join(ROOT, "resources") } : {};
+	// GP_OPS_OWNER=rust (ADR-014): the backup and ops routes on the daemon, reached by Node on the same loopback port.
+	const opsOwned = rust && process.env.GP_OPS_OWNER === "rust";
+	const ownerEnv = owned || contentOwned || opsOwned ? { GP_INTERNAL_PORT: String(await freePort()), GP_PROFILES: path.join(ROOT, "games", "runtime", "profiles.toml"), GP_GAMES_DIR: path.join(ROOT, "games"), GHP_RESOURCE_ROOT: path.join(ROOT, "resources") } : {};
 	let daemon = null;
 	let daemonLogFd = null;
 	const daemonLogPath = path.join(dir, "godlyd-test.log");

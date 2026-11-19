@@ -12,6 +12,7 @@ use gp_api::host::ProcessHost;
 use gp_api::internal;
 use gp_api::internal_servers;
 use gp_api::lan_only::LanPolicy;
+use gp_api::ops_routes::{internal as ops_internal, OpsHost};
 use gp_api::router::{build_app, AppConfig};
 use gp_api::state::AppState;
 use gp_core::config::Config;
@@ -104,6 +105,25 @@ async fn run() -> Result<(), String> {
     } else {
         None
     };
+    // Ops (ADR-014): with GP_OPS_OWNER=rust the daemon answers the backup routes and runs the ops timers. It needs the content
+    // owner (the servers and their folders) and the process engine (the locks and the stops a backup makes).
+    let ops = if env("GP_OPS_OWNER").as_deref() == Some("rust") {
+        let (Some(content), Some(process)) = (content.clone(), host.clone()) else {
+            return Err(
+                "GP_OPS_OWNER=rust needs GP_CONTENT_OWNER=rust and GP_PROCESS_OWNER=rust as well"
+                    .into(),
+            );
+        };
+        let games = std::path::PathBuf::from(env("GP_GAMES_DIR").unwrap_or_else(|| "games".into()));
+        let ops = OpsHost::open(content.clone(), process, &games).await?;
+        let _ = content.ops.set(ops.clone());
+        app_config = app_config.with_ops(ops.clone());
+        ops.spawn_background();
+        tracing::info!("the ops owner is on (GP_OPS_OWNER=rust): godlyd answers the backup routes and runs the ops timers");
+        Some(ops)
+    } else {
+        None
+    };
     let app = build_app(app_config);
 
     let addr = SocketAddr::new(ip, port);
@@ -113,8 +133,8 @@ async fn run() -> Result<(), String> {
     tracing::info!(%addr, %upstream, "godlyd listening");
 
     let flusher = tokio::spawn(flush_sessions_every(state.clone(), SESSION_FLUSH_EVERY));
-    let internal = if host.is_some() || content.is_some() {
-        Some(serve_internal(internal_app(host.clone(), content)).await?)
+    let internal = if host.is_some() || content.is_some() || ops.is_some() {
+        Some(serve_internal(internal_app(host.clone(), content, ops)).await?)
     } else {
         None
     };
@@ -149,9 +169,17 @@ fn start_process_host(state: &Arc<AppState>) -> Result<Arc<ProcessHost>, String>
 }
 
 /// The routes on the loopback listener: the process engine's when it runs, the content routes when the daemon owns content.
-fn internal_app(host: Option<Arc<ProcessHost>>, content: Option<Arc<ContentHost>>) -> Router {
+fn internal_app(
+    host: Option<Arc<ProcessHost>>,
+    content: Option<Arc<ContentHost>>,
+    ops: Option<Arc<OpsHost>>,
+) -> Router {
     let base = host.map_or_else(Router::new, internal::router);
-    internal_servers::mount(content, base)
+    let app = internal_servers::mount(content, base);
+    match ops {
+        Some(ops) => app.merge(ops_internal::router(ops)),
+        None => app,
+    }
 }
 
 /// The loopback API the Node app drives the engine and the content through. Never on the public port.

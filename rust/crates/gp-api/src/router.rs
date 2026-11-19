@@ -32,6 +32,8 @@ pub struct AppConfig {
     pub host: Option<Arc<crate::host::ProcessHost>>,
     /// The content owner, when the daemon has it (`GP_CONTENT_OWNER=rust`): adds the S5 routes.
     pub content: Option<Arc<crate::content::ContentHost>>,
+    /// The ops owner, when the daemon has it (`GP_OPS_OWNER=rust`): adds the backup routes and the rest of the ops routes.
+    pub ops: Option<Arc<crate::ops_routes::OpsHost>>,
 }
 
 impl AppConfig {
@@ -53,6 +55,12 @@ impl AppConfig {
         self
     }
 
+    /// Adds the ops owner and its routes.
+    pub fn with_ops(mut self, ops: Arc<crate::ops_routes::OpsHost>) -> AppConfig {
+        self.ops = Some(ops);
+        self
+    }
+
     /// Convenience for callers holding a plain policy.
     pub fn with_policy(
         upstream: SocketAddr,
@@ -68,6 +76,7 @@ impl AppConfig {
             state: None,
             host: None,
             content: None,
+            ops: None,
         }
     }
 }
@@ -94,6 +103,9 @@ pub fn build_app(config: AppConfig) -> Router {
         }
         if let Some(content) = config.content {
             owned = owned.merge(crate::content_routes::routes(content));
+        }
+        if let Some(ops) = config.ops {
+            owned = owned.merge(crate::ops_routes::routes(ops));
         }
         app = owned
             .merge(app)
