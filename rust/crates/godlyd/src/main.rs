@@ -9,6 +9,7 @@ use std::time::Duration;
 use axum::Router;
 use gp_api::content::ContentHost;
 use gp_api::host::ProcessHost;
+use gp_api::integrations::{internal as integrations_internal, IntegrationsHost};
 use gp_api::internal;
 use gp_api::internal_servers;
 use gp_api::lan_only::LanPolicy;
@@ -124,6 +125,19 @@ async fn run() -> Result<(), String> {
     } else {
         None
     };
+    // Integrations (ADR-015): with GP_INTEGRATIONS_OWNER=rust the daemon posts the webhooks, sends the mail, runs the audit feed and the
+    // Discord bot. It needs the ops owner (and so the content and process owners).
+    let integrations = if env("GP_INTEGRATIONS_OWNER").as_deref() == Some("rust") {
+        let Some(ops) = ops.clone() else {
+            return Err("GP_INTEGRATIONS_OWNER=rust needs GP_OPS_OWNER=rust (and so the content and process owners) as well".into());
+        };
+        let integrations = IntegrationsHost::open(ops)?;
+        integrations.spawn_background();
+        tracing::info!("the integrations owner is on (GP_INTEGRATIONS_OWNER=rust): godlyd posts the webhooks, sends the mail and runs the Discord bot");
+        Some(integrations)
+    } else {
+        None
+    };
     let app = build_app(app_config);
 
     let addr = SocketAddr::new(ip, port);
@@ -134,7 +148,7 @@ async fn run() -> Result<(), String> {
 
     let flusher = tokio::spawn(flush_sessions_every(state.clone(), SESSION_FLUSH_EVERY));
     let internal = if host.is_some() || content.is_some() || ops.is_some() {
-        Some(serve_internal(internal_app(host.clone(), content, ops)).await?)
+        Some(serve_internal(internal_app(host.clone(), content, ops, integrations)).await?)
     } else {
         None
     };
@@ -173,11 +187,16 @@ fn internal_app(
     host: Option<Arc<ProcessHost>>,
     content: Option<Arc<ContentHost>>,
     ops: Option<Arc<OpsHost>>,
+    integrations: Option<Arc<IntegrationsHost>>,
 ) -> Router {
     let base = host.map_or_else(Router::new, internal::router);
     let app = internal_servers::mount(content, base);
-    match ops {
+    let app = match ops {
         Some(ops) => app.merge(ops_internal::router(ops)),
+        None => app,
+    };
+    match integrations {
+        Some(integrations) => app.merge(integrations_internal::router(integrations)),
         None => app,
     }
 }

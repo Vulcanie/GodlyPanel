@@ -11,7 +11,7 @@ publish.workspace = true
 # The servers.json writer (gp-install) makes HTTPS downloads (SteamCMD bootstrap) through gp-net's rustls stack. Off, those
 # refuse at run time; the godlyd `tls` feature forwards to this one.
 default = ["tls", "native-compression"]
-tls = ["gp-install/tls", "gp-mods/tls", "gp-backup/tls"]
+tls = ["gp-install/tls", "gp-mods/tls", "gp-backup/tls", "gp-integrations/tls"]
 # zstd and xz for the backup archives (C libraries, built from source). Off, those two formats are refused at run time.
 native-compression = ["gp-backup/native-compression"]
 
@@ -28,6 +28,7 @@ gp-fs = { path = "../gp-fs" }
 gp-archive = { path = "../gp-archive" }
 gp-backup = { path = "../gp-backup", default-features = false }
 gp-ops = { path = "../gp-ops" }
+gp-integrations = { path = "../gp-integrations", default-features = false }
 gp-sched = { path = "../gp-sched" }
 # System-wide CPU and memory for the metrics sampler (gp-platform has only per-process figures).
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }

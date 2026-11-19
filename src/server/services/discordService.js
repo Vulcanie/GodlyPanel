@@ -2,12 +2,14 @@ import fs from "node:fs";
 import { paths } from "../paths.js";
 import { getConfig } from "../config/configStore.js";
 import { getSecrets } from "../config/secretsStore.js";
+import { integrations, integrationsRustOwned } from "./integrationsClient.js";
 
 // Read per call rather than captured at import, so turning Discord on or
 // pasting a webhook in settings takes effect immediately instead of needing
 // a restart. Both the toggle and the URL have to be present — having a
 // webhook saved shouldn't start posting on its own.
 function webhooks() {
+	if (integrationsRustOwned()) return { status: null, update: null }; // the daemon posts both
 	if (!getConfig().discord.enabled) return { status: null, update: null };
 	const secrets = getSecrets();
 	return {
@@ -97,6 +99,7 @@ export async function sendDiscordAlert(message) {
 // sendDiscordAlert() above, this never edits a prior message, so each
 // detection/countdown/completion event stays in the channel history.
 export async function sendUpdateAlert(message) {
+	if (integrationsRustOwned()) return void integrations.updateAlert(message);
 	const webhook = webhooks().update;
 	if (!webhook) return;
 

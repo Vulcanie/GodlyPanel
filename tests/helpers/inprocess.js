@@ -92,6 +92,8 @@ export async function startInProcess({ servers = [], config = {}, admin = true, 
 	// This panel runs inside the test, with no daemon beside it: whatever GP_TARGET asks for, it owns its processes.
 	process.env.GP_PROCESS_OWNER = "node";
 	process.env.GP_CONTENT_OWNER = "node";
+	process.env.GP_OPS_OWNER = "node";
+	process.env.GP_INTEGRATIONS_OWNER = "node";
 
 	const dir = tempDir("inproc");
 	prepare?.(dir);

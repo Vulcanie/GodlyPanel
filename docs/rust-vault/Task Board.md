@@ -21,5 +21,8 @@ Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage de
 ## S2 Platform + Linux on Node
 - ☐ platform module · ☐ replace ~20 service call sites · ☐ SteamCMD Linux · ☐ systemd + packaging · ☐ Linux CI
 
+## S7 Integrations
+- ☑ done in code: ADR-015, `gp-integrations`, daemon wiring, `GP_INTEGRATIONS_OWNER`; Rust owner 721/721, Node owner 718/718 · ☐ real test-guild slash-command sign-off (user) → [[S7 Integrations]]
+
 ## S3–S10
 See stage notes: [[S3 Rust daemon skeleton]] · [[S4 Process engine]] · [[S5 Install and content]] · [[S6 Backups scheduler and ops]] · [[S7 Integrations]] · [[S8 Desktop shell and packaging]] · [[S9 Cutover and hardening]] · [[S10 Linux maturity]]

@@ -4,6 +4,7 @@ import { getConfig } from "../config/configStore.js";
 import { getSecrets } from "../config/secretsStore.js";
 import { paths } from "../paths.js";
 import { logActivity, onActivity } from "./activityLog.js";
+import { integrations, integrationsRustOwned } from "./integrationsClient.js";
 
 // Tells people when something needs attention: a native Windows notification, a
 // webhook (Discord, Slack and most chat tools take the same payload), and email.
@@ -53,6 +54,7 @@ function toDesktop(title, body) {
 }
 
 async function toWebhook(title, body, event) {
+	if (integrationsRustOwned()) return { skipped: true }; // the daemon posts it
 	const url = getSecrets().alertWebhookUrl;
 	if (!url) return { skipped: true };
 	// One payload that Discord (`content`), Slack and compatible tools (`text`) and
@@ -75,6 +77,7 @@ async function toWebhook(title, body, event) {
 }
 
 async function toEmail(title, body) {
+	if (integrationsRustOwned()) return { skipped: true }; // the daemon sends it
 	const email = getConfig().notifications.email;
 	if (!email.enabled || !email.host || !email.to) return { skipped: true };
 	const nodemailer = (await import("nodemailer")).default;
@@ -130,6 +133,10 @@ export function startNotifier() {
 
 /** Send a test through every channel that is set up, and say how each went. */
 export async function sendTest() {
+	if (integrationsRustOwned()) {
+		const fromDaemon = await integrations.test().catch((err) => ({ webhook: { ok: false, error: err.message }, email: { ok: false, error: err.message } }));
+		return { desktop: toDesktop("GodlyPanel test", "If you can read this, notifications from GodlyPanel are working."), ...fromDaemon };
+	}
 	return deliver("GodlyPanel test", "If you can read this, notifications from GodlyPanel are working.", null);
 }
 

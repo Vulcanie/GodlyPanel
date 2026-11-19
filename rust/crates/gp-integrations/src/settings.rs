@@ -95,8 +95,14 @@ impl Settings {
         s.discord_enabled = discord["enabled"].as_bool().unwrap_or(s.discord_enabled);
         s.bot_enabled = discord["botEnabled"].as_bool().unwrap_or(s.bot_enabled);
         s.admin_role_id = text(discord, "adminRoleId").unwrap_or_default();
-        s.bot_application_id = text(discord, "botApplicationId").unwrap_or_default().trim().to_string();
-        s.bot_guild_id = text(discord, "botGuildId").unwrap_or_default().trim().to_string();
+        s.bot_application_id = text(discord, "botApplicationId")
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        s.bot_guild_id = text(discord, "botGuildId")
+            .unwrap_or_default()
+            .trim()
+            .to_string();
         let n = &config["notifications"];
         if let Some(list) = n["events"].as_array() {
             s.events = list

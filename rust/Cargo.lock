@@ -621,6 +621,7 @@ dependencies = [
  "gp-fs",
  "gp-games",
  "gp-install",
+ "gp-integrations",
  "gp-mods",
  "gp-ops",
  "gp-platform",

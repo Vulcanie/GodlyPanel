@@ -86,6 +86,32 @@ impl OpsRuntime {
     }
 }
 
+impl OpsRuntime {
+    /// The same reading as the Discord status post shows (Node's `latestStats`), with the total memory.
+    pub fn dashboard_system(&self) -> Option<gp_integrations::dashboard::SystemStats> {
+        let mut slot = lock(&self.system);
+        if slot.is_none() {
+            *slot = sysinfo::System::new().ok();
+        }
+        let sys = slot.as_mut()?;
+        sys.refresh_cpu_usage();
+        sys.refresh_memory();
+        let total = sys.total_memory() as f64;
+        if total <= 0.0 {
+            return None;
+        }
+        let used = (total - sys.available_memory() as f64).max(0.0);
+        let total_mb = (total / 1_048_576.0).round();
+        let used_mb = (used / 1_048_576.0).round();
+        Some(gp_integrations::dashboard::SystemStats {
+            used_mem_mb: used_mb,
+            total_mem_mb: total_mb,
+            used_mem_percent: ((used_mb / total_mb) * 1000.0).round() / 10.0,
+            cpu_percent: f64::from(sys.global_cpu_usage()).round().clamp(0.0, 100.0),
+        })
+    }
+}
+
 impl ServerForget for OpsRuntime {
     fn forget_server(&self, name: &str) {
         let metrics = self.metrics.clone();

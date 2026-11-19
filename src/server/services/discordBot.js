@@ -1,6 +1,7 @@
 import { getConfig } from "../config/configStore.js";
 import { getSecrets } from "../config/secretsStore.js";
 import { COMMANDS, handleInteraction } from "./discordCommands.js";
+import { integrations, integrationsRustOwned } from "./integrationsClient.js";
 
 // The Discord bot: slash commands for seeing and running servers from Discord. It talks to
 // Discord the way any bot does: a WebSocket connection (the "gateway") that delivers
@@ -26,7 +27,7 @@ let appliedSignature = null;
 let ackPending = false;
 let state = { status: "off", detail: "The bot is off.", user: null, registered: false };
 
-export const botState = () => ({ ...state });
+export const botState = () => (integrationsRustOwned() ? integrations.botState() : { ...state });
 const setState = (patch) => {
 	state = { ...state, ...patch };
 };
@@ -176,6 +177,10 @@ function connect() {
 
 /** Start, stop or restart the bot to match Settings. Safe to call whenever settings change. */
 export function applyBotSettings() {
+	if (integrationsRustOwned()) {
+		integrations.apply(); // the daemon re-reads Settings and runs the bot
+		return;
+	}
 	const cfg = settings();
 	// Changing something that doesn't concern the connection (the admin role) leaves it alone.
 	const signature = JSON.stringify([cfg.enabled, cfg.applicationId, cfg.guildId, cfg.token]);

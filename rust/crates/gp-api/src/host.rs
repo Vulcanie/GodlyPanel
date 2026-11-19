@@ -123,13 +123,28 @@ impl Leases {
     }
 }
 
-/// Activity events the Rust side wrote, numbered, for the Node app's own listeners (the notifier, Discord).
-#[derive(Default)]
+/// Activity events the Rust side wrote, numbered, for the Node app's own listeners (the notifier, Discord). The integrations
+/// (ADR-015) listen to the same events live through `subscribe`.
 pub struct Feed {
     inner: Mutex<(u64, VecDeque<(u64, Value)>)>,
+    live: tokio::sync::broadcast::Sender<Value>,
+}
+
+impl Default for Feed {
+    fn default() -> Self {
+        Feed {
+            inner: Mutex::default(),
+            live: tokio::sync::broadcast::channel(256).0,
+        }
+    }
 }
 
 impl Feed {
+    /// Every event pushed from now on, as it is written. A slow listener loses the oldest (the channel is bounded).
+    pub fn subscribe(&self) -> tokio::sync::broadcast::Receiver<Value> {
+        self.live.subscribe()
+    }
+
     fn inner(&self) -> MutexGuard<'_, (u64, VecDeque<(u64, Value)>)> {
         self.inner.lock().unwrap_or_else(|e| e.into_inner())
     }
@@ -138,10 +153,13 @@ impl Feed {
         let mut g = self.inner();
         g.0 += 1;
         let n = g.0;
-        g.1.push_back((n, event));
+        g.1.push_back((n, event.clone()));
         while g.1.len() > FEED_KEEP {
             g.1.pop_front();
         }
+        drop(g);
+        // No listener is a normal state (the integrations are off).
+        let _ = self.live.send(event);
     }
 
     /// The events numbered after `after`, each with its number, and the latest number.

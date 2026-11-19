@@ -50,3 +50,6 @@ export const ops = {
 	/** Drops a deleted server from every schedule and removes its metrics history. */
 	forgetServer: (name) => call("POST", `/internal/ops/forget/${enc(name)}`, {}),
 };
+
+/** The loopback call, for the other daemon-owned areas (integrations, ADR-015) that share this key and port. */
+export { call as internalCall };

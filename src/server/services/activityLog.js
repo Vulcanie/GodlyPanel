@@ -3,6 +3,7 @@ import path from "node:path";
 import { paths } from "../paths.js";
 import { broadcastSseEvent } from "./sseHub.js";
 import { can, canAccessServer } from "../middleware/permissions.js";
+import { integrations, integrationsRustOwned } from "./integrationsClient.js";
 
 // A running record of what the panel did and what happened to servers: crashes,
 // restarts, backups, updates. It feeds the Activity view and the notifier, and
@@ -50,6 +51,8 @@ export function logActivity({ type, server = null, level = "info", message, data
 			console.warn("[activity] A listener failed:", err.message);
 		}
 	}
+	// Only what Node writes goes to the daemon (ingestActivity is what the daemon wrote, so it is never sent back).
+	if (integrationsRustOwned()) integrations.event(event);
 	return event;
 }
 

@@ -1,5 +1,6 @@
 import { getSecrets } from "../config/secretsStore.js";
 import { onActivity } from "./activityLog.js";
+import { integrationsRustOwned } from "./integrationsClient.js";
 
 // Posts every administrator and moderator action (sign-ins, failed sign-ins, changes) to a webhook as it happens, normally a Discord
 // channel only the owner can read. The point is a copy of the trail somewhere an intruder on this PC can't edit.
@@ -62,6 +63,8 @@ export async function flushAuditFeed() {
 
 /** Start listening. Returns a function that stops. `flushEveryMs` is for tests. */
 export function startAuditFeed({ flushEveryMs = FLUSH_MS } = {}) {
+	// With the daemon owning integrations it batches and posts these itself (the events reach it from activityLog).
+	if (integrationsRustOwned()) return () => {};
 	flushMs = flushEveryMs;
 	const off = onActivity((event) => {
 		if (!FEED.test(event.type) || !getSecrets().auditWebhookUrl) return;

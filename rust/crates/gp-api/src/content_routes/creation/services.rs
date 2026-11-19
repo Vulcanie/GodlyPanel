@@ -82,6 +82,7 @@ fn build(host: &Arc<ContentHost>) -> Arc<Services> {
             source,
             Arc::new(Notices {
                 activity: activity.clone(),
+                host: host.clone(),
             }),
         );
         tokio::spawn(updater.run(Duration::from_millis(every), shutdown.clone()));
@@ -309,6 +310,7 @@ fn lock<T>(m: &StdMutex<T>) -> MutexGuard<'_, T> {
 /// Where the update and rollout messages go: the activity log.
 struct Notices {
     activity: Arc<Activity>,
+    host: Arc<ContentHost>,
 }
 
 impl Notices {
@@ -325,10 +327,26 @@ impl Notices {
 
 impl Notifier for Notices {
     fn alert<'a>(&'a self, message: &'a str) -> BoxFuture<'a, ()> {
-        Box::pin(async move { self.log("update.alert", None, message) })
+        Box::pin(async move {
+            self.log("update.alert", None, message);
+            if let Some(send) = self.host.alerts.get() {
+                send(message.to_string());
+            }
+        })
     }
 
     fn broadcast<'a>(&'a self, server: &'a str, message: &'a str) -> BoxFuture<'a, ()> {
-        Box::pin(async move { self.log("update.notice", Some(server), message) })
+        Box::pin(async move {
+            self.log("update.notice", Some(server), message);
+            // With the integrations owner the players are told in the game too (Node's `broadcastToGroup`).
+            if self.host.alerts.get().is_some() {
+                if let Some(process) = self.host.process.get() {
+                    if let Some(entry) = process.engine.servers.get(server) {
+                        let _ = gp_process::lifecycle::broadcast(&process.engine, &entry, message)
+                            .await;
+                    }
+                }
+            }
+        })
     }
 }

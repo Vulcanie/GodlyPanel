@@ -116,7 +116,7 @@ router.get("/access", async (req, res) => {
 	res.json({ port, bindAll, local: `http://127.0.0.1:${port}/`, addresses: bindAll ? addresses : [], allowCgnat: getConfig().network.allowCgnat !== false, tailscale });
 });
 
-router.get("/discord-bot", (req, res) => res.json(botState()));
+router.get("/discord-bot", async (req, res) => res.json(await botState()));
 
 router.get("/checklist", async (req, res) => {
 	const items = await panelChecklist();

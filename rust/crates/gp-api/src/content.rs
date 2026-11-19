@@ -31,7 +31,13 @@ pub struct ContentHost {
     pub upstream: OnceLock<SocketAddr>,
     /// The ops owner, when the daemon has it (`GP_OPS_OWNER=rust`). The update flow's backups go through it. Set once at start-up.
     pub ops: OnceLock<Arc<crate::ops_routes::OpsHost>>,
+    /// Where the auto-update rollout's alerts go besides the activity log (the update webhook), when the daemon owns the
+    /// integrations (`GP_INTEGRATIONS_OWNER=rust`). Set once at start-up.
+    pub alerts: OnceLock<UpdateAlerts>,
 }
+
+/// Sends one rollout message to the update channel. Never waits for the post.
+pub type UpdateAlerts = Arc<dyn Fn(String) + Send + Sync>;
 
 impl ContentHost {
     /// Opens `servers.json` in the data folder (creating it when missing, as Node does) and builds the host around it.
@@ -59,6 +65,7 @@ impl ContentHost {
             process: OnceLock::new(),
             upstream: OnceLock::new(),
             ops: OnceLock::new(),
+            alerts: OnceLock::new(),
         })
     }
 

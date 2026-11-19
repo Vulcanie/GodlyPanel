@@ -8,6 +8,7 @@ pub mod events;
 pub mod host;
 pub mod hub;
 pub mod identity;
+pub mod integrations;
 pub mod internal;
 pub mod internal_servers;
 pub mod lan_only;
