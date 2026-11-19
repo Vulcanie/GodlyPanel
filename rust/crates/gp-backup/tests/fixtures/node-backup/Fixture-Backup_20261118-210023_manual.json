@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "Fixture-Backup_20261118-210023_manual",
+  "server": "Fixture Backup",
+  "kind": "manual",
+  "reason": "fixture one",
+  "createdAt": "2026-11-19T03:00:23.891Z",
+  "mode": "offline",
+  "serverWasRunning": false,
+  "consistent": true,
+  "sourceBytes": 28,
+  "fingerprint": "66f90366ce66bb6069aaa04e1238b3241b11a845",
+  "archiveFormat": "zip",
+  "archiveLevel": "balanced",
+  "entries": [
+    {
+      "name": "World",
+      "path": "C:\\Fixture\\src\\World",
+      "label": "World",
+      "type": "dir",
+      "exclude": [
+        "Logs"
+      ]
+    }
+  ],
+  "sizeBytes": 1318,
+  "bytesBefore": 28,
+  "bytesAfter": 1318,
+  "durationMs": 75
+}

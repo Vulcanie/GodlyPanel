@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "Fixture-Backup_20261118-210023_scheduled",
+  "server": "Fixture Backup",
+  "kind": "scheduled",
+  "reason": null,
+  "createdAt": "2026-11-19T03:00:23.971Z",
+  "mode": "offline",
+  "serverWasRunning": false,
+  "consistent": true,
+  "sourceBytes": 28,
+  "fingerprint": "0fe0d6a4724ba1908485173dd9b6db1c51196598",
+  "archiveFormat": "zstd",
+  "archiveLevel": "fast",
+  "entries": [
+    {
+      "name": "World",
+      "path": "C:\\Fixture\\src\\World",
+      "label": "World",
+      "type": "dir",
+      "exclude": [
+        "Logs"
+      ]
+    }
+  ],
+  "sizeBytes": 655,
+  "bytesBefore": 28,
+  "bytesAfter": 655,
+  "durationMs": 67
+}

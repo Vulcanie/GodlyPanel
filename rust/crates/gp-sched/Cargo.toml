@@ -1,0 +1,24 @@
+[package]
+name = "gp-sched"
+description = "Scheduled tasks: schedule model, schedules.json store, runner (ADR-014)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gp-core.workspace = true
+gp-store.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+uuid = { version = "1", default-features = false, features = ["v4"] }
+
+[dev-dependencies]
+chrono-tz = { version = "0.10", default-features = false }
+tempfile.workspace = true
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true

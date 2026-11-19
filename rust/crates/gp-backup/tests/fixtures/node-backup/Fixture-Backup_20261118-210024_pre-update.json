@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "Fixture-Backup_20261118-210024_pre-update",
+  "server": "Fixture Backup",
+  "kind": "pre-update",
+  "reason": "fixture three",
+  "createdAt": "2026-11-19T03:00:24.045Z",
+  "mode": "offline",
+  "serverWasRunning": false,
+  "consistent": true,
+  "sourceBytes": 32,
+  "fingerprint": "3c88b97bb63ed743c28415597854ab6b281cbfcc",
+  "archiveFormat": "xz",
+  "archiveLevel": "max",
+  "entries": [
+    {
+      "name": "World",
+      "path": "C:\\Fixture\\src\\World",
+      "label": "World",
+      "type": "dir",
+      "exclude": [
+        "Logs"
+      ]
+    }
+  ],
+  "sizeBytes": 696,
+  "bytesBefore": 32,
+  "bytesAfter": 696,
+  "durationMs": 69
+}
