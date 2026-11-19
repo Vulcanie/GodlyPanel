@@ -52,6 +52,14 @@ pub struct HostExecutor {
 }
 
 impl HostExecutor {
+    /// An executor over a live host, for a scheduler built outside `start` (tests with a fake clock).
+    pub fn new(host: &Arc<OpsHost>) -> HostExecutor {
+        HostExecutor {
+            host: Arc::downgrade(host),
+            handle: Handle::current(),
+        }
+    }
+
     fn host(&self) -> Option<Arc<OpsHost>> {
         self.host.upgrade()
     }

@@ -41,15 +41,16 @@ Test runs on this machine:
 - Root causes of those failures (both in the process owner from S5, found while closing S6, fixed in S6):
   1. `GET /internal/process/{name}/state` trusted the Node app's polled `seenOnline` hint. For servers whose method is `rcon` (not `process`) nothing checked it again, so a server that had just stopped still counted as running and `rollback` answered 409 `server_running`. The daemon now uses its own poller reading, confirms it with a fresh probe, and counts a busy game as running only while its own program is there.
   2. `gp_platform::find_by_name` returned an empty list when the process listing itself failed, which read as "nothing is running". It now reports "unknown" (`try_find_by_name`), which counts as running, and the update flow also treats a live recorded pid as running, so a stop is not skipped on a bad reading.
-- The same suites with no flags (Node owner): 124 of 124 pass (no regression).
+- The same files with no flags (Node owner, final code, same concurrency): **718 of 718 pass** (no regression; the 3 tests fewer than under Rust are `handover.test.js`, which skips itself without the Rust process owner).
+- `gp-api` `ops_scheduler_fire` (new): the scheduler on a fake clock over a live host makes a real backup when due, does nothing early, skips a run that is more than 30 min late. Rust workspace: 1300 tests pass, fmt and clippy clean, Linux cross-check clean.
 
 ## Exit criteria and the evidence for each
 | Criterion | Evidence |
 |---|---|
 | Backup, restore and scheduler API tests pass on Rust | The Node API suites run against the Rust owners: `backups`, `backupExclusions`, `backupSkip`, `backupArk`, `backupMinecraft`, `offsite`, `schedules`, `metrics`, `updateSafety` and the rest, 721 of 721 (above); Rust route tests `ops_backups_routes` (8) and `ops_schedules_routes` (9) |
 | Restore of a Node-made backup, and the reverse | Node to Rust: `node_records` (records and archives made by Node's `createBackup`), `bsdtar_compat` (real Windows `tar.exe` archives), the Node API restore suites served by Rust. Rust to Node: `node_compat_roundtrip`, and `updateSafety` rollback, where Node's `restoreBackup` restores the pre-update backup that Rust made |
-| Property tests on retention | `gp-backup` retention property tests (in the 109 unit tests) |
-| Scheduler time-travel tests with a fake clock | `gp-sched` (62 tests: fake clock, spring-forward gap, fall-back ambiguity, no backlog, 30 min late rule); the `schedules` API suite on top |
+| Property tests on retention | `gp-backup` retention property tests (in the 109 unit tests); at API level `backups.test.js` saves and refuses the tiered keep rules, and "removes the oldest scheduled backup to make room for the new one, and keeps every manual backup" passes against the Rust owner (in the 721) |
+| Scheduler time-travel tests with a fake clock | `gp-sched` (62 tests: fake clock, spring-forward gap, fall-back ambiguity, no backlog, 30 min late rule); `gp-api` `ops_scheduler_fire`: the scheduler on a fake clock over a live host, a due backup schedule makes a real backup through the real executor, an early tick does nothing, a late one is skipped and recorded; the `schedules` API suite on top |
 
 ## Fixes over Node (ADR-014, tested)
 Space check on every restore drive; S3 per-part retry; replication status saved after each copy; skipped one-off schedule switched off; `POST /api/schedules` checks server access; DST gap and ambiguity rules; new `GET /api/diagnostics`.
