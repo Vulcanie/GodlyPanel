@@ -185,6 +185,21 @@ pub fn list_names(path: &Path) -> Result<Vec<String>, BackupError> {
     Ok(names)
 }
 
+/// Uncompressed size of the files under each top-level entry, by that entry's name. Restore uses it to check the
+/// free space on each drive before anything is replaced.
+pub fn top_level_sizes(path: &Path) -> Result<Vec<(String, u64)>, BackupError> {
+    let mut sizes: std::collections::BTreeMap<String, u64> = std::collections::BTreeMap::new();
+    visit(path, |listed, _| {
+        if listed.kind == EntryType::File {
+            let top = bare_name(&listed.name).split('/').next().unwrap_or("");
+            let total = sizes.entry(top.to_owned()).or_insert(0);
+            *total = total.saturating_add(listed.size);
+        }
+        Ok(Flow::Next)
+    })?;
+    Ok(sizes.into_iter().collect())
+}
+
 /// Reads `gp-backup.json` only, and stops once it is found. The manifest is the first entry in every archive
 /// this app writes.
 pub fn read_manifest(path: &Path) -> Result<Vec<u8>, BackupError> {

@@ -11,6 +11,7 @@ pub mod manifest;
 pub mod overview;
 pub mod ports;
 pub mod replication;
+pub mod restore;
 pub mod retention;
 pub mod s3;
 pub mod settings;

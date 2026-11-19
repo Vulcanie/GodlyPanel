@@ -12,7 +12,9 @@ use std::path::Path;
 
 use crate::types::{BackupError, Format};
 
-pub use read::{extract_entry, list_names, read_manifest, recompress, unsafe_entries, verify};
+pub use read::{
+    extract_entry, list_names, read_manifest, recompress, top_level_sizes, unsafe_entries, verify,
+};
 pub use write::{create_archive, ArchiveSpec};
 
 /// The manifest's file name inside every archive.
