@@ -57,7 +57,10 @@ for (const game of games) {
 	try {
 		const suggested = await call("GET", `/api/templates/${encodeURIComponent(game)}/suggest`);
 		if (suggested.status !== 200) throw new Error(`no such game here (${suggested.status}: ${suggested.json?.error ?? "?"})`);
-		const made = await call("POST", "/api/servers", { ...suggested.json, templateId: game, name });
+		// The suggestion holds the free ports; the text fields a game asks for (a session name, a password) get plain test values.
+		const listing = (await call("GET", "/api/templates")).json?.find?.((t) => t.id === game);
+		const fields = Object.fromEntries((listing?.fields ?? []).map((f) => [typeof f === "string" ? f : f.key, /password/i.test(typeof f === "string" ? f : f.key) ? "smoke-pass-1234" : "Smoke test"]));
+		const made = await call("POST", "/api/servers", { ...fields, ...suggested.json.ports, templateId: game, name });
 		if (made.status === 409) throw new Error(`needs a download agreed to first (${made.json?.code}); agree once in the panel's form`);
 		if (made.status !== 200) throw new Error(`creation refused (${made.status}: ${made.json?.error ?? "?"})`);
 		let job;
