@@ -38,7 +38,7 @@ Decisions in [[ADR-014 Backups scheduler and ops ownership]]; handover and fallb
 Test runs on this machine:
 - Rust workspace: `cargo fmt`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace` clean; `cargo check --no-default-features --target x86_64-unknown-linux-gnu --all-targets` clean for gp-backup, gp-sched, gp-ops, gp-api.
 - Node API suites against Rust (`GP_TARGET=rust` with all three owner flags and `GP_OPS_OWNER=rust`): the backup suites (`backups`, `backupExclusions`, `backupSkip`, `backupArk`, `backupMinecraft`), `offsite`, `schedules`, `metrics`, `scopedAccess`, `network`, `serverLocations`, `updateSafety` pass. A full run of all API files (minus `selfUpdate`, `signedUpdates`, which hang) at concurrency 4 had 7 failures: 4 in `updateSafety` (pass alone, 20/20, so a load timeout), 3 real ones in `network` and `serverLocations` that were fixed afterwards and re-run green.
-- The same suites with no flags (Node owner) are the regression check; result in the log below.
+- The same suites with no flags (Node owner): 124 of 124 pass (no regression).
 
 ## Fixes over Node (ADR-014, tested)
 Space check on every restore drive; S3 per-part retry; replication status saved after each copy; skipped one-off schedule switched off; `POST /api/schedules` checks server access; DST gap and ambiguity rules; new `GET /api/diagnostics`.
