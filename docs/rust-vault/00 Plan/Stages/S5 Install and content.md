@@ -51,7 +51,7 @@ Mod-source API drift, large-file performance, SteamCMD output parsing ([[Risk Re
 See [[ADR-013 Content ownership and servers.json]] (one writer for `servers.json`, one download policy, Rust archives, the fix list, what is not ported).
 
 ## Progress
-Done in code 2026-11-18 (commits `7a32de6`, `05ac047`, and the wave 9b-e commit after them).
+Done in code 2026-11-18, and closed once the VM installs below are run (commits `7a32de6`, `05ac047`, and the wave 9b-e commit after them).
 
 **Built:** `gp-fs` (safe paths), `gp-archive` (zip/tar, pure Rust), `gp-net` (one download policy), pack renderer in `gp-games`, `gp-install` (SteamCMD install/update, locks, rollback), `gp-mods`, `gp-bundle`, and in `gp-api` the `ContentHost` plus the content routes (files, creation, mods, bundle upload) behind `GP_CONTENT_OWNER=rust`. Node's `serverStore` mutations go through the loopback `/internal/servers/*` (`contentClient.js`). Route list and known gaps: [[Runbook GP_CONTENT_OWNER]]. Wave brief: [[S5 wave 9 route brief]].
 
@@ -59,7 +59,8 @@ Done in code 2026-11-18 (commits `7a32de6`, `05ac047`, and the wave 9b-e commit 
 
 **Evidence:**
 - Rust workspace tests, clippy `-D warnings`, fmt and the Linux target check are clean.
-- Node API suite under `GP_TARGET=rust GP_PROCESS_OWNER=rust GP_CONTENT_OWNER=rust`: 721 tests, 720 pass; the one failure is the known creationJobs "refuses ports" case (selfUpdate and signedUpdates excluded, they hang under the rust target).
+- Node API suite under `GP_TARGET=rust GP_PROCESS_OWNER=rust GP_CONTENT_OWNER=rust`: 721 tests, all pass after the last fix (the "refuses ports" failure was Node's `/api/settings/access` reporting its private port behind the daemon; it now uses `panelPort()`). `selfUpdate` and `signedUpdates` are excluded, they hang under the rust target.
+- Full Node-owner suite (`npm test`): 2491 tests, 2460 pass, 5 skipped, 0 failures; 26 cancelled by one random-port clash at start-up in `ports.test.js`, which passes when re-run.
 - Fuzz and traversal: `gp-fs` `hostile_names`, `symlinks` and proptest; `gp-archive` `archive` and `names` (zip-slip, tar zip-slip, symlink/hardlink, zip bomb ratio, size lies, entry count, duplicates, link in destination); gp-api file-route traversal and junction tests. No escapes found.
 
 **Left for the user's machine:** the 5-game install on clean Windows and Linux VMs (S5 exit). Carried from S4: the 24 h soak, the 5-game real-game smoke on both OSes, one fallback-runbook exercise.

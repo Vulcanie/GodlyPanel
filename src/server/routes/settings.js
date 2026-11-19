@@ -22,6 +22,7 @@ import { lanAddresses } from "../services/firewallCheck.js";
 import { tailscaleStatus } from "../services/tailscale.js";
 import { listDestinations, saveDestination, removeDestination, testDestination, retryReplication, checkDestinations } from "../services/backupDestinations.js";
 import { disableShare } from "../services/packShare.js";
+import { panelPort } from "../util/panelPort.js";
 
 const router = express.Router();
 
@@ -108,7 +109,7 @@ const inMesh = (address) => {
 	return a === 100 && b >= 64 && b <= 127;
 };
 router.get("/access", async (req, res) => {
-	const port = Number(process.env.GHP_PORT) || getConfig().http.port;
+	const port = panelPort();
 	const { bindAll } = getConfig().http;
 	const addresses = lanAddresses().map((a) => ({ ...a, url: `http://${a.address}:${port}/`, mesh: inMesh(a.address) }));
 	const tailscale = await tailscaleStatus();
