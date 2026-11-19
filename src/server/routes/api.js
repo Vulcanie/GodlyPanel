@@ -16,6 +16,7 @@ import { planRemoval, removeServerCompletely } from "../services/serverRemoval.j
 import { forgetServerInSchedules } from "../services/scheduler.js";
 import { forgetPlayers } from "../services/playerTracker.js";
 import { forgetMetrics } from "../services/metrics.js";
+import { ops, opsRustOwned } from "../services/opsClient.js";
 import { listVersions, readVersion } from "../services/configHistory.js";
 import { MotdError, readMotd, writeMotd } from "../services/motdService.js";
 import { CloneError, startClone, getCloneJob } from "../services/cloneService.js";
@@ -190,9 +191,13 @@ router.delete("/server/:serverName", async (req, res) => {
 	}
 	try {
 		const removed = await removeServerCompletely(req.server, { deleteFiles: deleteFiles === true });
-		await forgetServerInSchedules(req.server.name);
+		if (opsRustOwned()) {
+			await ops.forgetServer(req.server.name).catch((e) => console.warn("[ops] Could not forget the server:", e.message));
+		} else {
+			await forgetServerInSchedules(req.server.name);
+			await forgetMetrics(`server:${req.server.name}`);
+		}
 		forgetPlayers(req.server.name);
-		await forgetMetrics(`server:${req.server.name}`);
 		res.json({ success: true, ...removed });
 	} catch (err) {
 		const status = err.code === "files_protected" ? 400 : 500;

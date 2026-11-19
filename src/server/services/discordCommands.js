@@ -2,6 +2,7 @@ import { all as allServers } from "../data/serverStore.js";
 import { serverStatus } from "./pollingService.js";
 import { CONTROL_ACTIONS } from "../routes/control.js";
 import { createBackup } from "./backupService.js";
+import { ops, opsRustOwned } from "./opsClient.js";
 import { runDetached, currentOperation } from "./serverOps.js";
 import { broadcast } from "./serverLifecycle.js";
 import { logActivity } from "./activityLog.js";
@@ -145,7 +146,13 @@ export async function handleInteraction(interaction, { guildId = null } = {}) {
 		}
 		if (command === "backup") {
 			await runDetached(server.name, "backing up", async (report) => {
-				await createBackup(server, { kind: "manual", reason: `Asked for on Discord by ${who}`.slice(0, 200), onReady: () => report({ started: true }) });
+				const reason = `Asked for on Discord by ${who}`.slice(0, 200);
+				if (opsRustOwned()) {
+					report({ started: true });
+					await ops.createBackup(server.name, { kind: "manual", reason });
+				} else {
+					await createBackup(server, { kind: "manual", reason, onReady: () => report({ started: true }) });
+				}
 			});
 			audit(server, who, "backup");
 			return reply(`Backing up **${server.name}**. It is listed in the panel when it finishes.`);

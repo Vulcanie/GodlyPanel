@@ -28,6 +28,7 @@ import { startAuditFeed } from "./services/auditFeed.js";
 import { tidyStoredAddresses } from "./services/serverAddresses.js";
 import { sampleOnce } from "./services/metricsSampler.js";
 import { rescan } from "./services/storageService.js";
+import { opsRustOwned } from "./services/opsClient.js";
 import { registerTimer, scheduleAll, rescheduleAll, stopAll } from "./timerManager.js";
 
 // Exit code the supervisor reads as "died on purpose, restart me" so it can
@@ -122,7 +123,8 @@ registerTimer(
 );
 // Schedules and crash recovery run on their own short, fixed beats: they're about
 // reacting promptly, not about how often to poll, so they aren't settings.
-registerTimer("scheduler", () => tickScheduler().catch((err) => console.error("[schedule]", err)), () => 15_000);
+// With the daemon owning ops (GP_OPS_OWNER=rust, ADR-014) it runs the scheduler, sampler, offsite copies, storage scans and disk watch.
+registerTimer("scheduler", () => tickScheduler().catch((err) => console.error("[schedule]", err)), () => 15_000, () => !opsRustOwned());
 registerTimer("crash-watch", () => checkServersOnce().catch((err) => console.error("[recovery]", err)), () => 5_000);
 registerTimer(
 	"panel-update-check",
@@ -130,20 +132,21 @@ registerTimer(
 	() => 6 * 3600_000,
 	(c) => c.updates.check,
 );
-registerTimer("metrics", () => sampleOnce().catch((err) => console.error("[metrics]", err)), (c) => c.metrics.sampleSec * 1000, (c) => c.metrics.enabled);
-onBackupFinished((server, id) => replicateBackup(server, id));
-registerTimer("offsite-retry", () => retryReplication().catch((err) => console.error("[offsite]", err)), () => 10 * 60_000);
-registerTimer("offsite-watch", () => checkDestinations(), () => 30 * 60_000);
+registerTimer("metrics", () => sampleOnce().catch((err) => console.error("[metrics]", err)), (c) => c.metrics.sampleSec * 1000, (c) => c.metrics.enabled && !opsRustOwned());
+onBackupFinished((server, id) => (opsRustOwned() ? undefined : replicateBackup(server, id)));
+registerTimer("offsite-retry", () => retryReplication().catch((err) => console.error("[offsite]", err)), () => 10 * 60_000, () => !opsRustOwned());
+registerTimer("offsite-watch", () => checkDestinations(), () => 30 * 60_000, () => !opsRustOwned());
 // Keeps this PC's Tailscale name current, so the panel opens by that name as well as by address.
 tailscaleStatus().catch(() => {});
 registerTimer("tailscale-names", () => tailscaleStatus({ force: true }).catch(() => {}), () => 5 * 60_000);
-registerTimer("disk-watch",() => checkDisks().catch((err) => console.error("[disk]", err)), () => 10 * 60_000);
+registerTimer("disk-watch", () => checkDisks().catch((err) => console.error("[disk]", err)), () => 10 * 60_000, () => !opsRustOwned());
 registerTimer(
 	"storage-scan",
 	() => {
 		rescan().catch((err) => console.error("[storage] Scan failed:", err.message));
 	},
 	(c) => c.storage.scanIntervalMs,
+	() => !opsRustOwned(),
 );
 
 const server = app.listen(PORT, HOST, () => {
@@ -173,13 +176,13 @@ const server = app.listen(PORT, HOST, () => {
 	// After the first poll has said who is already running, start the servers set
 	// to start with the panel.
 	setTimeout(() => startAutoStartServers().catch((err) => console.error("[autostart]", err)), 12_000);
-	sweepPartialBackups().catch(() => {});
+	if (!opsRustOwned()) sweepPartialBackups().catch(() => {});
 	applyBotSettings();
 	startNotifier();
 	startAuditFeed();
 	tidyStoredAddresses().catch((err) => console.error("[addresses]", err));
 	if (getConfig().updates.check) setTimeout(() => checkForPanelUpdate().catch(() => {}), 60_000);
-	setTimeout(() => checkDisks().catch(() => {}), 30_000);
+	if (!opsRustOwned()) setTimeout(() => checkDisks().catch(() => {}), 30_000);
 	setTimeout(() => checkDestinations(), 90_000);
 
 	// Deferred: the first poll matters more than the disk figure, and a walk
