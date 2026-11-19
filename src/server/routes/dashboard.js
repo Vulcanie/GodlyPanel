@@ -10,6 +10,7 @@ import { sanitizeStatusMap } from "../data/sanitize.js";
 import { getStorage } from "../services/storageService.js";
 import { requireRole } from "../middleware/auth.js";
 import { allOperations } from "../services/serverOps.js";
+import { rustOwned, refreshMirror } from "../services/processClient.js";
 
 const router = express.Router();
 
@@ -26,7 +27,9 @@ router.get("/status/latest", (req, res) => {
 });
 
 // What each server is in the middle of (starting, stopping, updating, backing up...).
-router.get("/operations", (req, res) => {
+router.get("/operations", async (req, res) => {
+	// The daemon owns the job locks; take a fresh look so a job started a moment ago shows.
+	if (rustOwned()) await refreshMirror();
 	res.json(allOperations());
 });
 

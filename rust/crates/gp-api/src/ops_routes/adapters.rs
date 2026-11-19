@@ -380,7 +380,7 @@ pub async fn server_view(
         install_dir: path("installDir"),
         working_dir: path("workingDir"),
         start_script: path("startScriptPath"),
-        template_type: (!kind.is_empty()).then(|| kind.clone()),
+        template_type: template_id(&kind, &entry).map(str::to_string),
         pack_backup: packs.get(&kind),
     })
 }
@@ -397,4 +397,23 @@ pub fn destinations(dirs: &DataDirs, config: Arc<PanelConfig>) -> DestinationSto
 /// The settle pause after a save command: 5 seconds, as Node.
 pub fn settle() -> SleepSettle {
     SleepSettle(Duration::from_secs(5))
+}
+
+/// Node's `templateOfServer(server).id`: the game template a `servers.json` entry belongs to. Most templates are named
+/// after the entry's `type`; these four are not (ARK picks ASA or ASE by app id, any other app id falling to ASA).
+fn template_id<'a>(kind: &'a str, entry: &Value) -> Option<&'a str> {
+    let app = match entry.get("updateAppId") {
+        Some(Value::String(s)) => s.clone(),
+        Some(Value::Number(n)) => n.to_string(),
+        _ => String::new(),
+    };
+    match kind {
+        "" => None,
+        "ark" if app == "376030" => Some("ark-ase"),
+        "ark" => Some("ark-asa"),
+        "rune" => Some("dragonwilds"),
+        "Palword" => Some("palworld"),
+        "minecraft" => Some("minecraft-modpack"),
+        other => Some(other),
+    }
 }

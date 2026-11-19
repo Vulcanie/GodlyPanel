@@ -62,25 +62,15 @@ pub struct Overview {
     pub needs_setup: bool,
     pub mode: String,
     pub effective_mode: &'static str,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_count: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_days: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_daily: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_weekly: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_monthly: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_manual: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub skip_unchanged: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub before_update: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub format: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub level: Option<String>,
     pub effective_format: String,
     pub effective_level: String,
@@ -93,7 +83,6 @@ pub struct Overview {
     pub can_save_on_command: bool,
     pub total_bytes: u64,
     pub saved_bytes: u64,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub max_total_bytes: Option<u64>,
     pub backups: Vec<OverviewBackup>,
 }
@@ -296,8 +285,8 @@ mod tests {
             last = at;
         }
         assert!(
-            !json.contains("\"keepCount\""),
-            "unset settings are left out"
+            json.contains("\"keepCount\":null"),
+            "unset settings show as null, as in Node"
         );
         assert!(json.contains("\"id\":\"Ov_20260301-100000_manual\""));
     }
