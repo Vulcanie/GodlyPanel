@@ -2,6 +2,7 @@ import { serverStatus, pollServerNow } from "./pollingService.js";
 import { checkProcess } from "./processCheck.js";
 import { findServerProcesses, ownedProgramRunning, ownedProgramGone, listByNameShared } from "./serverProcesses.js";
 import { getRecordedPid } from "./windowlessLauncher.js";
+import { client as engine, rustOwned } from "./processClient.js";
 
 // Every Minecraft server is "java.exe", so the image name says nothing about
 // which server is running.
@@ -29,6 +30,8 @@ export async function isProgramAlive(server, { shared = false } = {}) {
  * caught by its recorded process id.
  */
 export async function isServerRunning(server) {
+	// The daemon owns the processes and its answer is current; the polled status here can be a couple of seconds behind.
+	if (rustOwned()) return Boolean((await engine.state(server.name, Boolean(serverStatus[server.name]?.online))).running);
 	let running = Boolean(serverStatus[server.name]?.online);
 	if (running && server.method === "process") {
 		// If looking at where it runs from fails, it counts as running: see ownedProgramRunning.
@@ -46,6 +49,7 @@ export async function isServerRunning(server) {
  * poll rather than the last cycle's.
  */
 export async function isFullyStopped(server) {
+	if (rustOwned()) return Boolean((await engine.state(server.name)).fullyStopped);
 	if (await getRecordedPid(server)) return false;
 	if (server.processName && !SHARED_PROGRAM.test(server.processName)) {
 		return ownedProgramGone(await findServerProcesses(server)); // a failed lookup is not "gone"
