@@ -18,6 +18,7 @@ use gp_process::control::{effective_window_mode, ProcError};
 use gp_process::entry::ServerEntry;
 use gp_process::intent::Desired;
 use gp_process::lifecycle;
+use gp_process::poll;
 use gp_process::state;
 use serde_json::{json, Value};
 
@@ -204,8 +205,17 @@ async fn server_state(
         Ok(e) => e,
         Err(r) => return r,
     };
-    let seen_online = query_value(query.as_deref(), "seenOnline").is_some_and(|v| v == "true");
-    let running = state::is_server_running(&host.engine, &entry, seen_online).await;
+    // The Node app's own reading (`seenOnline`) can be a few seconds old, and a server that has just stopped must not count as
+    // running: the daemon's reading is used, and confirmed with a fresh probe. A busy game that does not answer the probe is
+    // still running while its own program is there.
+    let _node_reading = query_value(query.as_deref(), "seenOnline");
+    let polled = host.poller.status(&name).is_some_and(|s| s.online);
+    let seen_online = polled
+        && poll::probe(&host.engine, &entry, state::shared_snapshot())
+            .await
+            .online;
+    let running = state::is_server_running(&host.engine, &entry, seen_online).await
+        || (polled && state::is_program_alive(&host.engine, &entry, false).await == Some(true));
     let fully_stopped = state::is_fully_stopped(&host.engine, &entry).await;
     let alive = state::is_program_alive(&host.engine, &entry, false).await;
     let intent = host.engine.intent.get(&name).map(|d| match d {

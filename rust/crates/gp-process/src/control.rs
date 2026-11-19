@@ -592,7 +592,14 @@ impl Engine {
             .map(|r| r.to_string_lossy().into_owned())
             .collect();
         tokio::task::spawn_blocking(move || {
-            classify(&roots, gp_platform::find_by_name(name.trim()))
+            // A listing that failed is "unknown", not "nothing is running": see `Found::owned_running`.
+            gp_platform::try_find_by_name(name.trim()).map_or_else(
+                || Found {
+                    unknown: true,
+                    ..Found::default()
+                },
+                |all| classify(&roots, all),
+            )
         })
         .await
         .unwrap_or_else(|_| Found {

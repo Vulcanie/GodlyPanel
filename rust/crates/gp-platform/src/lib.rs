@@ -13,7 +13,8 @@ mod spawn;
 pub use control::{kill_tree, terminate};
 pub use ports::{listening_ports_by_pid, port_owners};
 pub use procs::{
-    find_by_name, image_name_of, list_processes, process, sample_processes, ProcInfo, Sample,
+    find_by_name, image_name_of, list_processes, process, sample_processes, try_find_by_name,
+    ProcInfo, Sample,
 };
 pub use spawn::{spawn_server, tokenize_args, SpawnSpec};
 

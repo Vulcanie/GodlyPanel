@@ -91,19 +91,28 @@ pub fn list_processes() -> Vec<ProcInfo> {
 
 /// Running processes whose file name is `name`, ignoring case. A name with path characters never matches.
 pub fn find_by_name(name: &str) -> Vec<ProcInfo> {
+    try_find_by_name(name).unwrap_or_default()
+}
+
+/// Like [`find_by_name`], but `None` when the process listing itself failed: that is not the same as "nothing is running".
+pub fn try_find_by_name(name: &str) -> Option<Vec<ProcInfo>> {
     let safe = !name.is_empty()
         && name.len() <= 80
         && name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | ' ' | '-'));
     if !safe {
-        return Vec::new();
+        return Some(Vec::new());
     }
     let wanted = name.to_lowercase();
-    list_processes()
-        .into_iter()
-        .filter(|p| p.name.to_lowercase() == wanted)
-        .collect()
+    let sys = snapshot()?;
+    Some(
+        sys.processes()
+            .values()
+            .filter_map(info_of)
+            .filter(|p| p.name.to_lowercase() == wanted)
+            .collect(),
+    )
 }
 
 /// The process with this id, or `None` when there is none.

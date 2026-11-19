@@ -98,7 +98,10 @@ impl ServerControl for EngineControl {
             let Some(entry) = self.engine.servers.get(name) else {
                 return false;
             };
+            // The recorded process id counts too: a program whose path cannot be read for a moment looks like someone
+            // else's, and a wrong "not running" would skip the stop.
             self.engine.find_processes(&entry).await.owned_running()
+                || self.engine.pids.live_pid(name).is_some()
         })
     }
 

@@ -37,8 +37,19 @@ Decisions in [[ADR-014 Backups scheduler and ops ownership]]; handover and fallb
 
 Test runs on this machine:
 - Rust workspace: `cargo fmt`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace` clean; `cargo check --no-default-features --target x86_64-unknown-linux-gnu --all-targets` clean for gp-backup, gp-sched, gp-ops, gp-api.
-- Node API suites against Rust (`GP_TARGET=rust` with all three owner flags and `GP_OPS_OWNER=rust`): the backup suites (`backups`, `backupExclusions`, `backupSkip`, `backupArk`, `backupMinecraft`), `offsite`, `schedules`, `metrics`, `scopedAccess`, `network`, `serverLocations`, `updateSafety` pass. A full run of all API files (minus `selfUpdate`, `signedUpdates`, which hang) at concurrency 4 had 7 failures: 4 in `updateSafety` (pass alone, 20/20, so a load timeout), 3 real ones in `network` and `serverLocations` that were fixed afterwards and re-run green.
+- Full Node API run against Rust (`GP_TARGET=rust` with `GP_PROCESS_OWNER`, `GP_CONTENT_OWNER` and `GP_OPS_OWNER=rust`; all API files except `selfUpdate` and `signedUpdates`, which hang; concurrency 4): **721 of 721 pass, twice in a row** (about 6.5 min each). Before the fixes below the same run failed 3 to 7 tests, always in `updateSafety` (rollback and "a backup that fails stops the update"), and only under load; they passed alone.
+- Root causes of those failures (both in the process owner from S5, found while closing S6, fixed in S6):
+  1. `GET /internal/process/{name}/state` trusted the Node app's polled `seenOnline` hint. For servers whose method is `rcon` (not `process`) nothing checked it again, so a server that had just stopped still counted as running and `rollback` answered 409 `server_running`. The daemon now uses its own poller reading, confirms it with a fresh probe, and counts a busy game as running only while its own program is there.
+  2. `gp_platform::find_by_name` returned an empty list when the process listing itself failed, which read as "nothing is running". It now reports "unknown" (`try_find_by_name`), which counts as running, and the update flow also treats a live recorded pid as running, so a stop is not skipped on a bad reading.
 - The same suites with no flags (Node owner): 124 of 124 pass (no regression).
+
+## Exit criteria and the evidence for each
+| Criterion | Evidence |
+|---|---|
+| Backup, restore and scheduler API tests pass on Rust | The Node API suites run against the Rust owners: `backups`, `backupExclusions`, `backupSkip`, `backupArk`, `backupMinecraft`, `offsite`, `schedules`, `metrics`, `updateSafety` and the rest, 721 of 721 (above); Rust route tests `ops_backups_routes` (8) and `ops_schedules_routes` (9) |
+| Restore of a Node-made backup, and the reverse | Node to Rust: `node_records` (records and archives made by Node's `createBackup`), `bsdtar_compat` (real Windows `tar.exe` archives), the Node API restore suites served by Rust. Rust to Node: `node_compat_roundtrip`, and `updateSafety` rollback, where Node's `restoreBackup` restores the pre-update backup that Rust made |
+| Property tests on retention | `gp-backup` retention property tests (in the 109 unit tests) |
+| Scheduler time-travel tests with a fake clock | `gp-sched` (62 tests: fake clock, spring-forward gap, fall-back ambiguity, no backlog, 30 min late rule); the `schedules` API suite on top |
 
 ## Fixes over Node (ADR-014, tested)
 Space check on every restore drive; S3 per-part retry; replication status saved after each copy; skipped one-off schedule switched off; `POST /api/schedules` checks server access; DST gap and ambiguity rules; new `GET /api/diagnostics`.
