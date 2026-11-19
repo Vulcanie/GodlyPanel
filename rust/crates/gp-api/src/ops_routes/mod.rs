@@ -11,6 +11,8 @@ pub mod host;
 pub mod internal;
 pub mod logs;
 pub mod metrics;
+pub mod ops_runtime;
+pub mod scheduler_runtime;
 pub mod schedules;
 pub mod storage;
 

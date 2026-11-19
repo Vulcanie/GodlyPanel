@@ -26,6 +26,7 @@ use super::adapters::{
     PackIndex, ServerIndex, SystemDisk,
 };
 use super::config::PanelConfig;
+use super::ops_runtime::{self, OpsRuntime};
 use crate::content::ContentHost;
 use crate::host::ProcessHost;
 
@@ -52,10 +53,12 @@ pub struct OpsHost {
     /// The lock a backup, a restore or a recompress holds on its server. Separate from the engine's own lock, which the
     /// service takes for each stop and start it makes.
     pub locks: Ops,
-    /// The scheduler (agent I's runtime), told when a server is forgotten. Set once at start-up.
-    pub scheduler: OnceLock<Arc<dyn ServerForget>>,
+    /// The scheduler, set by `scheduler_runtime::start` at start-up. Forgetting a server takes it out of the schedules.
+    pub scheduler: OnceLock<Arc<super::scheduler_runtime::Schedules>>,
     /// The metrics and storage history (agent J's runtime), told when a server is forgotten. Set once at start-up.
     pub ops: OnceLock<Arc<dyn ServerForget>>,
+    /// The metrics history, the storage cache and the disk watch (agent J's `ops_runtime`).
+    pub runtime: Arc<OpsRuntime>,
 }
 
 fn not_found() -> BackupError {
@@ -90,6 +93,8 @@ impl OpsHost {
             events.clone(),
         ));
         let engine = process.engine.clone();
+        let locks = Ops::new(None);
+        let _ = process.extra_ops.set(locks.clone());
         Ok(Arc::new(OpsHost {
             env: Env::from_process(Some(dirs.data_dir.clone())),
             content,
@@ -104,9 +109,10 @@ impl OpsHost {
             replicator,
             servers,
             packs: PackIndex::load(games_dir),
-            locks: Ops::new(None),
+            locks,
             scheduler: OnceLock::new(),
             ops: OnceLock::new(),
+            runtime: Arc::new(OpsRuntime::new(&dirs.data_dir)),
         }))
     }
 
@@ -192,7 +198,7 @@ impl OpsHost {
     /// Drops a deleted server from the per-server state of the scheduler and the metrics history.
     pub fn forget_server(&self, name: &str) {
         if let Some(scheduler) = self.scheduler.get() {
-            scheduler.forget_server(name);
+            super::scheduler_runtime::forget(scheduler, name);
         }
         if let Some(ops) = self.ops.get() {
             ops.forget_server(name);
@@ -218,8 +224,8 @@ impl OpsHost {
             }
         });
 
-        // TODO(J): ops_runtime::start_ops_tasks(self) (metrics sampler, storage scans, disk watch) starts here.
-        // TODO(I): the scheduler tick and the offsite timers start here.
+        ops_runtime::start_ops_tasks(self);
+        super::scheduler_runtime::start(self);
     }
 }
 

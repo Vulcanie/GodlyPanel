@@ -26,6 +26,7 @@ use crate::host::{Feed, ProcessHost};
 use crate::hub::Audience;
 
 use super::config::PanelConfig;
+use super::logs::{pack_logs, PackLog};
 
 /// How long a started server has to answer before the backup gives up waiting (Node's `START_TIMEOUT_MS`).
 const START_TIMEOUT: Duration = Duration::from_secs(300);
@@ -278,6 +279,7 @@ impl ServerDirs for ServerIndex {
 #[derive(Default)]
 pub struct PackIndex {
     by_id: HashMap<String, PackBackup>,
+    logs: HashMap<String, Vec<PackLog>>,
 }
 
 impl PackIndex {
@@ -285,6 +287,10 @@ impl PackIndex {
         match load_all_packs(games_dir) {
             Ok(packs) => PackIndex {
                 by_id: packs.iter().map(pack_backup).collect(),
+                logs: packs
+                    .iter()
+                    .map(|p| (p.id.clone(), pack_logs(&p.value)))
+                    .collect(),
             },
             Err(err) => {
                 tracing::warn!("the game packs did not load for backups: {err}");
@@ -295,6 +301,11 @@ impl PackIndex {
 
     pub fn get(&self, game_id: &str) -> Option<PackBackup> {
         self.by_id.get(game_id).cloned()
+    }
+
+    /// The log folders and files of a game (`[[log]]` blocks), with the install's layout folder applied.
+    pub fn logs(&self, game_id: &str) -> Vec<PackLog> {
+        self.logs.get(game_id).cloned().unwrap_or_default()
     }
 }
 

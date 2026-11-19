@@ -3,7 +3,7 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
 use gp_games::Profiles;
@@ -192,6 +192,8 @@ pub struct ProcessHost {
     pub hub: Arc<Hub>,
     pub leases: Leases,
     pub feed: Arc<Feed>,
+    /// Lock table of the ops host (backups, restores); merged into the snapshot so Node sees those jobs.
+    pub extra_ops: OnceLock<Ops>,
     settings: SettingsStore,
 }
 
@@ -269,6 +271,7 @@ impl ProcessHost {
             hub,
             leases: Leases::default(),
             feed,
+            extra_ops: OnceLock::new(),
         });
         let cut = host.hub.clone();
         let _ = host
@@ -305,7 +308,7 @@ impl ProcessHost {
             .into_iter()
             .map(|(n, s)| (n, serde_json::to_value(s).unwrap_or(Value::Null)))
             .collect();
-        let ops: Map<String, Value> = self
+        let mut ops: Map<String, Value> = self
             .engine
             .ops
             .all()
@@ -318,6 +321,13 @@ impl ProcessHost {
                 )
             })
             .collect();
+        if let Some(extra) = self.extra_ops.get() {
+            for (name, op, since) in extra.all() {
+                let cancelled = extra.is_cancelled(&name);
+                ops.entry(name)
+                    .or_insert_with(|| json!({ "op": op, "since": since, "cancelled": cancelled }));
+            }
+        }
         let mut recovery = Map::new();
         let mut intent = Map::new();
         for server in self.engine.servers.all().iter() {
