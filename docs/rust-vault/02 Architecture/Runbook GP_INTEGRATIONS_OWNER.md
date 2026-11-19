@@ -42,3 +42,14 @@ Never leave `godlyd` on `rust` while Node is on `node` too: the bot would connec
 - The Minecraft heap line in the status post is missing under the Rust owner (the Rust poller has no `jcmd` reading yet, as in S4).
 - The join address in the `/status` reply and the status post is the public address plus the game port; the hand-typed `joinAddress` fallback is only used by the post.
 - The real-guild slash-command sign-off, a real SMTP server and the real Discord gateway are for the user's machines.
+
+## Real-guild sign-off checklist (S7 exit criterion)
+Test server: `Ark-Ragnarok`. Needs a Discord application with a bot in a test guild; in Settings → Discord set the application id, guild id and bot token (user enters them), turn the bot on, run with all four owner flags.
+1. Settings → Discord shows `online` and the commands appear in the guild (`registered`).
+2. Autocomplete lists the servers; typing part of a name finds `Ark-Ragnarok`.
+3. `/status` (with and without a name): online flag, players, join address.
+4. A user without the admin role is refused on `/start`, `/stop`, `/restart`, `/backup`, `/say`; replies are ephemeral.
+5. `/start`, `/restart`, `/stop` on `Ark-Ragnarok` (a second command while busy answers "busy"); the activity log shows `discord.command`.
+6. `/backup` makes a manual backup; `/say hello` reaches the game chat as `[Discord] name: hello`.
+7. Kill the network for a minute: the bot reconnects (backoff 2, 5, 15 s) and shows `online` again.
+8. Fall back to `node` (steps above) and repeat 1 and 3.
