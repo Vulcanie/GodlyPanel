@@ -461,4 +461,22 @@ mod tests {
         let empty = JsRegex::new("", false).unwrap();
         assert_eq!(empty.replace_all("ab", "-").unwrap(), "-a-b-");
     }
+
+    #[test]
+    fn a_pattern_that_explodes_ends_as_no_match_instead_of_hanging() {
+        // A backreference keeps the pattern on the backtracking matcher, and (a+)+ is the classic exponential case.
+        let re = JsRegex::new("^(a+)+\\1$", false).unwrap();
+        let line = format!("{}b", "a".repeat(60));
+        let started = std::time::Instant::now();
+        assert!(!re.is_match(&line).unwrap());
+        assert!(started.elapsed() < std::time::Duration::from_secs(20));
+    }
+
+    #[test]
+    fn a_long_line_under_a_greedy_group_does_not_overflow_the_stack() {
+        let re = JsRegex::new("^(?:(a)|b)*\\1$", false).unwrap();
+        let line = "a".repeat(200_000);
+        // Past the depth limit the answer is "no match"; the point is that it answers.
+        let _ = re.is_match(&line).unwrap();
+    }
 }

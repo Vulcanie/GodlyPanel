@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import jwt from "jsonwebtoken";
-import { ADMIN, GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN, GUEST, startInstance, tempDir, removeDir, until } from "../helpers/instance.js";
 
 // Each sign-in is a record the panel keeps: what signed in, from where, when last used. A person can see theirs and end any of
 // them; an administrator can end anyone's. A token stops working the moment its record is gone, signing out included.
@@ -12,6 +11,7 @@ import { startInProcess } from "../helpers/inprocess.js";
 describe("sessions", () => {
 	let panel;
 	let api;
+	let secretsDir;
 	let a; // the administrator, signed in twice: a laptop and a phone
 	let b;
 	let viewer;
@@ -20,7 +20,9 @@ describe("sessions", () => {
 	const me = async (cookie) => (await api.get("/api/auth/me", { cookie })).status;
 
 	before(async () => {
-		panel = await startInProcess({});
+		// The secrets folder is pinned, so the test can read the signing key the daemon made for this install.
+		secretsDir = tempDir("sessions-secrets");
+		panel = await startInstance({ env: { GHP_SECRETS_DIR: secretsDir } });
 		api = panel.api;
 		const mac = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" };
 		const phone = { "user-agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36" };
@@ -30,7 +32,10 @@ describe("sessions", () => {
 		// Setting up the first account signed this client in; the tests count sign-ins, so end that one.
 		await api.post("/api/auth/logout", {});
 	});
-	after(() => panel.stop());
+	after(async () => {
+		await panel.stop();
+		removeDir(secretsDir);
+	});
 
 	it("lists your own sign-ins, saying which is this one, and on what", async () => {
 		const list = await sessions(a);
@@ -124,10 +129,11 @@ describe("sessions", () => {
 
 	describe("a sign-in from before sessions existed", () => {
 		it("keeps working, and is given a record, so nobody is signed out by an update", async () => {
-			const { getSecrets } = await import("../../src/server/config/secretsStore.js");
-			const { getByUsername } = await import("../../src/server/data/userStore.js");
-			const admin = getByUsername("admin");
-			const legacy = jwt.sign({ sub: admin.id, u: admin.username, role: admin.role, sv: admin.sessionVersion }, getSecrets().jwtSecret, { expiresIn: 3600, algorithm: "HS256" });
+			// The signing key and the admin's record are read from the files the daemon keeps, as an older install left them.
+			const { jwtSecret } = JSON.parse(fs.readFileSync(path.join(secretsDir, "secrets.json"), "utf8"));
+			const users = JSON.parse(fs.readFileSync(path.join(panel.dir, "users.json"), "utf8")).users;
+			const admin = users.find((u) => u.username === "admin");
+			const legacy = jwt.sign({ sub: admin.id, u: admin.username, role: admin.role, sv: admin.sessionVersion }, jwtSecret, { expiresIn: 3600, algorithm: "HS256" });
 			const before = (await sessions(a)).length;
 			const r = await api.get("/api/auth/me", { cookie: `gp_session=${legacy}` });
 			assert.equal(r.status, 200);
@@ -148,9 +154,16 @@ describe("sessions", () => {
 	});
 
 	it("keeps no token on disk, only what the list shows", async () => {
-		const { flushSessions } = await import("../../src/server/services/sessionStore.js");
-		await flushSessions();
-		const text = fs.readFileSync(path.join(panel.dir, "state", "sessions.json"), "utf8");
+		// The daemon writes its sign-in file on a timer; wait until the list it holds is on disk.
+		const file = path.join(panel.dir, "state", "sessions.json");
+		const text = await until(() => {
+			try {
+				const t = fs.readFileSync(file, "utf8");
+				return /"userAgent"/.test(t) ? t : null;
+			} catch {
+				return null;
+			}
+		});
 		assert.doesNotMatch(text, /eyJ/);
 		assert.match(text, /"userAgent"/);
 	});

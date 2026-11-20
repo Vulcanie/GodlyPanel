@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { startInstance, serverEntry, freePort, sleep } from "../helpers/instance.js";
 import { makeFakeGame, killFakeGames, gameLog } from "../helpers/fakeGame.js";
-import { propertyValue } from "../../src/server/services/backupService.js";
+import { propertyValue } from "../helpers/support/launchOptions.js";
 
 // Minecraft's world folder is named in server.properties (level-name), and a backup taken while the server runs
 // stops it saving for the copy and switches saving back on afterwards.

@@ -48,6 +48,16 @@ pub async fn status(State(state): State<Arc<AppState>>, _caller: Caller) -> Resp
     json_response(200, &json!({ "setupRequired": required }))
 }
 
+/// The gate for the panel owner: the setup pages stay local. Nothing is proxied, so no cookie needs swapping (the accounts area issues the session itself).
+pub async fn setup_gate_local(req: Request, next: Next) -> Response {
+    if LOCAL_ONLY.contains(&req.uri().path()) {
+        if let Some(refusal) = loopback_guard(&peer_ip(&req)) {
+            return refusal;
+        }
+    }
+    next.run(req).await
+}
+
 /// Middleware in front of the proxy: keeps the setup pages local, and swaps the Node app's sign-in cookie for one the daemon issued.
 pub async fn setup_gate(State(state): State<Arc<AppState>>, req: Request, next: Next) -> Response {
     let path = req.uri().path().to_string();

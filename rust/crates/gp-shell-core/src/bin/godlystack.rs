@@ -1,9 +1,8 @@
 //! `godlystack`: the headless stack runner (ADR-016). Runs the stack's children with the desktop shell's
 //! restart policy, holds the instance lock, and stops the children on Ctrl-C or SIGTERM. No window.
 //!
-//! Flags: `--stack node|rust` (default: `GHP_STACK`, else node), `--service` (system folders on Linux),
-//! `--data-dir <path>` or `--data-dir=<path>` (or `GHP_DATA_DIR`). Other environment: `GHP_NODE` (the
-//! Node binary), `GHP_SERVER_ENTRY` (`src/server/index.js`), `GHP_GODLYD` (the godlyd binary).
+//! Flags: `--service` (system folders on Linux), `--data-dir <path>` or `--data-dir=<path>` (or `GHP_DATA_DIR`).
+//! Other environment: `GHP_GODLYD` (the godlyd binary).
 
 use std::fs;
 use std::path::PathBuf;
@@ -13,7 +12,7 @@ use std::time::Duration;
 use gp_shell_core::channel::FromNode;
 use gp_shell_core::lock::{InstanceLock, LockError};
 use gp_shell_core::paths::{self, Env};
-use gp_shell_core::stack::{self, Stack, StackConfig, API_LABEL};
+use gp_shell_core::stack::{self, StackConfig, GODLYD_LABEL};
 use gp_shell_core::supervisor::{
     Event, ProcessSpawner, Supervisor, SupervisorHandle, STOP_TIMEOUT,
 };
@@ -26,7 +25,6 @@ const TAIL_PRINTED: usize = 20;
 
 #[derive(Debug, Default)]
 struct Flags {
-    stack: Option<Stack>,
     service: bool,
     help: bool,
 }
@@ -36,12 +34,7 @@ fn parse_flags(args: &[String]) -> Result<Flags, String> {
     let mut flags = Flags::default();
     let mut iter = args.iter();
     while let Some(arg) = iter.next() {
-        if let Some(value) = arg.strip_prefix("--stack=") {
-            flags.stack = Some(value.parse()?);
-        } else if arg == "--stack" {
-            let value = iter.next().ok_or("--stack needs a value: node or rust")?;
-            flags.stack = Some(value.parse()?);
-        } else if arg == "--service" {
+        if arg == "--service" {
             flags.service = true;
         } else if arg == "--data-dir" {
             iter.next();
@@ -59,8 +52,7 @@ fn parse_flags(args: &[String]) -> Result<Flags, String> {
 fn print_help() {
     eprintln!(
         "godlystack: runs the GodlyPanel stack without a window\n\n\
-         usage: godlystack [--stack node|rust] [--service] [--data-dir <path>]\n\n\
-         --stack node|rust   node (default): the API on the public port; rust: godlyd on the public port in front of the API\n\
+         usage: godlystack [--service] [--data-dir <path>]\n\n\
          --service           Linux: use the system folders (/var/lib/godlypanel, /etc/godlypanel)\n\
          --data-dir <path>   the data folder (or GHP_DATA_DIR)"
     );
@@ -116,13 +108,6 @@ fn start_config(env: &Env, data_dir: PathBuf, secrets: Option<PathBuf>, port: u1
         self_update: false,
         app_dir: exe_dir.clone(),
         app_exe: env.exe_path.clone(),
-        node: env
-            .var("GHP_NODE")
-            .map_or_else(|| PathBuf::from("node"), PathBuf::from),
-        server_entry: env.var("GHP_SERVER_ENTRY").map_or_else(
-            || exe_dir.join("src").join("server").join("index.js"),
-            PathBuf::from,
-        ),
         godlyd: env
             .var("GHP_GODLYD")
             .map_or_else(|| exe_dir.join(godlyd_name), PathBuf::from),
@@ -168,13 +153,6 @@ async fn run() -> Result<ExitCode, String> {
         return Ok(ExitCode::SUCCESS);
     }
     env.service = flags.service;
-    let stack = match flags.stack {
-        Some(stack) => stack,
-        None => match env.var("GHP_STACK") {
-            Some(name) => name.parse::<Stack>()?,
-            None => Stack::Node,
-        },
-    };
 
     let data = paths::resolve_data_dir(&env);
     fs::create_dir_all(&data.dir)
@@ -183,7 +161,7 @@ async fn run() -> Result<ExitCode, String> {
     let secrets = paths::resolve_secrets_dir(&env, &data);
     let port = stack::read_configured_port(&data.dir);
     let cfg = start_config(&env, data.dir.clone(), secrets, port);
-    let specs = stack::build_specs(stack, &cfg).map_err(|e| e.to_string())?;
+    let specs = stack::build_specs(&cfg).map_err(|e| e.to_string())?;
 
     let logs = data.dir.join("logs");
     let (events_tx, mut events) = mpsc::unbounded_channel();
@@ -196,10 +174,7 @@ async fn run() -> Result<ExitCode, String> {
         handles.push((label, handle));
     }
     drop(events_tx);
-    eprintln!(
-        "godlystack: {stack} stack on port {port}, data in {}",
-        data.dir.display()
-    );
+    eprintln!("godlystack: on port {port}, data in {}", data.dir.display());
 
     let mut term = term_stream();
     let exit = loop {
@@ -227,7 +202,7 @@ async fn run() -> Result<ExitCode, String> {
         }
     };
 
-    if let Some((_, api)) = handles.iter().find(|(label, _)| label == API_LABEL) {
+    if let Some((_, api)) = handles.iter().find(|(label, _)| label == GODLYD_LABEL) {
         let jobs = api.active_jobs(JOBS_TIMEOUT).await;
         if !jobs.is_empty() {
             eprintln!(
@@ -266,18 +241,18 @@ mod tests {
 
     #[test]
     fn flags_parse_both_forms_and_skip_data_dir() {
-        let f = parse_flags(&args(&["--stack", "rust", "--service", "--data-dir", "/x"])).unwrap();
-        assert_eq!(f.stack, Some(Stack::Rust));
+        let f = parse_flags(&args(&["--service", "--data-dir", "/x"])).unwrap();
         assert!(f.service);
-        let f = parse_flags(&args(&["--stack=node", "--data-dir=/y"])).unwrap();
-        assert_eq!(f.stack, Some(Stack::Node));
+        let f = parse_flags(&args(&["--data-dir=/y"])).unwrap();
         assert!(!f.service);
     }
 
     #[test]
     fn bad_flags_are_reported() {
-        assert!(parse_flags(&args(&["--stack", "both"])).is_err());
-        assert!(parse_flags(&args(&["--stack"])).is_err());
+        assert!(
+            parse_flags(&args(&["--stack", "node"])).is_err(),
+            "the Node stack is gone"
+        );
         assert!(parse_flags(&args(&["--nope"])).is_err());
         assert!(parse_flags(&args(&["--help"])).unwrap().help);
     }

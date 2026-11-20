@@ -1,0 +1,778 @@
+[
+ {
+  "id": "ark-asa",
+  "displayName": "ARK: Survival Ascended",
+  "type": "ark",
+  "sharedInstall": true,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "rconPassword",
+   "mapCode",
+   "clusterId",
+   "mods"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 7015
+   },
+   {
+    "key": "queryPort",
+    "label": "Query Port",
+    "default": 7017
+   },
+   {
+    "key": "rconPort",
+    "label": "RCON Port",
+    "default": 27025
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": [
+   {
+    "code": "TheIsland_WP",
+    "label": "The Island"
+   },
+   {
+    "code": "TheCenter_WP",
+    "label": "The Center"
+   },
+   {
+    "code": "ScorchedEarth_WP",
+    "label": "Scorched Earth"
+   },
+   {
+    "code": "Aberration_WP",
+    "label": "Aberration"
+   },
+   {
+    "code": "Extinction_WP",
+    "label": "Extinction"
+   },
+   {
+    "code": "Ragnarok_WP",
+    "label": "Ragnarok"
+   },
+   {
+    "code": "Valguero_WP",
+    "label": "Valguero"
+   },
+   {
+    "code": "CrystalIsles_WP",
+    "label": "Crystal Isles"
+   },
+   {
+    "code": "LostIsland_WP",
+    "label": "Lost Island"
+   },
+   {
+    "code": "Fjordur_WP",
+    "label": "Fjordur"
+   },
+   {
+    "code": "Astraeos_WP",
+    "label": "Astraeos"
+   },
+   {
+    "code": "Genesis_WP",
+    "label": "Genesis: Part 1"
+   },
+   {
+    "code": "Gen2_WP",
+    "label": "Genesis: Part 2"
+   },
+   {
+    "code": "BobsMissions_WP",
+    "label": "Club ARK (Bob's Tavern)"
+   }
+  ],
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "2430930",
+  "storeAppId": "2399830",
+  "afterPacks": false
+ },
+ {
+  "id": "ark-ase",
+  "displayName": "ARK: Survival Evolved",
+  "type": "ark",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "rconPassword",
+   "mapCode",
+   "mods"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 26000
+   },
+   {
+    "key": "queryPort",
+    "label": "Query Port",
+    "default": 26002
+   },
+   {
+    "key": "rconPort",
+    "label": "RCON Port",
+    "default": 26003
+   }
+  ],
+  "implicitPorts": [
+   {
+    "offset": 1,
+    "label": "its raw UDP socket"
+   }
+  ],
+  "mapChoices": [
+   {
+    "code": "TheIsland",
+    "label": "The Island"
+   },
+   {
+    "code": "Ragnarok",
+    "label": "Ragnarok"
+   },
+   {
+    "code": "Fjordur",
+    "label": "Fjordur"
+   },
+   {
+    "code": "CrystalIsles",
+    "label": "Crystal Isles"
+   }
+  ],
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "376030",
+  "storeAppId": "346110",
+  "afterPacks": false
+ },
+ {
+  "id": "conan",
+  "displayName": "Conan Exiles",
+  "type": "conan",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "rconPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 8892
+   },
+   {
+    "key": "queryPort",
+    "label": "Query Port",
+    "default": 8894
+   },
+   {
+    "key": "rconPort",
+    "label": "RCON Port",
+    "default": 8895
+   }
+  ],
+  "implicitPorts": [
+   {
+    "offset": 1,
+    "label": "its raw UDP socket"
+   }
+  ],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "443030",
+  "storeAppId": "440900",
+  "afterPacks": false
+ },
+ {
+  "id": "valheim",
+  "displayName": "Valheim",
+  "type": "valheim",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 7777
+   }
+  ],
+  "implicitPorts": [
+   {
+    "offset": 1,
+    "label": "Steam queries"
+   },
+   {
+    "offset": 2,
+    "label": "a third port some versions use",
+    "precaution": true
+   }
+  ],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "896660",
+  "storeAppId": "892970",
+  "afterPacks": false
+ },
+ {
+  "id": "enshrouded",
+  "displayName": "Enshrouded",
+  "type": "enshrouded",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "adminPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Query Port",
+    "default": 15637
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "2278520",
+  "storeAppId": "1203620",
+  "afterPacks": false
+ },
+ {
+  "id": "dragonwilds",
+  "displayName": "RuneScape: Dragonwilds",
+  "type": "rune",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Port",
+    "default": 8888
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "4019830",
+  "storeAppId": "1374490",
+  "afterPacks": false
+ },
+ {
+  "id": "windrose",
+  "displayName": "Windrose",
+  "type": "windrose",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Port",
+    "default": 8890
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "4129620",
+  "storeAppId": "3041230",
+  "afterPacks": false
+ },
+ {
+  "id": "subsistence",
+  "displayName": "Subsistence",
+  "type": "subsistence",
+  "sharedInstall": false,
+  "fields": [
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Port",
+    "default": 8900
+   },
+   {
+    "key": "queryPort",
+    "label": "Query port",
+    "default": 8902
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "1362640",
+  "storeAppId": "418030",
+  "afterPacks": false
+ },
+ {
+  "id": "7days",
+  "displayName": "7 Days to Die",
+  "type": "7days",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Port",
+    "default": 8910
+   },
+   {
+    "key": "telnetPort",
+    "label": "Telnet Port (panel commands)",
+    "default": 8915
+   }
+  ],
+  "implicitPorts": [
+   {
+    "offset": 1,
+    "label": "Steam traffic",
+    "precaution": true
+   },
+   {
+    "offset": 2,
+    "label": "its LiteNetLib (crossplay) port"
+   },
+   {
+    "offset": 3,
+    "label": "its extra networking port",
+    "precaution": true
+   }
+  ],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "294420",
+  "storeAppId": "251570",
+  "afterPacks": false
+ },
+ {
+  "id": "palworld",
+  "displayName": "Palworld",
+  "type": "Palword",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "rconPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 8920
+   },
+   {
+    "key": "queryPort",
+    "label": "REST API Port",
+    "default": 8922
+   },
+   {
+    "key": "rconPort",
+    "label": "RCON Port",
+    "default": 8923
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "2394010",
+  "storeAppId": "1623730",
+  "afterPacks": false
+ },
+ {
+  "id": "minecraft-modpack",
+  "displayName": "Minecraft (Modpack)",
+  "type": "minecraft",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "rconPassword",
+   "maxMemoryGB",
+   "uploadId",
+   "eulaAccepted"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Server Port",
+    "default": 25565
+   },
+   {
+    "key": "rconPort",
+    "label": "RCON Port",
+    "default": 25575
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": {
+   "sessionName": {
+    "label": "Join Address / Session Name",
+    "type": "text"
+   },
+   "serverPassword": {
+    "label": "Server Password",
+    "type": "text"
+   },
+   "rconPassword": {
+    "label": "RCON Password",
+    "type": "text"
+   },
+   "maxMemoryGB": {
+    "label": "Max Memory (GB)",
+    "type": "text"
+   },
+   "uploadId": {
+    "label": "Modpack (.zip, CurseForge export)",
+    "type": "file"
+   },
+   "eulaAccepted": {
+    "label": "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it.",
+    "type": "checkbox"
+   }
+  },
+  "requiresEula": true,
+  "sessionIsAddress": true,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": null,
+  "storeAppId": null,
+  "afterPacks": false
+ },
+ {
+  "id": "rust",
+  "displayName": "Rust",
+  "type": "rust",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "rconPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 28015
+   },
+   {
+    "key": "queryPort",
+    "label": "Query Port",
+    "default": 28017
+   },
+   {
+    "key": "rconPort",
+    "label": "RCON Port",
+    "default": 28018
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "258550",
+  "storeAppId": "252490",
+  "afterPacks": false
+ },
+ {
+  "id": "zomboid",
+  "displayName": "Project Zomboid",
+  "type": "zomboid",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "rconPassword",
+   "maxMemoryGB"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 16261
+   },
+   {
+    "key": "rconPort",
+    "label": "RCON Port",
+    "default": 16270
+   }
+  ],
+  "implicitPorts": [
+   {
+    "offset": 1,
+    "label": "its direct-connect port"
+   },
+   {
+    "offset": 2,
+    "label": "a Steam port"
+   },
+   {
+    "offset": 3,
+    "label": "a Steam port"
+   }
+  ],
+  "mapChoices": null,
+  "fieldMeta": {
+   "sessionName": {
+    "label": "Server Name (shown in the list)",
+    "type": "text"
+   },
+   "maxMemoryGB": {
+    "label": "Max Memory (GB)",
+    "type": "text"
+   }
+  },
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "380870",
+  "storeAppId": "108600",
+  "afterPacks": false
+ },
+ {
+  "id": "satisfactory",
+  "displayName": "Satisfactory",
+  "type": "satisfactory",
+  "sharedInstall": false,
+  "fields": [],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port (UDP and TCP)",
+    "default": 7777
+   },
+   {
+    "key": "queryPort",
+    "label": "Reliable Messaging Port (TCP)",
+    "default": 8888
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "1690800",
+  "storeAppId": "526870",
+  "afterPacks": false
+ },
+ {
+  "id": "vrising",
+  "displayName": "V Rising",
+  "type": "vrising",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port",
+    "default": 9876
+   },
+   {
+    "key": "queryPort",
+    "label": "Query Port",
+    "default": 9878
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "1829350",
+  "storeAppId": "1604030",
+  "afterPacks": false
+ },
+ {
+  "id": "corekeeper",
+  "displayName": "Core Keeper",
+  "type": "corekeeper",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port (UDP)",
+    "default": 27015
+   }
+  ],
+  "implicitPorts": [
+   {
+    "offset": 1,
+    "label": "its second UDP port"
+   }
+  ],
+  "mapChoices": null,
+  "fieldMeta": {
+   "sessionName": {
+    "label": "World Name (shown to players)",
+    "type": "text"
+   }
+  },
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "1963720",
+  "storeAppId": "1621690",
+  "afterPacks": false
+ },
+ {
+  "id": "sotf",
+  "displayName": "Sons of the Forest",
+  "type": "sotf",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port (UDP)",
+    "default": 8766
+   },
+   {
+    "key": "queryPort",
+    "label": "Query Port (UDP)",
+    "default": 27016
+   }
+  ],
+  "implicitPorts": [
+   {
+    "offset": 1,
+    "label": "a companion port",
+    "precaution": true
+   },
+   {
+    "offset": 2,
+    "label": "its blob-sync port"
+   }
+  ],
+  "mapChoices": null,
+  "fieldMeta": null,
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": null,
+  "webInstall": null,
+  "updateAppId": "2465200",
+  "storeAppId": "1326470",
+  "afterPacks": false
+ },
+ {
+  "id": "terraria",
+  "displayName": "Terraria (tModLoader)",
+  "type": "terraria",
+  "sharedInstall": false,
+  "fields": [
+   "sessionName",
+   "serverPassword",
+   "mods"
+  ],
+  "ports": [
+   {
+    "key": "port",
+    "label": "Game Port (TCP)",
+    "default": 7878
+   }
+  ],
+  "implicitPorts": [],
+  "mapChoices": null,
+  "fieldMeta": {
+   "sessionName": {
+    "label": "World name (also its file name; made if it does not exist. Letters, digits, spaces, - _ . only, 27 characters at most)",
+    "type": "text"
+   },
+   "serverPassword": {
+    "label": "Server Password (leave empty for none; it is written in serverconfig.txt)",
+    "type": "text"
+   },
+   "mods": {
+    "label": "Steam Workshop mod ids or links for tModLoader, comma-separated (optional). They are downloaded once, now, with SteamCMD, which can take a long time. Also list the mods they require; every player needs the same ones.",
+    "type": "text"
+   }
+  },
+  "requiresEula": false,
+  "sessionIsAddress": false,
+  "zipInstall": {
+   "repo": "tModLoader/tModLoader",
+   "asset": "tModLoader.zip"
+  },
+  "webInstall": null,
+  "updateAppId": null,
+  "storeAppId": "1281930",
+  "afterPacks": true
+ }
+]

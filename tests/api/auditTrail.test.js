@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { ADMIN, until } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN, until, startInstance } from "../helpers/instance.js";
 
 // Who did what: sign-ins, failed sign-ins and every change, recorded without what was typed; the whole log as a CSV or JSON Lines
 // file for an administrator; and a copy of each action posted to a webhook as it happens.
@@ -16,7 +15,6 @@ describe("the audit trail", () => {
 	let api;
 	let hook;
 	let hookCalls;
-	let stopFeed;
 	let modCookie;
 
 	const events = async (type) => (await api.get("/api/activity?limit=500")).json.filter((e) => e.type === type);
@@ -33,15 +31,12 @@ describe("the audit trail", () => {
 			});
 		});
 		await new Promise((r) => hook.listen(0, "127.0.0.1", r));
-		panel = await startInProcess({});
+		panel = await startInstance({});
 		api = panel.api;
-		const { patchSecrets } = await import("../../src/server/config/secretsStore.js");
-		const { startAuditFeed } = await import("../../src/server/services/auditFeed.js");
-		await patchSecrets({ auditWebhookUrl: `http://127.0.0.1:${hook.address().port}/` });
-		stopFeed = startAuditFeed({ flushEveryMs: 50 });
+		const set = await api.put("/api/settings/secrets", { auditWebhookUrl: `http://127.0.0.1:${hook.address().port}/` });
+		assert.equal(set.status, 200, JSON.stringify(set.json));
 	});
 	after(async () => {
-		stopFeed?.();
 		await panel.stop();
 		await new Promise((r) => hook.close(r));
 	});
@@ -123,15 +118,17 @@ describe("the audit trail", () => {
 
 	describe("exporting", () => {
 		it("gives an administrator the whole log as CSV, with a header, a byte-order mark, and spreadsheet formulas defused", async () => {
-			const r = await api.get("/api/activity/export?format=csv");
+			// The bytes as they are: Response.text() would take the byte-order mark off, and this test checks for it.
+			const r = await api.fetch("/api/activity/export?format=csv", { headers: { Cookie: api.cookie } });
 			assert.equal(r.status, 200);
 			assert.match(r.headers.get("content-disposition"), /attachment; filename="godlypanel-activity-\d{4}-\d\d-\d\d\.csv"/);
-			const text = typeof r.json === "string" ? r.json : "";
+			const text = Buffer.from(await r.arrayBuffer()).toString("utf8");
 			assert.ok(text.startsWith("\uFEFFtime,level,type,server,message,details\r\n"), text.slice(0, 80));
 			assert.match(text, /admin\.action/);
-			// A message that begins with a formula character is stored as text, not run.
-			const { formatActivity } = await import("../../src/server/services/activityLog.js");
-			assert.match(formatActivity([{ t: "2026-01-01T00:00:00Z", level: "info", type: "x", message: '=HYPERLINK("http://evil")' }], "csv"), /,"'=HYPERLINK\(""http:\/\/evil""\)",/);
+			// A message that begins with a formula character is stored as text, not run. The event goes into the log file itself, then the export shows it.
+			fs.appendFileSync(path.join(panel.dir, "state", "activity.jsonl"), `${JSON.stringify({ t: new Date().toISOString(), level: "info", type: "x", message: '=HYPERLINK("http://evil")' })}\n`);
+			const defused = await api.get("/api/activity/export?format=csv");
+			assert.match(String(defused.json), /,"'=HYPERLINK\(""http:\/\/evil""\)",/);
 		});
 
 		it("gives JSON Lines, oldest first, one event to a line", async () => {

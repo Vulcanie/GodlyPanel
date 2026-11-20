@@ -1,12 +1,9 @@
-//! The child processes of a stack (ADR-016 item 2), as specs for the supervisor.
-//!
-//! `node` (default until S9): the API alone, on the public port. `rust`: `godlyd` on the public
-//! port, the API behind it on [`UPSTREAM_PORT`] with the four owner flags on.
+//! The child processes of the stack (ADR-016 item 2, ADR-017), as specs for the supervisor: `godlyd` alone on the public port,
+//! with every owner flag on.
 
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::str::FromStr;
 
 use serde_json::Value;
 
@@ -14,42 +11,13 @@ use crate::supervisor::Spec;
 
 /// The panel port when the config says nothing (`http.port`).
 pub const DEFAULT_PORT: u16 = 8765;
-/// Where the API listens behind `godlyd` (godlyd's default `GP_UPSTREAM`).
+/// Where the Node API listened behind `godlyd` before 1.0. Still kept free, so a panel on it does not move under a running install.
 pub const UPSTREAM_PORT: u16 = 8766;
 /// godlyd's internal API (`GP_INTERNAL_PORT`, default 8767): not free for the public port.
 pub const INTERNAL_PORT: u16 = 8767;
 
-pub const API_LABEL: &str = "api";
-pub const API_LOG: &str = "api.log";
 pub const GODLYD_LABEL: &str = "godlyd";
 pub const GODLYD_LOG: &str = "godlyd.log";
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Stack {
-    Node,
-    Rust,
-}
-
-impl FromStr for Stack {
-    type Err = String;
-
-    fn from_str(s: &str) -> Result<Stack, String> {
-        match s {
-            "node" => Ok(Stack::Node),
-            "rust" => Ok(Stack::Rust),
-            other => Err(format!("unknown stack `{other}`: use node or rust")),
-        }
-    }
-}
-
-impl fmt::Display for Stack {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Stack::Node => write!(f, "node"),
-            Stack::Rust => write!(f, "rust"),
-        }
-    }
-}
 
 /// What the child specs are built from. The shell fills it in from [`crate::paths`] and the config.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,10 +32,6 @@ pub struct StackConfig {
     pub self_update: bool,
     pub app_dir: PathBuf,
     pub app_exe: PathBuf,
-    /// The Node binary (`GHP_NODE`, or `node` on the PATH).
-    pub node: PathBuf,
-    /// `src/server/index.js`.
-    pub server_entry: PathBuf,
     /// The godlyd binary.
     pub godlyd: PathBuf,
 }
@@ -109,17 +73,12 @@ pub fn read_configured_port(dir: &Path) -> u16 {
     }
 }
 
-/// The child specs for `stack`, in start order. Node first, then godlyd for the rust stack.
-pub fn build_specs(stack: Stack, cfg: &StackConfig) -> Result<Vec<Spec>, StackError> {
-    match stack {
-        Stack::Node => Ok(vec![api_spec(cfg, cfg.port, false)]),
-        Stack::Rust => {
-            if cfg.port == UPSTREAM_PORT || cfg.port == INTERNAL_PORT {
-                return Err(StackError::PortReserved { port: cfg.port });
-            }
-            Ok(vec![api_spec(cfg, UPSTREAM_PORT, true), godlyd_spec(cfg)])
-        }
+/// The child specs, in start order: `godlyd` alone.
+pub fn build_specs(cfg: &StackConfig) -> Result<Vec<Spec>, StackError> {
+    if cfg.port == UPSTREAM_PORT || cfg.port == INTERNAL_PORT {
+        return Err(StackError::PortReserved { port: cfg.port });
     }
+    Ok(vec![godlyd_spec(cfg)])
 }
 
 fn kv(key: &str, value: impl Into<String>) -> (String, String) {
@@ -130,59 +89,30 @@ fn path_text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
-/// The owner flags the rust stack turns on, for godlyd and for Node.
+/// The owner flags the rust stack turns on: every area, the panel included (ADR-017).
 fn owner_vars() -> Vec<(String, String)> {
     [
         "GP_PROCESS_OWNER",
         "GP_CONTENT_OWNER",
         "GP_OPS_OWNER",
         "GP_INTEGRATIONS_OWNER",
+        "GP_PANEL_OWNER",
     ]
     .into_iter()
     .map(|name| kv(name, "rust"))
     .collect()
 }
 
-fn api_spec(cfg: &StackConfig, port: u16, behind_godlyd: bool) -> Spec {
+fn godlyd_spec(cfg: &StackConfig) -> Spec {
     let mut env = vec![
         kv("GHP_DATA_DIR", path_text(&cfg.data_dir)),
         kv("GHP_RESOURCE_ROOT", path_text(&cfg.resource_root)),
-        kv("GHP_PORT", port.to_string()),
+        kv("GHP_PORT", cfg.port.to_string()),
         kv("GHP_APP_VERSION", cfg.app_version.clone()),
-        kv(
-            "GHP_SECRETS_DIR",
-            cfg.secrets_dir
-                .as_deref()
-                .map(path_text)
-                .unwrap_or_default(),
-        ),
         kv("GHP_SELF_UPDATE", if cfg.self_update { "1" } else { "" }),
         kv("GHP_APP_DIR", path_text(&cfg.app_dir)),
         kv("GHP_APP_EXE", path_text(&cfg.app_exe)),
         kv("GHP_SHELL_IPC", "stdio"),
-    ];
-    if behind_godlyd {
-        env.push(kv("GP_PUBLIC_PORT", cfg.port.to_string()));
-        env.push(kv("GP_UPSTREAM", format!("127.0.0.1:{UPSTREAM_PORT}")));
-        env.push(kv("GP_TARGET", "rust"));
-        env.extend(owner_vars());
-    }
-    Spec {
-        label: API_LABEL.to_string(),
-        program: cfg.node.clone(),
-        args: vec![path_text(&cfg.server_entry)],
-        env,
-        cwd: Some(cfg.app_dir.clone()),
-        log_name: API_LOG.to_string(),
-        announces_ready: true,
-    }
-}
-
-fn godlyd_spec(cfg: &StackConfig) -> Spec {
-    let mut env = vec![
-        kv("GHP_DATA_DIR", path_text(&cfg.data_dir)),
-        kv("GHP_PORT", cfg.port.to_string()),
-        kv("GP_UPSTREAM", format!("127.0.0.1:{UPSTREAM_PORT}")),
         kv("GP_TARGET", "rust"),
     ];
     if let Some(secrets) = &cfg.secrets_dir {
@@ -216,8 +146,6 @@ mod tests {
             self_update: true,
             app_dir: root.join("app"),
             app_exe: root.join("app").join("GodlyPanel.exe"),
-            node: PathBuf::from("/bin/node"),
-            server_entry: root.join("app").join("src").join("server").join("index.js"),
             godlyd: PathBuf::from("/bin/godlyd"),
         }
     }
@@ -227,14 +155,6 @@ mod tests {
             .iter()
             .find(|(k, _)| k == key)
             .map(|(_, v)| v.as_str())
-    }
-
-    #[test]
-    fn stack_names_parse_and_print() {
-        assert_eq!("node".parse::<Stack>(), Ok(Stack::Node));
-        assert_eq!("rust".parse::<Stack>(), Ok(Stack::Rust));
-        assert!("both".parse::<Stack>().is_err());
-        assert_eq!(Stack::Rust.to_string(), "rust");
     }
 
     #[test]
@@ -263,80 +183,37 @@ mod tests {
     }
 
     #[test]
-    fn node_stack_is_one_api_child_on_the_public_port() {
+    fn rust_stack_is_godlyd_alone_on_the_public_port_with_every_owner() {
         let root = tempfile::tempdir().unwrap();
         let c = cfg(root.path(), 9100);
-        let specs = build_specs(Stack::Node, &c).unwrap();
+        let specs = build_specs(&c).unwrap();
         assert_eq!(specs.len(), 1);
-        let api = &specs[0];
-        assert_eq!(api.label, "api");
-        assert_eq!(api.program, PathBuf::from("/bin/node"));
-        assert_eq!(api.args, vec![path_text(&c.server_entry)]);
-        assert_eq!(api.log_name, "api.log");
-        assert!(api.announces_ready);
-        assert_eq!(get(api, "GHP_PORT"), Some("9100"));
-        assert_eq!(get(api, "GHP_APP_VERSION"), Some("9.9.9"));
-        assert_eq!(get(api, "GHP_SELF_UPDATE"), Some("1"));
-        assert_eq!(get(api, "GHP_SHELL_IPC"), Some("stdio"));
-        assert_eq!(
-            get(api, "GHP_APP_EXE"),
-            Some(path_text(&c.app_exe).as_str())
-        );
-        assert_eq!(get(api, "GP_TARGET"), None);
-        assert_eq!(get(api, "GP_PROCESS_OWNER"), None);
-    }
 
-    #[test]
-    fn missing_secrets_and_no_self_update_are_empty_strings() {
-        let root = tempfile::tempdir().unwrap();
-        let mut c = cfg(root.path(), 8765);
-        c.secrets_dir = None;
-        c.self_update = false;
-        let api = &build_specs(Stack::Node, &c).unwrap()[0];
-        assert_eq!(get(api, "GHP_SECRETS_DIR"), Some(""));
-        assert_eq!(get(api, "GHP_SELF_UPDATE"), Some(""));
-    }
-
-    #[test]
-    fn rust_stack_puts_godlyd_on_the_public_port_and_node_behind_it() {
-        let root = tempfile::tempdir().unwrap();
-        let c = cfg(root.path(), 9100);
-        let specs = build_specs(Stack::Rust, &c).unwrap();
-        assert_eq!(specs.len(), 2);
-
-        let api = &specs[0];
-        assert_eq!(api.label, "api");
-        assert_eq!(get(api, "GHP_PORT"), Some("8766"));
-        assert_eq!(get(api, "GP_PUBLIC_PORT"), Some("9100"));
-        assert_eq!(get(api, "GP_UPSTREAM"), Some("127.0.0.1:8766"));
-        assert_eq!(get(api, "GP_TARGET"), Some("rust"));
-        for flag in [
-            "GP_PROCESS_OWNER",
-            "GP_CONTENT_OWNER",
-            "GP_OPS_OWNER",
-            "GP_INTEGRATIONS_OWNER",
-        ] {
-            assert_eq!(get(api, flag), Some("rust"), "{flag} on Node");
-        }
-        assert!(api.announces_ready);
-
-        let godlyd = &specs[1];
+        let godlyd = &specs[0];
         assert_eq!(godlyd.label, "godlyd");
         assert_eq!(godlyd.program, PathBuf::from("/bin/godlyd"));
         assert!(godlyd.args.is_empty());
         assert_eq!(godlyd.log_name, "godlyd.log");
         assert!(!godlyd.announces_ready);
         assert_eq!(get(godlyd, "GHP_PORT"), Some("9100"));
-        assert_eq!(get(godlyd, "GP_UPSTREAM"), Some("127.0.0.1:8766"));
+        assert_eq!(get(godlyd, "GP_UPSTREAM"), None, "no Node behind it");
         assert_eq!(
             get(godlyd, "GHP_DATA_DIR"),
             Some(path_text(&c.data_dir).as_str())
+        );
+        assert_eq!(get(godlyd, "GHP_APP_VERSION"), Some("9.9.9"));
+        assert_eq!(get(godlyd, "GHP_SELF_UPDATE"), Some("1"));
+        assert_eq!(get(godlyd, "GHP_SHELL_IPC"), Some("stdio"));
+        assert_eq!(
+            get(godlyd, "GHP_APP_EXE"),
+            Some(path_text(&c.app_exe).as_str())
         );
         for flag in [
             "GP_PROCESS_OWNER",
             "GP_CONTENT_OWNER",
             "GP_OPS_OWNER",
             "GP_INTEGRATIONS_OWNER",
+            "GP_PANEL_OWNER",
         ] {
             assert_eq!(get(godlyd, flag), Some("rust"), "{flag} on godlyd");
         }
@@ -347,11 +224,9 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         for port in [8766, 8767] {
             assert_eq!(
-                build_specs(Stack::Rust, &cfg(root.path(), port)),
+                build_specs(&cfg(root.path(), port)),
                 Err(StackError::PortReserved { port })
             );
         }
-        // The same ports are fine for the node stack, which has no upstream.
-        assert!(build_specs(Stack::Node, &cfg(root.path(), 8766)).is_ok());
     }
 }

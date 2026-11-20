@@ -1,0 +1,78 @@
+# Converted from the dragonwilds template in src/server/data/gameTemplates.js.
+#
+# Gaps (not expressible in pack schema v1):
+# - Window title: the old start line gives the minimized window the server name as its title (`start /MIN "<name>"`);
+#   window titles are not in the pack format, so the window has no title.
+# - Port protocol is not in the old definition; declared as udp.
+# - [ui] is omitted: the create form still uses the JS listing until the template is deleted.
+# - The engine-generated OwnerId/ServerGuid are left out, as the old code left them out.
+
+schema = 1
+
+[game]
+id = "dragonwilds"
+name = "RuneScape: Dragonwilds"
+type = "rune"
+method = "process"
+process_name = "RSDragonwildsServer-Win64-Shipping.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "4019830"
+store_app_id = "1374490"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave empty for none)"
+type = "password"
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (leave empty to use the join password)"
+type = "password"
+default_from = "serverPassword"
+
+[[port]]
+key = "port"
+label = "Port"
+default = 8888
+proto = "udp"
+
+[launch]
+cwd = ""
+args = [
+  "-log",
+  "-port={port}",
+]
+
+[launch.windows]
+exe = "RSDragonwildsServer.exe"
+
+[[config_file]]
+path = "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini"
+kind = "lines"
+lines = [
+  ";METADATA=(Diff=true, UseCommands=true)",
+  "[/Script/Dominion.DedicatedServerSettings]",
+  "AdminPassword={adminPassword}",
+  "ServerName={sessionName}",
+  "WorldPassword={serverPassword}",
+  "DefaultWorldName={sessionName}",
+]
+
+[entry]
+start_script = "Start_Dragonwilds.bat"
+config_path = "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini"
+session_name = "{sessionName}"
+server_password = true
+
+[ui]
+fields = ["sessionName", "serverPassword"]

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { startInstance, freePort, sleep, serverEntry } from "../helpers/instance.js";
 import { makeFakeGame, killFakeGames } from "../helpers/fakeGame.js";
-import { keepIdentity } from "../../src/server/services/presetService.js";
+import { keepIdentity } from "../helpers/support/presetKeepIdentity.js";
 
 // Presets (a game's settings saved under a name, applied to another server) and
 // cloning (a full copy of a server with its own name, ports and RCON password).

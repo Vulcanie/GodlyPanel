@@ -2,7 +2,7 @@
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, OnceLock};
 
 use gp_auth::users::iso_from_millis;
 use serde_json::{json, Map, Value};
@@ -11,11 +11,23 @@ use serde_json::{json, Map, Value};
 const MAX_BYTES: u64 = 2 * 1024 * 1024;
 
 /// Appends events. Safe to share; writes are serialised.
-#[derive(Debug)]
 pub struct AuditLog {
     path: PathBuf,
     lock: Mutex<()>,
+    /// Told of every recorded event (the integrations: alert channels and the audit webhook).
+    sink: OnceLock<Sink>,
 }
+
+impl std::fmt::Debug for AuditLog {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuditLog")
+            .field("path", &self.path)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Receives each event as the JSON object that went into the log.
+pub type Sink = Arc<dyn Fn(&Value) + Send + Sync>;
 
 /// Control characters become a space, the result is trimmed and cut to `max` characters.
 pub fn one_line(text: &str, max: usize) -> String {
@@ -41,7 +53,13 @@ impl AuditLog {
         AuditLog {
             path: data_dir.join("state").join("activity.jsonl"),
             lock: Mutex::new(()),
+            sink: OnceLock::new(),
         }
+    }
+
+    /// Sends every event recorded from now on to `sink` too. Set once; later calls are ignored.
+    pub fn set_sink(&self, sink: Sink) {
+        let _ = self.sink.set(sink);
     }
 
     /// Records one event. Failure is logged, never raised: an audit problem must not break the request.
@@ -65,6 +83,9 @@ impl AuditLog {
         }
         if let Err(err) = self.append(&entry) {
             tracing::warn!(error = %err, "could not write the activity log");
+        }
+        if let Some(sink) = self.sink.get() {
+            sink(&entry);
         }
     }
 

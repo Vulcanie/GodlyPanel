@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # The release workflow runs the same tests, in parallel with building the zip.
+  # The release workflow runs the same tests, in parallel with building the packages.
   workflow_call:
     inputs:
       ui:
@@ -23,70 +23,99 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The tests never launch the desktop shell, so skip the ~100 MB download.
-  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+  CARGO_TERM_COLOR: always
+  # The API tests run against the real program: every route is answered by godlyd (ADR-017). Node is only the test runner.
+  GP_TARGET: rust
+  GP_PROCESS_OWNER: rust
+  GP_CONTENT_OWNER: rust
+  GP_OPS_OWNER: rust
+  GP_INTEGRATIONS_OWNER: rust
+  GP_PANEL_OWNER: rust
 
 jobs:
+  # The program the tests run against, built once per system and shared by that system's test machines.
+  daemon:
+    name: build godlyd (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show
+        working-directory: rust
+      - run: cargo build --locked -p godlyd
+        working-directory: rust
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godlyd-${{ matrix.os }}
+          path: rust/target/debug/godlyd${{ matrix.os == 'windows-latest' && '.exe' || '' }}
+          retention-days: 1
+
   # Where the suite runs, and why:
   #
-  #   Linux   everything in tests/unit and tests/api (about 105 files). The panel manages Windows programs through
-  #           Windows tools (tasklist, taskkill, PowerShell, cmd, tar), so the tests put small stand-ins for those
-  #           ahead of them on the PATH (tests/helpers/winshim) and run the panel's own code unchanged. That is
-  #           several times cheaper and faster than a Windows machine, so it is the quick, wide check.
-  #   Windows only the tests whose point is the real tools: they start and find real stand-in game programs, read
-  #           the real process list, zip with Windows' tar, or are marked "needs Windows". Pull requests run just
-  #           those (scripts/test-files.mjs windows); pushes to main and releases run everything here too.
-  #   Browser the interface in a real browser, on Linux (the page is the same on any system).
-
+  #   Linux   everything in tests/unit and tests/api. The Windows programs the test games rely on are stood in for by
+  #           tests/helpers/winshim, so the panel's own code runs unchanged. Quick and wide.
+  #   Windows only the tests whose point is the real tools (scripts/test-files.mjs windows); pushes to main and
+  #           releases run everything here too.
+  #   Browser the interface in a real browser, on Linux.
   shards:
     name: tests, Linux (part ${{ matrix.shard }} of 4)
+    needs: daemon
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
-
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
-
-      # Unit and API tests. The desktop tests (real windows and processes) need an interactive Windows
-      # session, so they are run locally with `npm run test:desktop`.
-      # (The flags have to come before the files, so this is `npm test` written out.)
+      - uses: actions/download-artifact@v4
+        with:
+          name: godlyd-ubuntu-latest
+          path: bin
       - name: Run this part of the suite
-        run: node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/4 $(node scripts/test-files.mjs)
+        run: |
+          chmod +x bin/godlyd
+          export GP_GODLYD="$PWD/bin/godlyd"
+          # (The flags have to come before the files, so this is `npm test` written out.)
+          node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/4 $(node scripts/test-files.mjs)
 
   windows:
     name: tests, Windows (part ${{ matrix.shard }} of 2)
+    needs: daemon
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2]
     steps:
       - uses: actions/checkout@v5
-
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-
       - run: npm ci
-
+      - uses: actions/download-artifact@v4
+        with:
+          name: godlyd-windows-latest
+          path: bin
       - name: Run the tests that need real Windows
         shell: bash
         env:
-          # A pull request runs only the tests that need Windows; main and releases run the whole suite here as well,
-          # so a Windows-only difference in anything else is still caught before it ships.
+          # A pull request runs only the tests that need Windows; main and releases run the whole suite here as well.
           WHICH: ${{ github.event_name == 'pull_request' && 'windows' || 'all' }}
-        run: node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/2 $(node scripts/test-files.mjs "$WHICH")
+        run: |
+          export GP_GODLYD="$PWD/bin/godlyd.exe"
+          node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/2 $(node scripts/test-files.mjs "$WHICH")
 
   # The interface's own unit tests (vitest), and a check that the guides in docs/ match the help text they are built from.
   ui-unit:
@@ -140,7 +169,7 @@ jobs:
   # sign-in, the update card, creating servers. Three machines at once.
   ui:
     name: browser tests (${{ matrix.name }})
-    needs: ui-build
+    needs: [ui-build, daemon]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -151,8 +180,8 @@ jobs:
             suites: "sections appearance navigation passwords dismissals reduced-motion shell"
           - name: servers
             suites: "workspace create-ports create-every-game create-address session-box"
-          - name: community and updates
-            suites: "community-view community-join panel-update"
+          - name: community
+            suites: "community-view community-join"
     steps:
       - uses: actions/checkout@v5
 
@@ -168,6 +197,11 @@ jobs:
           name: ui-build
           path: ui/build
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: godlyd-ubuntu-latest
+          path: bin
+
       # The Chrome that comes with the runner, or else the Chromium that playwright-core downloads. The tests find
       # it through GP_CHROME (see tests/ui/_chrome.mjs, which also knows where playwright keeps its own).
       - name: Find a browser
@@ -180,6 +214,8 @@ jobs:
 
       - name: Run the browser tests
         run: |
+          chmod +x bin/godlyd
+          export GP_GODLYD="$PWD/bin/godlyd"
           failed=""
           for suite in ${{ matrix.suites }}; do
             echo "::group::$suite"

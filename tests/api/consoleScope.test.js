@@ -1,12 +1,11 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
-import { serverEntry, GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry, GUEST, startInstance } from "../helpers/instance.js";
 
-// The console's command scope at the RCON route, through real sign-ins against an in-process panel. The game is a small RCON
+// The console's command scope at the RCON route, through real sign-ins against the Rust daemon. The game is a small RCON
 // stand-in in this process that records every command it is sent, so "refused" can be told from "never sent".
-// The role and account stores are imported inside `before`, after startInProcess has set the data folder.
+// Roles and accounts are made over HTTP, like any administrator would make them.
 
 const PASSWORD = "ConsoleScope!2345";
 const RCON_PASSWORD = "rcon-pass";
@@ -67,7 +66,7 @@ describe("the console's command scope at the route", () => {
 
 	before(async () => {
 		stub = await startRconStub();
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => [serverEntry(dir, { name: "Alpha", type: "custom", rconPort: stub.port, rconPassword: RCON_PASSWORD })],
 		});
 		api = panel.api;
@@ -76,16 +75,16 @@ describe("the console's command scope at the route", () => {
 		await api.post("/api/users", { username: "modconsole", password: PASSWORD, role: "moderator" });
 		moderatorCookie = await api.cookieFor({ username: "modconsole", password: PASSWORD });
 
-		const roleStore = await import("../../src/server/data/roleStore.js");
-		const userStore = await import("../../src/server/data/userStore.js");
 		const account = async (username, role) => {
-			await userStore.createUser({ username, password: PASSWORD, role });
+			assert.equal((await api.post("/api/users", { username, password: PASSWORD, role })).status, 200);
 			return api.cookieFor({ username, password: PASSWORD });
 		};
-		const listOnly = await roleStore.create({ name: "List only", permissions: ["server.console"], commandScope: { mode: "allow", patterns: ["list"] } });
-		const anything = await roleStore.create({ name: "Anything", permissions: ["server.console"], commandScope: { mode: "all", patterns: [] } });
-		listOnlyCookie = await account("listonly", listOnly.id);
-		anyCookie = await account("anyconsole", anything.id);
+		const listOnly = await api.post("/api/roles", { name: "List only", permissions: ["server.console"], commandScope: { mode: "allow", patterns: ["list"] } }, { cookie: adminCookie });
+		const anything = await api.post("/api/roles", { name: "Anything", permissions: ["server.console"], commandScope: { mode: "all", patterns: [] } }, { cookie: adminCookie });
+		assert.equal(listOnly.status, 200, JSON.stringify(listOnly.json));
+		assert.equal(anything.status, 200, JSON.stringify(anything.json));
+		listOnlyCookie = await account("listonly", listOnly.json.id);
+		anyCookie = await account("anyconsole", anything.json.id);
 	});
 
 	after(async () => {

@@ -7,9 +7,8 @@ Wants=network-online.target
 Type=simple
 User=godlypanel
 Group=godlypanel
-# The stack supervisor restarts Node (and godlyd under --stack rust) with the same backoff the desktop app uses; systemd only restarts it if it gives up.
-ExecStart=/opt/godlypanel/bin/godlystack --service --stack node
-Environment=NODE_ENV=production
+# The stack supervisor restarts godlyd with the same backoff the desktop app uses; systemd only restarts it if it gives up.
+ExecStart=/opt/godlypanel/bin/godlystack --service
 Environment=GHP_DATA_DIR=/var/lib/godlypanel
 Environment=GHP_SECRETS_DIR=/etc/godlypanel
 # Game servers are children of the panel; stopping the panel must not kill them mid-save, so only the main process gets the signal.

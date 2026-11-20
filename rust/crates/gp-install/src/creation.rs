@@ -194,12 +194,20 @@ impl Downloader for NetDownloader {
 /// SteamCMD through `steamcmd.rs`: the recorded program when it exists, else the managed copy (downloaded on first use).
 pub struct SteamCmdRunner {
     managed: PathBuf,
-    recorded: Option<PathBuf>,
+    recorded: Arc<dyn Fn() -> Option<PathBuf> + Send + Sync>,
     provisioner: steamcmd::Provisioner,
 }
 
 impl SteamCmdRunner {
     pub fn new(managed: PathBuf, recorded: Option<PathBuf>) -> Self {
+        Self::live(managed, Arc::new(move || recorded.clone()))
+    }
+
+    /// The recorded program is asked for at each run, so a change in Settings counts at once.
+    pub fn live(
+        managed: PathBuf,
+        recorded: Arc<dyn Fn() -> Option<PathBuf> + Send + Sync>,
+    ) -> Self {
         Self {
             managed,
             recorded,
@@ -208,8 +216,8 @@ impl SteamCmdRunner {
     }
 
     async fn program(&self, log: &Log) -> Result<PathBuf, SteamError> {
-        if let Some(recorded) = self.recorded.as_ref().filter(|p| p.is_file()) {
-            return Ok(recorded.clone());
+        if let Some(recorded) = (self.recorded)().filter(|p| p.is_file()) {
+            return Ok(recorded);
         }
         let line_log = log.clone();
         self.provisioner
@@ -309,10 +317,10 @@ impl ServerSpec {
         let install = pack.get("install");
         let install_source = match plan::web_install_from_pack(pack)? {
             Some(web) => InstallSource::Web(web),
-            None => match install
-                .and_then(|i| i.get("steam_app_id"))
-                .and_then(Value::as_u64)
-            {
+            None => match install.and_then(|i| i.get("steam_app_id")).and_then(|v| {
+                v.as_u64()
+                    .or_else(|| v.as_str().and_then(|s| s.trim().parse().ok()))
+            }) {
                 Some(app) => InstallSource::Steam {
                     app_id: u32::try_from(app)
                         .map_err(|_| PlanError("steam_app_id is too large.".into()))?,
@@ -442,6 +450,30 @@ impl std::fmt::Display for CreateError {
 
 impl std::error::Error for CreateError {}
 
+/// Says who holds each port, given the servers in the store: the ports in their entries, what each game keeps beside its game
+/// port, and the ports a script holds (Node's `portOwners`). The value is the people-readable owner, for the refusal.
+#[derive(Clone)]
+pub struct PortOwners(pub Arc<PortOwnersFn>);
+
+/// The function behind [`PortOwners`].
+pub type PortOwnersFn = dyn Fn(&[Value]) -> HashMap<u16, String> + Send + Sync;
+
+impl std::fmt::Debug for PortOwners {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("PortOwners")
+    }
+}
+
+/// Reads the settings again, so a change in Settings (the servers folder, the reserved ports, SteamCMD's path) counts at once.
+#[derive(Clone)]
+pub struct ConfigSource(pub Arc<dyn Fn() -> CreationConfig + Send + Sync>);
+
+impl std::fmt::Debug for ConfigSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("ConfigSource")
+    }
+}
+
 /// Where the panel keeps what creation needs.
 #[derive(Debug, Clone)]
 pub struct CreationConfig {
@@ -457,6 +489,24 @@ pub struct CreationConfig {
     pub panel_port: u16,
     /// Ports reserved in Settings.
     pub reserved_ports: Vec<u16>,
+    /// Who holds which port, when the caller knows more than the entries say. Without it only the entries' own ports count.
+    pub port_owners: Option<PortOwners>,
+    /// Where to read the settings afresh for each request; without it the values above are used as they are.
+    pub refresh: Option<ConfigSource>,
+}
+
+impl CreationConfig {
+    /// The settings as they are now.
+    fn now(&self) -> CreationConfig {
+        match &self.refresh {
+            Some(source) => {
+                let mut fresh = (source.0)();
+                fresh.refresh = None;
+                fresh
+            }
+            None => self.clone(),
+        }
+    }
 }
 
 /// The collaborators of a [`CreationManager`].
@@ -675,9 +725,10 @@ impl CreationManager {
             ));
         }
         let reusing = spec.shared && spec.sibling_dir.is_some();
+        let config = inner.config.now();
         let parent = match &req.install_parent {
             Some(p) if !p.as_os_str().is_empty() => p.clone(),
-            _ => inner.config.servers_root.clone(),
+            _ => config.servers_root.clone(),
         };
         if let Some(web) = web_of(&spec) {
             validate_web_spec(web).map_err(CreateError::invalid)?;
@@ -701,12 +752,12 @@ impl CreationManager {
             )));
         }
         let ports = read_ports(&spec, &req.params)?;
-        let occupied = occupancy(&existing, &reservations);
+        let occupied = occupancy(&existing, &reservations, config.port_owners.as_ref());
         check_ports(
             &spec,
             &ports,
-            inner.config.panel_port,
-            &inner.config.reserved_ports,
+            config.panel_port,
+            &config.reserved_ports,
             &occupied,
         )?;
 
@@ -884,17 +935,17 @@ impl CreationManager {
 }
 
 fn steam_exe_of(inner: &Inner) -> PathBuf {
-    inner
-        .config
+    let config = inner.config.now();
+    config
         .steamcmd_recorded
         .clone()
-        .unwrap_or_else(|| inner.config.steamcmd_managed.clone())
+        .unwrap_or_else(|| config.steamcmd_managed.clone())
 }
 
 fn steamcmd_present(inner: &Inner) -> bool {
-    inner.config.steamcmd_managed.is_file()
-        || inner
-            .config
+    let config = inner.config.now();
+    config.steamcmd_managed.is_file()
+        || config
             .steamcmd_recorded
             .as_ref()
             .is_some_and(|p| p.is_file())
@@ -1679,9 +1730,16 @@ fn implied_ports(spec: &ServerSpec, ports: &BTreeMapPorts) -> Vec<u16> {
 
 /// Who holds each port: the servers in `servers.json` (their ports, and the port after the game port) and the jobs
 /// still creating one.
-fn occupancy(existing: &[Value], reservations: &Reservations) -> HashMap<u16, String> {
+fn occupancy(
+    existing: &[Value],
+    reservations: &Reservations,
+    known: Option<&PortOwners>,
+) -> HashMap<u16, String> {
     let mut owners: HashMap<u16, String> = HashMap::new();
-    for entry in existing {
+    if let Some(known) = known {
+        owners = (known.0)(existing);
+    }
+    for entry in existing.iter().filter(|_| known.is_none()) {
         let name = text(entry.get("name"));
         for key in ["port", "queryPort", "rconPort"] {
             if let Some(port) = entry
@@ -1708,6 +1766,33 @@ fn occupancy(existing: &[Value], reservations: &Reservations) -> HashMap<u16, St
         }
     }
     owners
+}
+
+/// The checks of a copy's `validateNewServer` (clone): the name, the port range and the port checks of a creation, against
+/// the servers in the store only (a copy reserves nothing while it is checked).
+pub fn check_copy(
+    spec: &ServerSpec,
+    name: &str,
+    ports: &std::collections::BTreeMap<String, u16>,
+    panel_port: u16,
+    reserved: &[u16],
+    existing: &[Value],
+) -> Result<(), CreateError> {
+    if OBJECT_NAMES.contains(&name) {
+        return Err(CreateError::invalid(format!(
+            "\"{name}\" can't be used as a server name. Choose another."
+        )));
+    }
+    for key in ports.keys() {
+        if !(MIN_PORT..=MAX_PORT).contains(&i64::from(ports[key])) {
+            return Err(CreateError::invalid(format!(
+                "{} must be a whole number from 1024 to 65535.",
+                port_label(spec, key)
+            )));
+        }
+    }
+    let occupied = occupancy(existing, &Reservations::default(), None);
+    check_ports(spec, ports, panel_port, reserved, &occupied)
 }
 
 /// The port checks of `validateNewServer`: range, the panel's and reserved ports, the server's own ports, the ports it

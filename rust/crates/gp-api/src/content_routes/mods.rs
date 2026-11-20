@@ -5,8 +5,8 @@
 //! the Node app through the proxy with the caller's identity.
 
 mod engine;
-mod list;
-mod target;
+pub(crate) mod list;
+pub(crate) mod target;
 #[cfg(test)]
 mod tests;
 mod upload;
@@ -18,7 +18,7 @@ use std::sync::Arc;
 use axum::body::to_bytes;
 use axum::extract::{ConnectInfo, DefaultBodyLimit, Path as AxPath, Request, State};
 use axum::response::Response;
-use axum::routing::{any, get, post, put};
+use axum::routing::{get, post, put};
 use axum::Router;
 use gp_mods::{
     apply_update, check_updates, install_from_source, install_upload, provider, record_installed,
@@ -95,14 +95,9 @@ fn build(mods: Arc<Mods>) -> Router {
         .route(&format!("{base}/install"), post(install_handler))
         .route(&format!("{base}/lock"), get(lock_handler))
         .route(&format!("{base}/updates"), get(updates_handler))
-        .route(&format!("{base}/manifest"), any(forward_always))
-        .route(&format!("{base}/client-pack"), any(forward_always))
-        .route(&format!("{base}/share"), any(forward_always))
-        .route(&format!("{base}/share/rotate"), any(forward_always))
         .route(&format!("{base}/update"), post(update_handler))
         .route(&format!("{base}/workshop"), post(workshop_handler))
         .route(&format!("{base}/thunderstore"), post(thunderstore_handler))
-        .route(&format!("{base}/script-id"), any(forward_always))
         .route(&format!("{base}/enabled"), put(enabled_handler))
         .route(&format!("{base}/remove"), post(remove_handler))
         .with_state(mods)
@@ -284,11 +279,11 @@ async fn list_handler(
     State(mods): Shared,
     AxPath(name): AxPath<String>,
     caller: Caller,
-    req: Request,
+    _req: Request,
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return json_response(200, &json!({ "supported": false, "mods": [] })),
         Err(res) => return res,
     };
     let dirs = mods.host.dirs.clone();
@@ -723,9 +718,6 @@ async fn remove_handler(
         Ok(None) => return forward(&mods, req).await,
         Err(res) => return res,
     };
-    if template.adapter == Adapter::ScriptIds {
-        return forward(&mods, req).await;
-    }
     let body = body_of(req).await;
     let Some(Value::String(id)) = body.get("id").cloned() else {
         return json_response(400, &json!({ "error": "id is required." }));
@@ -736,6 +728,20 @@ async fn remove_handler(
         let locks = mods.locks.clone();
         let server_name = name.clone();
         change(&mods, &name, move || async move {
+            if template.adapter == Adapter::ScriptIds {
+                let (ids_server, ids_id) = (server.clone(), id.clone());
+                blocking(move || {
+                    crate::panel::jobs::packs::remove_script_id(&ids_server, template, &ids_id)
+                })
+                .await?;
+                activity(
+                    &state,
+                    "mods.removed",
+                    &server_name,
+                    &format!("Removed {id} from {server_name}."),
+                );
+                return Ok(Map::new());
+            }
             let target =
                 blocking(move || target_of(&server_name, template, &server, &dirs)).await?;
             let removed = id.clone();
@@ -766,9 +772,4 @@ async fn remove_handler(
         &format!("Removed a mod from {name}"),
         response,
     )
-}
-
-/// For the routes Node keeps (pack, share, ARK's start-script ids): the proxy answers them, and Node checks the admin itself.
-async fn forward_always(State(mods): Shared, req: Request) -> Response {
-    forward(&mods, req).await
 }

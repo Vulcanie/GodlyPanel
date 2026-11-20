@@ -1,6 +1,6 @@
 #!/bin/sh
-# Installs GodlyPanel from the stack tarball (godlypanel-<version>-linux-<arch>.tar.gz): the Node runtime, godlyd and godlystack are in
-# it, so no Node install is needed. Run as root from the unpacked folder. Use --user for a per-user install with no root.
+# Installs GodlyPanel from the stack tarball (godlypanel-<version>-linux-<arch>.tar.gz): godlyd and godlystack are in
+# it,. Run as root from the unpacked folder. Use --user for a per-user install with no root.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 src=$(cd "$here/.." && pwd)

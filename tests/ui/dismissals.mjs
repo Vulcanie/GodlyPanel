@@ -2,6 +2,7 @@
 // from a different browser profile altogether. (It used to be kept in the browser's local storage, so a different address or a
 // cleared profile brought it back.) Not part of `npm test` (it needs a Chromium); run it with `node tests/ui/dismissals.mjs`.
 // Set GP_CHROME to a chrome.exe.
+import { spawnPanel } from "./_panel.mjs";
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -16,7 +17,7 @@ const PORT = 8791;
 fs.writeFileSync(path.join(root, "servers.json"), JSON.stringify({ schemaVersion: 1, servers: [] }));
 fs.writeFileSync(path.join(root, "config.json"), JSON.stringify({ http: { port: PORT, bindAll: false }, polling: { serversMs: 3000, enableServerStats: false } }));
 
-const api = spawn(process.execPath, [path.join(repo, "src/server/index.js")], { env: { ...process.env, ELECTRON_RUN_AS_NODE: "", GHP_DATA_DIR: root, GHP_PORT: String(PORT), GHP_RESOURCE_ROOT: path.join(repo, "resources") }, stdio: "ignore" });
+const api = spawnPanel({ root, port: PORT, env: {  } });
 const B = `http://127.0.0.1:${PORT}`;
 for (let i = 0; i < 60; i++) { try { if ((await fetch(B + "/api/setup/status")).ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
 await fetch(B + "/api/setup/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "TestAdmin!2345" }) });

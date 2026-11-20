@@ -1,6 +1,7 @@
 // The Create Server form: choosing a port a game keeps for itself shows a
 // warning and disables the Create button. Run with `node tests/ui/create-ports.mjs`
 // (needs a Chromium; set GP_CHROME to a chrome.exe if it isn't found).
+import { spawnPanel } from "./_panel.mjs";
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -14,7 +15,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "gp-create-ui-"));
 const PORT = 8790;
 fs.writeFileSync(path.join(root, "config.json"), JSON.stringify({ http: { port: PORT, bindAll: false }, polling: { serversMs: 3000, enableServerStats: false } }));
 
-const api = spawn(process.execPath, [path.join(repo, "src/server/index.js")], { env: { ...process.env, ELECTRON_RUN_AS_NODE: "", GHP_DATA_DIR: root, GHP_PORT: String(PORT), GHP_RESOURCE_ROOT: path.join(repo, "resources") }, stdio: "ignore" });
+const api = spawnPanel({ root, port: PORT, env: {  } });
 const B = `http://127.0.0.1:${PORT}`;
 for (let i = 0; i < 60; i++) { try { if ((await fetch(B + "/api/setup/status")).ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
 await fetch(B + "/api/setup/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "TestAdmin!2345" }) });

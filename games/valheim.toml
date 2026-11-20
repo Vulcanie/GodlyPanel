@@ -1,0 +1,103 @@
+# Gaps (not expressible in pack schema v1): none in the launch line. The old start script's %~dp0 folder is the install
+# folder here, so {installDir} stands in for it.
+# Deviations:
+#  - The old launch always passed -password, even empty. This pack does the same (an empty password is passed as "").
+#  - -world was the instance slug (or "World"). The pack has no instance slug, so it uses the folder slug, which is the
+#    same for a server that was not made from a shared folder.
+#  - Valheim's third port (offset 2) is a "precaution" entry, so it is not declared; the engine keeps offset 1 free.
+
+schema = 1
+
+[game]
+id = "valheim"
+name = "Valheim"
+type = "valheim"
+method = "gamedig"
+window_mode = "minimized"
+process_name = "valheim_server.exe"
+description = "Valheim dedicated server. Worlds are kept in the server's own saves folder, so two servers on one PC do not share a world."
+
+[install]
+steam_app_id = "896660"
+store_app_id = "892970"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 7777
+proto = "udp"
+
+# Steam queries use the next port up.
+[[implicit_port]]
+offset = 1
+label = "Steam queries"
+
+[[implicit_port]]
+offset = 2
+label = "a third port some versions use"
+precaution = true
+
+[launch]
+cwd = ""
+args = [
+  "-nographics",
+  "-batchmode",
+  "-name",
+  "{sessionName}",
+  "-port",
+  "{port}",
+  "-world",
+  "{slug}",
+  "-savedir",
+  '{installDir}\saves',
+  "-logFile",
+  '{installDir}\valheim_server.log',
+  "-password",
+  "{serverPassword}",
+]
+
+[launch.env]
+SteamAppId = "892970"
+
+[launch.windows]
+exe = "valheim_server.exe"
+
+[[backup]]
+path = "saves"
+label = "Worlds and player data"
+
+[[log]]
+kind = "file"
+path = "valheim_server.log"
+label = "Server log"
+
+[entry]
+start_script = "Valheim-Server-Start.bat"
+session_name = "{sessionName}"
+server_password = true
+
+[mods]
+adapter = "thunderstore"
+label = "Mods (BepInEx)"
+dir = { base = "working", rel = "BepInEx/plugins" }
+accepts = [".dll", "archive"]
+sources = ["thunderstore", "github", "url"]
+community = "valheim"
+framework = { owner = "denikson", name = "BepInExPack_Valheim" }
+note = "Adds BepInEx if it is not there, then installs mods from Thunderstore by name (Owner-Name)."
+
+[ui]
+fields = ["sessionName", "serverPassword"]

@@ -213,6 +213,8 @@ async fn harness(mode: SteamMode, downloader: Arc<dyn Downloader>) -> Harness {
             steamcmd_recorded: None,
             panel_port: 8000,
             reserved_ports: vec![9999],
+            port_owners: None,
+            refresh: None,
         },
         Deps {
             store: store.clone(),

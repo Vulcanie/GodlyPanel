@@ -1,6 +1,7 @@
 // The community view's set-up dialog in a real browser, with a stand-in for cloudflared: open the dialog,
 // choose a temporary link, turn it on, see the address, turn it off; and the consent step when cloudflared
 // isn't on the PC. Run with `node tests/ui/community-view.mjs` (needs a Chromium; GP_CHROME / GP_SHOTS as in the others).
+import { spawnPanel } from "./_panel.mjs";
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -26,7 +27,7 @@ async function boot(extraEnv) {
 	// Its own community port, so a panel already running on this PC (which holds the default one) can't get in the way.
 	fs.mkdirSync(path.join(root, "state"), { recursive: true });
 	fs.writeFileSync(path.join(root, "state", "community-view.json"), JSON.stringify({ port: await freePort() }));
-	const api = spawn(process.execPath, [path.join(repo, "src/server/index.js")], { env: { ...process.env, ELECTRON_RUN_AS_NODE: "", GHP_DATA_DIR: root, GHP_PORT: String(PORT), GHP_RESOURCE_ROOT: path.join(repo, "resources"), ...extraEnv }, stdio: "ignore" });
+	const api = spawnPanel({ root, port: PORT, env: { ...extraEnv } });
 	const B = `http://127.0.0.1:${PORT}`;
 	for (let i = 0; i < 60; i++) { try { if ((await fetch(B + "/api/setup/status")).ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
 	await fetch(B + "/api/setup/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "admin", password: "TestAdmin!2345" }) });

@@ -108,7 +108,7 @@ pub fn adopt_legacy(legacy: &Path, path: &Path) -> Result<(), Error> {
 }
 
 /// Best effort: owner-only on Unix. Advisory elsewhere.
-fn restrict(path: &Path) {
+pub fn restrict(path: &Path) {
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;

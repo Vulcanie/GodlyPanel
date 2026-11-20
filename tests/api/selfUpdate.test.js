@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { startInstance, freePort, sleep } from "../helpers/instance.js";
 import { makeFakeGame, killFakeGames } from "../helpers/fakeGame.js";
-import { createZip } from "../../src/server/util/tarZip.js";
+import { createZip } from "../helpers/support/tarZip.js";
 
 // "Update now", up to the point where the desktop app takes over. A stand-in for GitHub serves a release; the panel
 // (given an IPC channel, as the desktop app gives it) picks the small or the whole download, fetches it, checks it, unpacks

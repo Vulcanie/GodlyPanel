@@ -1,0 +1,110 @@
+# Gaps from the JS template (not expressible in schema v1):
+# - The start script's `if not exist logs mkdir logs` has no pack equivalent (no mkdir step). The log folder must come from the game or the daemon.
+schema = 1
+
+[game]
+launch_options = "true"
+id = "vrising"
+name = "V Rising"
+type = "vrising"
+method = "process"
+process_name = "VRisingServer.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "1829350"
+store_app_id = "1604030"
+shared = false
+layout_root = ""
+
+# No RCON for this game (the old template turns it off; the game has no stop command).
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[[field]]
+key = "serverPassword"
+label = "Server Password"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 9876
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port"
+default = 9878
+proto = "udp"
+
+# The save name: the panel's slug, or "world1" when it is empty.
+[[compose]]
+key = "saveNameFallback"
+unless = "slug"
+text = "world1"
+
+[[compose]]
+key = "saveName"
+text = "{slug}{saveNameFallback}"
+
+[launch]
+cwd = ""
+exe = "VRisingServer.exe"
+args = [
+  "-persistentDataPath",
+  '.\save-data',
+  "-serverName",
+  "{sessionName}",
+  "-saveName",
+  "{saveName}",
+  "-logFile",
+  '.\logs\VRisingServer.log',
+]
+
+[launch.env]
+SteamAppId = "1604030"
+
+# The world rules file: the game uses its shipped copy until one is in the save folder, so the panel copies it there for the Settings tab.
+[[install_step]]
+type = "copy_if_missing"
+from = "VRisingServer_Data/StreamingAssets/Settings/ServerGameSettings.json"
+to = "save-data/Settings/ServerGameSettings.json"
+
+[[config_file]]
+kind = "lines"
+path = "save-data/Settings/ServerHostSettings.json"
+lines = [
+  "{{",
+  '  "Name": "{sessionName|json}",',
+  '  "Description": "",',
+  '  "Port": {port},',
+  '  "QueryPort": {queryPort},',
+  '  "MaxConnectedUsers": 20,',
+  '  "SaveName": "{saveName|json}",',
+  '  "Password": "{serverPassword|json}",',
+  '  "ListOnSteam": false,',
+  '  "ListOnEOS": false,',
+  '  "Rcon": {{',
+  '    "Enabled": false,',
+  '    "Port": 25575,',
+  '    "Password": ""',
+  "  }}",
+  "}}",
+]
+
+[entry]
+start_script = "Start_VRising.bat"
+config_path = "save-data/Settings/ServerHostSettings.json"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.config_paths]
+"ServerHostSettings.json" = "save-data/Settings/ServerHostSettings.json"
+"ServerGameSettings.json" = "save-data/Settings/ServerGameSettings.json"
+
+[ui]
+fields = ["sessionName", "serverPassword"]

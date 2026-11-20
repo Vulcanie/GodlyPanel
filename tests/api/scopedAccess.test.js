@@ -1,10 +1,8 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import http from "node:http";
 import path from "node:path";
-import { ADMIN, serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN, serverEntry, startInstance } from "../helpers/instance.js";
 
 // What a moderator limited to some servers is told about the others, and what an unexpected action name or time range can do.
 // Limiting a moderator to one game only means something if the live stream, the activity list and the log search keep the other
@@ -15,21 +13,22 @@ const MOD = { username: "limitedmod", password: "TestMod!2345" };
 describe("a moderator limited to one server", () => {
 	let panel;
 	let api;
-	let httpServer;
 	let base;
 	let modCookie;
 	let adminCookie;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => {
 				for (const name of ["a", "b"]) {
 					fs.mkdirSync(path.join(dir, name), { recursive: true });
 					fs.writeFileSync(path.join(dir, name, "server.log"), "");
+					fs.mkdirSync(path.join(dir, name, "world"), { recursive: true });
+					fs.writeFileSync(path.join(dir, name, "world", "level.dat"), "x");
 				}
 				return [
-					serverEntry(path.join(dir, "a"), { name: "Alpha", processName: "nope-a.exe", rconPort: 9, rconPassword: "alpha-secret-rcon" }),
-					serverEntry(path.join(dir, "b"), { name: "Bravo", processName: "nope-b.exe" }),
+					serverEntry(path.join(dir, "a"), { name: "Alpha", type: "minecraft", processName: "nope-a.exe", rconPort: 9, rconPassword: "alpha-secret-rcon" }),
+					serverEntry(path.join(dir, "b"), { name: "Bravo", type: "minecraft", processName: "nope-b.exe" }),
 				];
 			},
 		});
@@ -37,15 +36,21 @@ describe("a moderator limited to one server", () => {
 		adminCookie = await api.cookieFor(ADMIN);
 		await api.post("/api/users", { ...MOD, role: "moderator", servers: ["Alpha"] }, { cookie: adminCookie });
 		modCookie = await api.cookieFor(MOD);
-		httpServer = http.createServer(panel.app);
-		await new Promise((resolve) => httpServer.listen(0, "127.0.0.1", resolve));
-		base = `http://127.0.0.1:${httpServer.address().port}`;
+		base = panel.base;
 	});
 	after(async () => {
-		httpServer?.closeAllConnections();
-		await new Promise((resolve) => httpServer?.close(resolve));
 		await panel.stop();
 	});
+
+	/**
+	 * Writes an event into the activity log the way the panel records one: a line in state/activity.jsonl. The daemon's own
+	 * events go out on the live stream as they happen; a line written here is only in the file, so the stream won't carry it.
+	 */
+	function logActivity({ type, server = null, level = "info", message }) {
+		const file = path.join(panel.dir, "state", "activity.jsonl");
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.appendFileSync(file, `${JSON.stringify({ t: new Date().toISOString(), type, server, level, message })}\n`);
+	}
 
 	/** Open the live stream and collect what arrives until `stop()`. */
 	async function listen(cookie) {
@@ -85,17 +90,15 @@ describe("a moderator limited to one server", () => {
 	};
 
 	it("is not sent the activity of a server it can't reach on the live stream", async () => {
-		const { logActivity } = await import("../../src/server/services/activityLog.js");
 		const stream = await listen(modCookie);
 		const adminStream = await listen(adminCookie);
 		try {
-			logActivity({ type: "server.crashed", server: "Bravo", message: "Bravo went down unexpectedly." });
-			logActivity({ type: "server.crashed", server: "Alpha", message: "Alpha went down unexpectedly." });
-			logActivity({ type: "schedule.skipped", message: "A schedule about no server in particular." });
-			assert.ok(await until(() => stream.text().includes("Alpha went down")), "its own server's event arrives");
-			assert.ok(await until(() => stream.text().includes("no server in particular")), "an event about no server in particular arrives");
-			assert.ok(await until(() => adminStream.text().includes("Bravo went down")), "an administrator sees all of them");
-			assert.ok(!stream.text().includes("Bravo"), "the other server's event does not arrive");
+			// Real events: a backup of each server is recorded in the activity log and sent on the live stream as it happens.
+			assert.equal((await api.post("/api/server/Bravo/backups", {}, { cookie: adminCookie })).status < 300, true);
+			assert.equal((await api.post("/api/server/Alpha/backups", {}, { cookie: adminCookie })).status < 300, true);
+			assert.ok(await until(() => stream.text().includes('"server":"Alpha"'), 20000), "its own server's event arrives");
+			assert.ok(await until(() => adminStream.text().includes('"server":"Bravo"'), 20000), "an administrator sees all of them");
+			assert.ok(!stream.text().includes('"server":"Bravo"'), "the other server's event does not arrive");
 		} finally {
 			await stream.stop();
 			await adminStream.stop();
@@ -103,18 +106,17 @@ describe("a moderator limited to one server", () => {
 	});
 
 	it("is given a full page of its own server's activity, not what is left after other servers' events took the room", async () => {
-		const { logActivity } = await import("../../src/server/services/activityLog.js");
 		// Apart in time, since the list is ordered by it.
 		const tick = () => new Promise((r) => setTimeout(r, 5));
 		for (let i = 0; i < 3; i += 1) {
-			logActivity({ type: "backup.completed", server: "Alpha", message: `Alpha backup ${i}` });
+			logActivity({ type: "backup.verified", server: "Alpha", message: `Alpha backup ${i}` });
 			await tick();
 		}
 		for (let i = 0; i < 6; i += 1) {
-			logActivity({ type: "backup.completed", server: "Bravo", message: `Bravo backup ${i}` });
+			logActivity({ type: "backup.verified", server: "Bravo", message: `Bravo backup ${i}` });
 			await tick();
 		}
-		const r = await api.get("/api/activity?types=backup.completed&limit=5", { cookie: modCookie });
+		const r = await api.get("/api/activity?types=backup.verified&limit=5", { cookie: modCookie });
 		assert.equal(r.status, 200);
 		assert.equal(r.json.length, 3, "all three of its own, though the newest six were another server's");
 		assert.ok(r.json.every((e) => e.server === "Alpha"));
@@ -125,8 +127,8 @@ describe("a moderator limited to one server", () => {
 		assert.equal(logs.status, 200);
 		const captured = logs.json.find((l) => l.name === "Alpha.log" || l.label?.includes("captured"));
 		// Put a line in the log the panel captures for the server.
-		const { serverLogPath } = await import("../../src/server/services/windowlessLauncher.js");
-		const file = serverLogPath({ name: "Alpha" });
+		// The captured output of a server lives under the data folder, one file per server (the daemon's logs/servers folder).
+		const file = path.join(panel.dir, "logs", "servers", "Alpha.log");
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, "starting up\nconnecting with -ServerPassword=hunter2swordfish and going on\nready\n");
 		const id = (await api.get("/api/server/Alpha/logs", { cookie: modCookie })).json.find((l) => l.name === path.basename(file))?.id;

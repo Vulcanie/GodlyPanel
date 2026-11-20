@@ -2,9 +2,9 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
-import { serverEntry, runStandIn, stopStandIns, until } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { startInstance, serverEntry, runStandIn, stopStandIns, until } from "../helpers/instance.js";
 
 // Minecraft operators have a level, 1 to 4, in ops.json. The panel shows it, and sets it, but only where that can work: a running
 // server keeps its operators in memory and `op` always gives the server's own default level, so a different level (or removing
@@ -19,12 +19,26 @@ describe("Minecraft operator levels", () => {
 	let home;
 	let offline;
 	let running;
+	let mojang;
 	const ops = (folder = home) => JSON.parse(fs.readFileSync(path.join(folder, "ops.json"), "utf8"));
 	const lists = async (name) => (await api.get(`/api/server/${encodeURIComponent(name)}/player-admin`)).json.lists.find((l) => l.id === "admins");
 	const url = (name, tail = "") => `/api/server/${encodeURIComponent(name)}/player-lists/admins${tail}`;
 
 	before(async () => {
-		panel = await startInProcess({
+		// A stand-in for api.mojang.com: Arthur has an account, nobody else does.
+		mojang = http.createServer((req, res) => {
+			const name = decodeURIComponent(req.url.split("/").pop());
+			if (name === "Arthur") {
+				res.setHeader("content-type", "application/json");
+				res.end(JSON.stringify({ id: "22222222222242228222222222222222", name }));
+			} else {
+				res.statusCode = 204;
+				res.end();
+			}
+		});
+		await new Promise((resolve) => mojang.listen(0, "127.0.0.1", resolve));
+		panel = await startInstance({
+			env: { GP_TEST_MOJANG_URL: `http://127.0.0.1:${mojang.address().port}` },
 			servers: (d) => {
 				dir = d;
 				home = path.join(d, "mc");
@@ -45,12 +59,11 @@ describe("Minecraft operator levels", () => {
 			},
 		});
 		api = panel.api;
-		const { deps } = await import("../../src/server/services/playerAdmin.js");
-		deps.fetchProfile = async (name) => (name === "Arthur" ? "22222222222242228222222222222222" : null);
 	});
 	after(async () => {
 		stopStandIns();
 		await panel.stop();
+		mojang.close();
 	});
 
 	it("shows each operator's level, what the levels mean, and the level a new operator gets", async () => {
@@ -133,9 +146,9 @@ describe("Minecraft operator levels", () => {
 
 	describe("while the server is running", () => {
 		before(async () => {
-			// The in-process panel runs no background poller, so ask for the status ourselves.
-			const { pollServerNow } = await import("../../src/server/services/pollingService.js");
-			assert.equal(await until(async () => (await pollServerNow("Mc Running"))?.online === true, { timeoutMs: 60_000 }), true, "the stand-in is seen running");
+			// The daemon polls on its own; wait until it has seen the stand-in running.
+			const online = async () => (await api.get("/api/status")).json["Mc Running"]?.online === true;
+			assert.equal(await until(online, { timeoutMs: 60_000 }), true, "the stand-in is seen running");
 		});
 
 		it("will not change a level: the running server would lose the change", async () => {

@@ -9,8 +9,8 @@ import zlib from "node:zlib";
 import AdmZip from "adm-zip";
 import { startInstance, freePort, sleep, serverEntry } from "../helpers/instance.js";
 import { makeFakeGame, killFakeGames } from "../helpers/fakeGame.js";
-import { createZip } from "../../src/server/util/tarZip.js";
-import { parseThunderstoreRef } from "../../src/server/services/modService.js";
+import { createZip } from "../helpers/support/tarZip.js";
+import { parseThunderstoreRef } from "../helpers/support/thunderstoreRef.js";
 
 // Mods: dropping them into the folders games read, turning them off, removing them,
 // Steam Workshop and Thunderstore for the games that use them, mod numbers in ARK's

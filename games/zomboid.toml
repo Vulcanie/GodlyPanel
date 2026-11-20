@@ -1,0 +1,155 @@
+# Converted from src/server/data/gameTemplates.js (id "zomboid").
+# Gaps (not expressible in pack schema v1, or dropped on purpose):
+# - The window title and the .bat's SET PZ_CLASSPATH line are not carried; the class path is passed as -cp in argv.
+# - maxPlayers is not a form field in the template, so the old fallback 16 is fixed here (MaxPlayers=16).
+# - maxMemoryGB: the old field was free text with no bounds. It is an int here (default 4, min 1, no max), so a non-number
+#   falls back to 4 instead of writing a bad -Xmx value.
+# - Derived ports (UDPPort, SteamPort1, SteamPort2) use [[derive]] with +1, +2, +3 from the game port.
+
+schema = 1
+
+[game]
+id = "zomboid"
+name = "Project Zomboid"
+type = "zomboid"
+method = "rcon"
+process_name = "java.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "380870"
+store_app_id = "108600"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the list)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+[[field]]
+key = "rconPassword"
+label = "RCON / Admin Password"
+type = "password"
+
+[[field]]
+key = "maxMemoryGB"
+label = "Max Memory (GB)"
+type = "int"
+min = 1
+default = 4
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 16261
+proto = "udp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port"
+default = 16270
+proto = "tcp"
+
+[[implicit_port]]
+offset = 1
+label = "its direct-connect port"
+
+[[implicit_port]]
+offset = 2
+label = "a Steam port"
+
+[[implicit_port]]
+offset = 3
+label = "a Steam port"
+
+[[derive]]
+key = "udpPort"
+from = "port"
+add = 1
+
+[[derive]]
+key = "steamPort1"
+from = "port"
+add = 2
+
+[[derive]]
+key = "steamPort2"
+from = "port"
+add = 3
+
+[launch]
+cwd = ""
+args = [
+  "-Djava.awt.headless=true",
+  "-Dzomboid.steam=1",
+  "-Dzomboid.znetlog=1",
+  "-XX:+UseZGC",
+  "-XX:-CreateCoredumpOnCrash",
+  "-XX:-OmitStackTraceInFastThrow",
+  "-Xms{maxMemoryGB}g",
+  "-Xmx{maxMemoryGB}g",
+  "-Djava.library.path=natives/",
+  "-cp",
+  "java/;java/projectzomboid.jar",
+  "zombie.network.GameServer",
+  "-statistic",
+  "0",
+  '-cachedir={installDir}\zomboid',
+  "-servername",
+  "{slug}",
+  "-adminpassword",
+  "{rconPassword}",
+]
+
+[launch.windows]
+exe = "jre64/bin/java.exe"
+
+[[config_file]]
+path = "zomboid/Server/{slug}.ini"
+kind = "lines"
+lines = [
+  "PublicName={sessionName}",
+  "Password={serverPassword}",
+  "MaxPlayers=16",
+  "DefaultPort={port}",
+  "UDPPort={udpPort}",
+  "SteamPort1={steamPort1}",
+  "SteamPort2={steamPort2}",
+  "RCONPort={rconPort}",
+  "RCONPassword={rconPassword}",
+]
+
+[[backup]]
+path = "zomboid/Saves"
+label = "Saved world"
+
+[[backup]]
+path = "zomboid/Server"
+label = "Server settings"
+
+[entry]
+start_script = "Start_Zomboid.bat"
+config_path = "zomboid/Server/{slug}.ini"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.extra]
+rconPort = "{rconPort}"
+rconPassword = "{rconPassword}"
+
+[ui]
+fields = ["sessionName", "serverPassword", "rconPassword", "maxMemoryGB"]
+
+[ui.field_meta.sessionName]
+label = "Server Name (shown in the list)"
+type = "text"
+
+[ui.field_meta.maxMemoryGB]
+label = "Max Memory (GB)"
+type = "text"

@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { startInstance, freePort, sleep } from "../helpers/instance.js";
 import { makeFakeGame, killFakeGames, gameLog } from "../helpers/fakeGame.js";
-import { listZip, listArchive } from "../../src/server/util/tarZip.js";
+import { listZip, listArchive } from "../helpers/support/tarZip.js";
 import { windowsOnly } from "../helpers/winEmulation.js";
 
 // Backups against a real stand-in game process: the world and settings are copied

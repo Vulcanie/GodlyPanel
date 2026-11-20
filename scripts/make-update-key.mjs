@@ -4,12 +4,12 @@
 //
 // The private key goes to a file (default: .godlypanel-keys/update-signing-key.pem in your home folder) and is never printed. Put its
 // contents in the repository secret UPDATE_SIGNING_KEY, keep a copy somewhere safe and private, and delete anything else holding it.
-// The public key is printed: paste it into src/shared/updateKey.js. If the private key is lost, installed copies will refuse every
+// The public key is printed: paste it into scripts/lib/updateKey.mjs. If the private key is lost, installed copies will refuse every
 // update signed by a new one until they are reinstalled by hand, so back it up.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { generateSigningKey } from "../src/server/util/updateSignature.js";
+import { generateSigningKey } from "./lib/updateSignature.mjs";
 
 const target = path.resolve(process.argv[2] ?? path.join(os.homedir(), ".godlypanel-keys", "update-signing-key.pem"));
 if (fs.existsSync(target)) {
@@ -22,5 +22,5 @@ fs.writeFileSync(target, privatePem, { flag: "wx", mode: 0o600 });
 console.log(`Private key saved to ${target}`);
 console.log("  - add its contents as the repository secret UPDATE_SIGNING_KEY (Settings -> Secrets and variables -> Actions)");
 console.log("  - keep a private backup of the file; do not commit it or paste it anywhere else\n");
-console.log("Public key (put it in UPDATE_PUBLIC_KEYS in src/shared/updateKey.js):");
+console.log("Public key (put it in UPDATE_PUBLIC_KEYS in scripts/lib/updateKey.mjs):");
 console.log(publicKey);

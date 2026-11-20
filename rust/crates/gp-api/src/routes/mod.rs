@@ -1,8 +1,8 @@
 //! The routes the daemon answers itself (ADR-010). Everything else goes on to the Node app through the proxy.
 #![allow(clippy::result_large_err)]
 
-mod auth;
-mod sessions;
+pub(crate) mod auth;
+pub(crate) mod sessions;
 mod setup;
 
 use std::convert::Infallible;
@@ -23,7 +23,7 @@ use crate::identity::{header_str, Auth, Identity, RequestFacts};
 use crate::lan_only::normalise_ip;
 use crate::state::AppState;
 
-pub use setup::{loopback_guard, setup_gate};
+pub use setup::{loopback_guard, setup_gate, setup_gate_local};
 
 /// Who is asking and from where, taken from the request head.
 #[derive(Debug, Clone)]

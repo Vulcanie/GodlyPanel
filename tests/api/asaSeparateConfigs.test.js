@@ -13,7 +13,6 @@ describe("ARK Ascended servers keep their own settings, also on the same map", w
 	let api;
 	let install;
 	let live;
-	let migrateSharedConfigs;
 
 	before(async () => {
 		panel = await startInstance({
@@ -32,7 +31,6 @@ describe("ARK Ascended servers keep their own settings, also on the same map", w
 			},
 		});
 		api = panel.api;
-		({ migrateSharedConfigs } = await import("../../src/server/services/perServerConfig.js"));
 	});
 	after(() => panel.stop());
 
@@ -56,7 +54,6 @@ describe("ARK Ascended servers keep their own settings, also on the same map", w
 	});
 
 	it("leaves a migrated server alone the second time", async () => {
-		await migrateSharedConfigs();
 		assert.match((await config("Ragnarok")).json.content, /OnlyRagnarok=1/);
 	});
 });

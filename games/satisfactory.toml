@@ -1,0 +1,49 @@
+# Gaps from the JS template (not expressible in schema v1):
+# - The game port is UDP and TCP in the old template. The format has one proto per port, so the game port is declared udp and its TCP side is not declared.
+schema = 1
+
+[game]
+launch_options = "true"
+id = "satisfactory"
+name = "Satisfactory"
+type = "satisfactory"
+method = "process"
+process_name = "FactoryServer-Win64-Shipping-Cmd.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "1690800"
+store_app_id = "526870"
+shared = false
+layout_root = ""
+
+# The game port carries UDP and TCP in the game; declared udp here (see the gap above).
+[[port]]
+key = "port"
+label = "Game Port (UDP and TCP)"
+default = 7777
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Reliable Messaging Port (TCP)"
+default = 8888
+proto = "tcp"
+
+[launch]
+cwd = ""
+exe = "FactoryServer.exe"
+args = [
+  "-Port={port}",
+  "-ReliablePort={queryPort}",
+  "-log",
+  "-unattended",
+]
+
+[entry]
+start_script = "Start_Satisfactory.bat"
+session_name = "{name}"
+query_port = true
+
+[ui]
+fields = []

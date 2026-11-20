@@ -10,6 +10,7 @@ publish.workspace = true
 [dependencies]
 gp-core.workspace = true
 gp-auth.workspace = true
+gp-store.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

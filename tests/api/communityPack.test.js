@@ -6,8 +6,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import AdmZip from "adm-zip";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ROOT, freePort, serverEntry, sleep, startInstance } from "../helpers/instance.js";
 
 // The mod pack on the community address: a link with a secret token that a player can open without signing in. Every failed link
 // must look the same, nothing about the server may leak, and the token must never reach the activity log. Only the admin turns it on.
@@ -18,7 +17,9 @@ process.env.TMPDIR = tmp;
 process.env.TMP = tmp;
 process.env.TEMP = tmp;
 
-const PUBLIC = "pack-share-test.example.com";
+// The public name the stand-in tunnel (tests/helpers/fakeCloudflared.js) gives out.
+const PUBLIC = "fake-test-name.trycloudflare.com";
+const FAKE = path.join(ROOT, "tests", "helpers", "fakeCloudflared.js");
 const RCON = "rcon-sentinel-7731";
 const SERVER = "Zq Server";
 const enc = encodeURIComponent;
@@ -30,9 +31,16 @@ const NOT_FOUND = JSON.stringify({ error: "Not found." });
 let addresses = 0;
 const freshAddress = () => `198.51.100.${(addresses += 1) % 250}`;
 
+// The mod lock is one file per server in the data folder, named by a hash of the server's name (what the panel writes).
+function addLock(dataDir, serverName, entry) {
+	const file = path.join(dataDir, "modlocks", `${crypto.createHash("sha256").update(String(serverName)).digest("hex").slice(0, 24)}.json`);
+	const mods = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).mods : [];
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	fs.writeFileSync(file, JSON.stringify({ schema: 1, mods: [...mods.filter((m) => m.id !== entry.id), { dependencyOf: [], installedAt: new Date().toISOString(), ...entry }] }));
+}
+
 describe("the mod pack on the community address", () => {
 	let panel;
-	let listener;
 	let port;
 	let api;
 	let dirs;
@@ -79,7 +87,9 @@ describe("the mod pack on the community address", () => {
 	};
 
 	before(async () => {
-		panel = await startInProcess({
+		port = await freePort();
+		panel = await startInstance({
+			env: { GHP_CLOUDFLARED_EXE: process.execPath, GHP_CLOUDFLARED_PREARGS: JSON.stringify([FAKE]) },
 			prepare: (folder) => {
 				dirs = {
 					mc: path.join(folder, "world", "mc"),
@@ -105,16 +115,21 @@ describe("the mod pack on the community address", () => {
 		modCookie = await api.cookieFor({ username: "mod-share", password: "ModShare!12345" });
 
 		// The lock records Cool.jar as a mod the players use, and Server.jar as one only the server runs.
-		const lock = await import("../../src/server/services/modLock.js");
 		const sha = (text) => crypto.createHash("sha256").update(text).digest("hex");
-		await lock.add(SERVER, { id: "github:acme/cool", source: "github", ref: "acme/cool", version: "v1.0.0", side: "both", names: ["Cool.jar"], files: [{ path: "Cool.jar", sha256: sha("cool mod bytes") }] });
-		await lock.add(SERVER, { id: "github:acme/serveronly", source: "github", ref: "acme/serveronly", version: "v1.0.0", side: "server", names: ["Server.jar"], files: [{ path: "Server.jar", sha256: sha("server only bytes") }] });
+		addLock(panel.dir, SERVER, { id: "github:acme/cool", source: "github", ref: "acme/cool", version: "v1.0.0", side: "both", names: ["Cool.jar"], files: [{ path: "Cool.jar", sha256: sha("cool mod bytes") }] });
+		addLock(panel.dir, SERVER, { id: "github:acme/serveronly", source: "github", ref: "acme/serveronly", version: "v1.0.0", side: "server", names: ["Server.jar"], files: [{ path: "Server.jar", sha256: sha("server only bytes") }] });
 
-		listener = await import("../../src/server/services/communityListener.js");
-		port = await listener.startListener({ port: 0, hostRule: () => ({ exact: PUBLIC }) });
+		// The community address: the small server the tunnel publishes. It is off until the owner turns it on.
+		assert.equal((await api.put("/api/community", { port })).status, 200);
+		const on = await api.post("/api/community/enable");
+		assert.equal(on.status, 200, JSON.stringify(on.json));
+		for (let i = 0; i < 40; i += 1) {
+			const status = (await api.get("/api/community")).json;
+			if (status.tunnel.status === "connected" && status.publicUrl) break;
+			await sleep(250);
+		}
 	});
 	after(async () => {
-		await listener.stopListener();
 		await panel.stop();
 		fs.rmSync(tmp, { recursive: true, force: true });
 	});
@@ -298,7 +313,9 @@ describe("the mod pack on the community address", () => {
 		const r = await raw("GET", `/api/pack/${oldToken}/manifest.json`);
 		assert.equal(r.status, 404);
 		assert.equal(r.text, NOT_FOUND);
-		const shares = await import("../../src/server/services/packShare.js");
-		assert.deepEqual(await shares.shareStatus("Gone Soon"), { enabled: false, token: null, createdAt: null });
+		// The share is kept in state/pack-shares.json, under a hash of the server's name: after the removal there is no entry for it.
+		const sharesFile = path.join(panel.dir, "state", "pack-shares.json");
+		const shares = fs.existsSync(sharesFile) ? (JSON.parse(fs.readFileSync(sharesFile, "utf8")).shares ?? {}) : {};
+		assert.equal(shares[crypto.createHash("sha256").update("Gone Soon").digest("hex").slice(0, 24)], undefined);
 	});
 });

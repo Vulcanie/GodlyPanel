@@ -137,7 +137,11 @@ pub fn list_backups(server_dir: &Path) -> Vec<Backup> {
             bytes_after: number(map, "bytesAfter"),
         });
     }
-    out.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+    out.sort_by(|a, b| {
+        b.created_at
+            .cmp(&a.created_at)
+            .then_with(|| b.id.cmp(&a.id))
+    });
     out
 }
 

@@ -1,11 +1,10 @@
 name: Release
 
-# Builds the portable Windows zip and attaches it to a GitHub Release.
-# Run it by pushing a version tag:   git tag v0.1.0 && git push origin v0.1.0
-# or by hand from the Actions tab.
+# Builds the Windows zip and installer and the Linux packages, signs the update manifest and attaches everything to a GitHub Release.
+# Run it by pushing a version tag:   git tag v1.0.0 && git push origin v1.0.0
+# or by hand from the Actions tab (then nothing is published; the files stay as artifacts for a week).
 #
-# Three jobs: the tests (four machines at once) and the build run side by side, and the
-# zip is only published once both have passed.
+# The tests and the packages are built side by side; nothing is published until both have passed.
 on:
   push:
     tags: ["v*"]
@@ -17,103 +16,55 @@ permissions:
 jobs:
   tests:
     uses: ./.github/workflows/test.yml
-    with:
-      # The browser tests ran when this commit was pushed to main; running them again would only hold the release up.
-      ui: "false"
 
-  package:
-    runs-on: windows-latest
+  packages:
+    # The same build the shell workflow smoke-tests on clean machines (Windows 11, Ubuntu 22.04/24.04, Debian 12).
+    uses: ./.github/workflows/shell.yml
+
+  publish:
+    needs: [tests, packages]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
+      # For the manifest scripts and package.json's version.
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            ui/package-lock.json
-
-      - run: npm run setup
-
-      - name: Build the interface and package the app
-        run: npm run package
-
-      # The small app-only update the in-app updater downloads when Electron hasn't changed (see docs/UPDATING.md).
-      - name: Build the in-app update
-        run: node scripts/make-update-payload.mjs
-
-      # Handed to the next job (and, when signing is set up, to SignPath).
-      - name: Keep the zip
-        id: upload
-        uses: actions/upload-artifact@v4
-        with:
-          name: GodlyPanel-unsigned
-          path: |
-            dist/GodlyPanel-*-win.zip
-            dist/GodlyPanel-*-app.zip
-            dist/update-info.json
-          retention-days: 7
-
-  publish:
-    needs: [tests, package]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      # For scripts/release-manifest.mjs, which writes the update manifest below.
-      - uses: actions/checkout@v5
 
       - uses: actions/download-artifact@v4
         with:
-          name: GodlyPanel-unsigned
+          pattern: shell-*
           path: dist
+          merge-multiple: true
 
-      # Code signing (see docs/CODE_SIGNING.md). Only runs once the SignPath settings exist in the
-      # repository; until then the zip is released unsigned, exactly as before.
-      - name: Sign it with SignPath
-        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-        uses: signpath/github-action-submit-signing-request@v1
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: godlypanel
-          signing-policy-slug: release-signing
-          github-artifact-id: ${{ needs.package.outputs.artifact-id }}
-          wait-for-completion: true
-          output-artifact-directory: signed
-
-      - name: Use the signed zip
-        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
-        run: |
-          rm -f dist/GodlyPanel-*-win.zip
-          cp signed/*.zip dist/
-
-      # What the in-app updater reads first: both downloads, their sizes and checksums, and the Electron version. Made
-      # here, from the final zips, so the checksums are of exactly what is attached.
+      # What the in-app updater reads first: the whole package, its size and checksum. Made here, from the final zip,
+      # so the checksum is of exactly what is attached.
       - name: Write the update manifest
         run: node scripts/release-manifest.mjs dist
 
       # The installed app only installs an update whose manifest is signed with the key whose public half is built into it
-      # (src/shared/updateKey.js). The private half is the repository secret UPDATE_SIGNING_KEY (see scripts/make-update-key.mjs).
-      # With no secret this step fails and nothing is published: a release the app would refuse is no use to anyone.
+      # (scripts/lib/updateKey.mjs, rust/crates/gp-update/src/manifest.rs). The private half is the repository secret
+      # UPDATE_SIGNING_KEY (see scripts/make-update-key.mjs). With no secret this step fails and nothing is published:
+      # a release the app would refuse is no use to anyone.
       - name: Sign the update manifest
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: node scripts/sign-update.mjs dist
 
-      - name: Attach the zips to the release
+      - name: Attach the files to the release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/GodlyPanel-*-win.zip
-            dist/GodlyPanel-*-app.zip
+            dist/*-setup.exe
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+            dist/godlypanel-*-linux-*.tar.gz
             dist/update-manifest.json
             dist/update-manifest.json.sig
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
-
-      # A manual run has no tag to release to: the zip stays as the artifact above for a week.

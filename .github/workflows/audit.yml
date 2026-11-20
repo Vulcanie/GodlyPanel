@@ -28,3 +28,15 @@ jobs:
       # Fails on a high or critical advisory in what ships, except the ones in .github/audit-allowlist.json (each with a reason and an
       # expiry date, so it is looked at again). See scripts/audit-prod.mjs.
       - run: node scripts/audit-prod.mjs
+
+  # The Rust side (S9, ADR-008): known advisories against rust/Cargo.lock. cargo-deny also runs on every change in rust.yml;
+  # this one repeats weekly because a new advisory can appear against a lock file that has not changed.
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: rust/Cargo.toml
+          command: check advisories

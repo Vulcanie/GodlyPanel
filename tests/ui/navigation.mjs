@@ -1,6 +1,7 @@
 // Drives every page-to-page move in the real UI, in a real browser, against a
 // throwaway data directory. Not part of `npm test` (it needs a Chromium);
 // run it with `node tests/ui/navigation.mjs`. Set GP_CHROME to a chrome.exe.
+import { spawnPanel } from "./_panel.mjs";
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -20,7 +21,7 @@ fs.writeFileSync(path.join(root, "servers.json"), JSON.stringify({ schemaVersion
 ] }));
 fs.writeFileSync(path.join(root, "config.json"), JSON.stringify({ http: { port: PORT, bindAll: false }, polling: { serversMs: 3000, enableServerStats: false } }));
 
-const api = spawn(process.execPath, [path.join(repo, "src/server/index.js")], { env: { ...process.env, ELECTRON_RUN_AS_NODE: "", GHP_DATA_DIR: root, GHP_PORT: String(PORT), GHP_RESOURCE_ROOT: path.join(repo, "resources") }, stdio: "ignore" });
+const api = spawnPanel({ root, port: PORT, env: {  } });
 const B = `http://127.0.0.1:${PORT}`;
 for (let i = 0; i < 60; i++) { try { if ((await fetch(B + "/api/setup/status")).ok) break; } catch {} await new Promise((r) => setTimeout(r, 250)); }
 const post = (p, b) => fetch(B + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });

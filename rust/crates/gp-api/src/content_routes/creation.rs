@@ -1,10 +1,9 @@
 //! Server creation and settings writes (S5 wave 9), answered by the daemon when it owns content (ADR-013).
 //!
-//! Ported here:
-//! - `POST /api/servers` for a game that has a pack, when the form sends every port. The job runs in the daemon and its id
-//!   starts with `rs_`. Anything else (a game without a pack, or a form without its ports, which Node suggests) is forwarded
-//!   to Node unchanged.
-//! - `GET /api/servers/create/{jobId}` for an `rs_` job. Other ids are forwarded.
+//! Ported here (the job polling route moved to the panel owner, `panel::jobs::creation`):
+//! - `POST /api/servers` for a game that has a pack. A port the form leaves out takes the first free one (`suggest`, Node's
+//!   `suggestParams`). The job runs in the daemon and its id starts with `rs_`. Anything else (a game without a pack) is
+//!   forwarded to Node unchanged.
 //! - `POST /api/servers/create/{jobId}/cancel` (new, not in Node): stops a running `rs_` job. Other ids are forwarded.
 //! - `POST /api/server/{serverName}/auto-update` (Node's `routes/api.js`).
 //!
@@ -15,6 +14,7 @@
 pub mod internal;
 mod loopback;
 pub mod services;
+pub mod suggest;
 
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
@@ -48,6 +48,15 @@ use crate::routes::{
 const BODY_LIMIT: usize = 100 * 1024;
 /// The prefix of the job ids this daemon makes. Node's job ids never start with it.
 const JOB_PREFIX: &str = "rs_";
+
+/// The prefix on job ids: only when Node still owns part of the panel, so the proxy can tell whose job an id is.
+pub(crate) fn job_prefix() -> &'static str {
+    if std::env::var("GP_PANEL_OWNER").as_deref() != Ok("node") {
+        ""
+    } else {
+        JOB_PREFIX
+    }
+}
 /// Where Node listens when `GP_UPSTREAM` is not set (the same default godlyd uses).
 const DEFAULT_UPSTREAM: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8766);
 /// The route as Node's audit trail names it.
@@ -80,7 +89,10 @@ pub fn routes_with(host: Arc<ContentHost>, upstream: SocketAddr, packs: Packs) -
     let proxy_state =
         ProxyState::with_identity(upstream, &host.state.secrets.proxy_key.to_string());
     let _ = services::services(&host);
-    let manager = CreationManager::new(creation_config(&host.dirs), deps(&host));
+    let manager = host
+        .creation
+        .get_or_init(|| CreationManager::new(creation_config(&host.dirs), deps(&host)))
+        .clone();
     let state = Arc::new(Creation {
         host,
         upstream: proxy_state,
@@ -89,7 +101,6 @@ pub fn routes_with(host: Arc<ContentHost>, upstream: SocketAddr, packs: Packs) -
     });
     Router::new()
         .route("/api/servers", any(servers))
-        .route("/api/servers/create/{jobId}", any(job))
         .route("/api/servers/create/{jobId}/cancel", any(cancel))
         .route("/api/server/{serverName}/auto-update", any(auto_update))
         .route(
@@ -110,7 +121,7 @@ fn upstream_from_env() -> SocketAddr {
 
 /// The packs the daemon creates from: every shipped pack that runs on this platform. A pack folder that does not load
 /// leaves none, so every creation goes to Node, which still works.
-fn load_packs() -> Packs {
+pub(crate) fn load_packs() -> Packs {
     let dir = std::env::var("GP_GAMES_DIR")
         .ok()
         .filter(|v| !v.trim().is_empty())
@@ -127,7 +138,16 @@ fn load_packs() -> Packs {
 }
 
 /// Where the creation manager keeps its folders, from `config.json` (the same keys Node reads), with Node's defaults.
-fn creation_config(dirs: &DataDirs) -> CreationConfig {
+pub(crate) fn creation_config(dirs: &DataDirs) -> CreationConfig {
+    let mut config = read_creation_config(dirs);
+    let again = dirs.clone();
+    config.refresh = Some(gp_install::creation::ConfigSource(Arc::new(move || {
+        read_creation_config(&again)
+    })));
+    config
+}
+
+fn read_creation_config(dirs: &DataDirs) -> CreationConfig {
     let raw = std::fs::read_to_string(dirs.config_path())
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
@@ -151,13 +171,25 @@ fn creation_config(dirs: &DataDirs) -> CreationConfig {
         .unwrap_or_default();
     let config = Config::load(&dirs.config_path()).unwrap_or_default();
     let env_port = std::env::var("GHP_PORT").ok();
+    let configured = text("/paths/serversRoot");
+    let servers_root = configured
+        .clone()
+        .unwrap_or_else(|| dirs.data_dir.join("servers"));
+    // The default folder is made when it is first needed, as Node did at boot; a folder the person chose is never made.
+    if configured.is_none() {
+        let _ = std::fs::create_dir_all(&servers_root);
+    }
     CreationConfig {
-        servers_root: text("/paths/serversRoot").unwrap_or_else(|| dirs.data_dir.join("servers")),
+        servers_root,
         jobs_dir: dirs.data_dir.join("jobs").join("creation"),
         steamcmd_managed: steamcmd::managed_exe(&dirs.data_dir),
         steamcmd_recorded: text("/paths/steamCmdPath"),
         panel_port: config.effective_port(env_port.as_deref()),
         reserved_ports: reserved,
+        port_owners: Some(gp_install::creation::PortOwners(Arc::new(|servers| {
+            crate::panel::players::ports::port_owners(servers)
+        }))),
+        refresh: None,
     }
 }
 
@@ -165,9 +197,12 @@ fn creation_config(dirs: &DataDirs) -> CreationConfig {
 fn deps(host: &ContentHost) -> Deps {
     Deps {
         store: host.servers.clone(),
-        steam: Arc::new(SteamCmdRunner::new(
+        steam: Arc::new(SteamCmdRunner::live(
             steamcmd::managed_exe(&host.dirs.data_dir),
-            creation_config(&host.dirs).steamcmd_recorded,
+            {
+                let dirs = host.dirs.clone();
+                Arc::new(move || creation_config(&dirs).steamcmd_recorded)
+            },
         )),
         downloader: Arc::new(NetDownloader::new()),
         signature: Arc::new(PowerShellSignature),
@@ -229,14 +264,24 @@ async fn servers(State(st): State<Arc<Creation>>, caller: Caller, req: Request) 
     let Some((_, pack)) = pack else {
         return forward_bytes(&st.upstream, parts, bytes).await;
     };
-    let ports_given = plan_ports(&pack)
-        .iter()
-        .all(|key| fields.get(key).is_some_and(|v| !v.is_null()));
-    if !ports_given {
-        return forward_bytes(&st.upstream, parts, bytes).await;
-    }
     let mut params = fields.clone();
     params.remove("templateId");
+    // Node's createServer: a port the form leaves out (or sends blank or zero) takes the first free one.
+    let keys = plan_ports(&pack);
+    if keys.iter().any(|key| !suggest::is_given(params.get(key))) {
+        let template_id = fields
+            .get("templateId")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let template = suggest::template_of_pack(template_id, &pack);
+        match suggest::suggest(&st.host, &template).await {
+            Ok(found) => suggest::fill_ports(&mut params, &keys, &found.ports),
+            Err(message) => return error_response(400, &message, None),
+        }
+    }
+    if let Some(session) = suggest::auto_session(&pack, &st.host, &params) {
+        params.insert("sessionName".into(), Value::from(session));
+    }
     let res = create(&st, &pack, params).await;
     let name = fields
         .get("name")
@@ -244,6 +289,16 @@ async fn servers(State(st): State<Arc<Creation>>, caller: Caller, req: Request) 
         .unwrap_or_default();
     let what = format!("created a server{}", named(name));
     finish_admin(&st.host.state, &caller, "POST", "/servers", &what, res)
+}
+
+/// The ids the modpack upload hands out: `modpack-<digits>-<8 lowercase hex>`.
+fn is_modpack_upload_id(id: &str) -> bool {
+    let parts: Vec<&str> = id.split('-').collect();
+    matches!(parts.as_slice(), ["modpack", ms, hex]
+        if !ms.is_empty()
+            && ms.bytes().all(|b| b.is_ascii_digit())
+            && hex.len() == 8
+            && hex.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)))
 }
 
 /// The port keys a pack takes, in the form's own names.
@@ -270,6 +325,16 @@ fn named(name: &str) -> String {
 
 /// The form's values checked the way Node checks them, then the creation handed to the manager.
 async fn create(st: &Creation, pack: &Value, params: Map<String, Value>) -> Response {
+    // An upload id is one the panel handed out (`modpack-<digits>-<8 hex>`), never a path.
+    if let Some(id) = params.get("uploadId") {
+        if !id.as_str().is_some_and(is_modpack_upload_id) {
+            return error_response(
+                400,
+                "That modpack upload isn't valid. Upload the zip again.",
+                None,
+            );
+        }
+    }
     for (key, value) in &params {
         if let Value::String(text) = value {
             if text.contains(['\r', '\n', '\0']) {
@@ -313,7 +378,7 @@ async fn create(st: &Creation, pack: &Value, params: Map<String, Value>) -> Resp
     match st.manager.create(spec, req).await {
         Ok(job) => json_response(
             200,
-            &json!({ "success": true, "jobId": format!("{JOB_PREFIX}{job}") }),
+            &json!({ "success": true, "jobId": format!("{}{job}", job_prefix()) }),
         ),
         Err(err) => creation_error(&err),
     }
@@ -338,34 +403,7 @@ fn creation_error(err: &CreateError) -> Response {
 
 /// The job id without the prefix, when it is one of this daemon's.
 fn own_job(job_id: &str) -> Option<&str> {
-    job_id.strip_prefix(JOB_PREFIX)
-}
-
-/// `GET /api/servers/create/{jobId}`: a job of this daemon, or Node's.
-async fn job(
-    State(st): State<Arc<Creation>>,
-    Path(job_id): Path<String>,
-    caller: Caller,
-    req: Request,
-) -> Response {
-    if req.method() != Method::GET {
-        return forward(&st.upstream, req).await;
-    }
-    let Some(inner) = own_job(&job_id) else {
-        return forward(&st.upstream, req).await;
-    };
-    if let Err(refused) = require_admin(&caller) {
-        return refused;
-    }
-    let Some(snapshot) = st.manager.job(inner) else {
-        return error_response(404, "Unknown job.", None);
-    };
-    let Ok(Value::Object(mut body)) = serde_json::to_value(&snapshot) else {
-        return error_response(500, "The job could not be shown.", None);
-    };
-    body.insert("jobId".into(), Value::from(job_id));
-    body.retain(|_, v| !v.is_null());
-    json_response(200, &Value::Object(body))
+    job_id.strip_prefix(job_prefix())
 }
 
 /// `POST /api/servers/create/{jobId}/cancel`: stops one of this daemon's running jobs.
@@ -782,22 +820,23 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_pack_game_without_its_ports_is_forwarded_for_node_to_suggest_them() {
+    async fn a_pack_game_without_its_ports_gets_free_ones_here() {
         let fx = fixture().await;
+        std::fs::create_dir_all(fx.data.join("servers")).unwrap();
         let app = app(&fx, stub_upstream().await, packs());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
                 "/api/servers",
-                r#"{"templateId":"fakegame","name":"x"}"#,
+                r#"{"templateId":"fakegame","name":"Suggested"}"#,
                 Some(admin()),
             ))
             .await
             .unwrap(),
         )
         .await;
-        assert_eq!(status, StatusCode::OK);
-        assert_eq!(body, "from-node POST");
+        assert_eq!(status, StatusCode::OK, "{body}");
+        assert!(body.contains("rs_suggested-"), "{body}");
     }
 
     #[tokio::test]
@@ -836,47 +875,6 @@ mod tests {
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert!(body.contains("motd"), "{body}");
         assert!(body.contains("can't contain a line break."), "{body}");
-    }
-
-    #[tokio::test]
-    async fn job_polling_answers_own_jobs_and_refuses_anonymous_callers() {
-        let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, packs());
-        let (status, _) = text(
-            app.clone()
-                .oneshot(request("GET", "/api/servers/create/rs_ghost-1", "", None))
-                .await
-                .unwrap(),
-        )
-        .await;
-        assert_eq!(status, StatusCode::UNAUTHORIZED);
-        let (status, body) = text(
-            app.clone()
-                .oneshot(request(
-                    "GET",
-                    "/api/servers/create/rs_ghost-1",
-                    "",
-                    Some(admin()),
-                ))
-                .await
-                .unwrap(),
-        )
-        .await;
-        assert_eq!(status, StatusCode::NOT_FOUND);
-        assert_eq!(body, r#"{"error":"Unknown job."}"#);
-        let (status, body) = text(
-            app.oneshot(request(
-                "GET",
-                "/api/servers/create/plain-1",
-                "",
-                Some(admin()),
-            ))
-            .await
-            .unwrap(),
-        )
-        .await;
-        assert_eq!(status, StatusCode::OK);
-        assert_eq!(body, "from-node GET");
     }
 
     #[tokio::test]

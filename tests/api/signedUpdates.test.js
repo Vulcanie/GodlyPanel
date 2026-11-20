@@ -6,7 +6,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { startInstance, freePort } from "../helpers/instance.js";
-import { generateSigningKey, signManifest } from "../../src/server/util/updateSignature.js";
+import { generateSigningKey, signManifest } from "../helpers/support/updateSignature.js";
 
 // "Update now" runs a program that came off the internet, so the panel only does it for a release whose manifest was signed by
 // the maker's key (the matching public key is built into the app). A stand-in for GitHub serves releases that are signed,

@@ -24,6 +24,12 @@ const DEFAULT_UPSTREAM: &str = "127.0.0.1:8766";
 const SESSION_FLUSH_EVERY: Duration = Duration::from_secs(60);
 const DEFAULT_INTERNAL_PORT: u16 = 8767;
 
+/// Whether the daemon owns an area (`GP_<AREA>_OWNER`). Since S9 it owns every area unless the variable says `node`, which keeps
+/// the area with the old Node app behind the proxy (only until the proxy is removed).
+fn owner_on(name: &str) -> bool {
+    env(name).as_deref() != Some("node")
+}
+
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.trim().is_empty())
 }
@@ -50,7 +56,28 @@ async fn shutdown() {
     let _ = tokio::signal::ctrl_c().await;
 }
 
+/// Whether this process runs as root (Linux: the effective user id is the first number of `Uid:` in /proc/self/status).
+/// Windows and macOS have no such rule here.
+fn running_as_root() -> bool {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| {
+            status
+                .lines()
+                .find_map(|line| line.strip_prefix("Uid:"))
+                .and_then(|ids| ids.split_whitespace().nth(1).map(str::to_string))
+        })
+        .is_some_and(|euid| euid == "0")
+}
+
 async fn run() -> Result<(), String> {
+    // ADR-008: a panel that runs game servers and edits files must not run as root unless the owner says so.
+    if running_as_root()
+        && !std::env::args().any(|a| a == "--allow-root")
+        && env("GHP_ALLOW_ROOT").as_deref() != Some("1")
+    {
+        return Err("godlyd will not run as root (the games it starts would too). Run it as its own user, or pass --allow-root (or set GHP_ALLOW_ROOT=1) if you really mean it.".into());
+    }
     let dirs = DataDirs::from_env();
     let config = Config::load(&dirs.config_path()).map_err(|e| e.to_string())?;
     let port = config.effective_port(env("GHP_PORT").as_deref());
@@ -76,7 +103,7 @@ async fn run() -> Result<(), String> {
     let state = Arc::new(AppState::open(dirs)?);
     let mut app_config = AppConfig::with_policy(upstream, policy, allowed_origins(), ui_dir)
         .with_state(state.clone());
-    let host = if env("GP_PROCESS_OWNER").as_deref() == Some("rust") {
+    let host = if owner_on("GP_PROCESS_OWNER") {
         let host = start_process_host(&state)?;
         app_config = app_config.with_host(host.clone());
         Some(host)
@@ -85,7 +112,7 @@ async fn run() -> Result<(), String> {
     };
     // Content (ADR-013): with GP_CONTENT_OWNER=rust the daemon writes servers.json and serves the content routes; with anything
     // else it does not open the file at all.
-    let content = if env("GP_CONTENT_OWNER").as_deref() == Some("rust") {
+    let content = if owner_on("GP_CONTENT_OWNER") {
         // The mod and update routes take their locks and stops from the process engine, so content needs it too (runbook).
         if host.is_none() {
             return Err("GP_CONTENT_OWNER=rust needs GP_PROCESS_OWNER=rust as well".into());
@@ -109,7 +136,7 @@ async fn run() -> Result<(), String> {
     };
     // Ops (ADR-014): with GP_OPS_OWNER=rust the daemon answers the backup routes and runs the ops timers. It needs the content
     // owner (the servers and their folders) and the process engine (the locks and the stops a backup makes).
-    let ops = if env("GP_OPS_OWNER").as_deref() == Some("rust") {
+    let ops = if owner_on("GP_OPS_OWNER") {
         let (Some(content), Some(process)) = (content.clone(), host.clone()) else {
             return Err(
                 "GP_OPS_OWNER=rust needs GP_CONTENT_OWNER=rust and GP_PROCESS_OWNER=rust as well"
@@ -128,19 +155,24 @@ async fn run() -> Result<(), String> {
     };
     // Integrations (ADR-015): with GP_INTEGRATIONS_OWNER=rust the daemon posts the webhooks, sends the mail, runs the audit feed and the
     // Discord bot. It needs the ops owner (and so the content and process owners).
-    let integrations = if env("GP_INTEGRATIONS_OWNER").as_deref() == Some("rust") {
+    let integrations = if owner_on("GP_INTEGRATIONS_OWNER") {
         let Some(ops) = ops.clone() else {
             return Err("GP_INTEGRATIONS_OWNER=rust needs GP_OPS_OWNER=rust (and so the content and process owners) as well".into());
         };
         let integrations = IntegrationsHost::open(ops)?;
         integrations.spawn_background();
+        // The panel's own events (sign-ins, admin actions) go to the alert channels and the audit webhook as well.
+        let routed = integrations.clone();
+        state
+            .audit
+            .set_sink(Arc::new(move |event| routed.route(event)));
         tracing::info!("the integrations owner is on (GP_INTEGRATIONS_OWNER=rust): godlyd posts the webhooks, sends the mail and runs the Discord bot");
         Some(integrations)
     } else {
         None
     };
     // Panel (ADR-017): with GP_PANEL_OWNER=rust the daemon answers every route and the Node app is not needed at all.
-    if env("GP_PANEL_OWNER").as_deref() == Some("rust") {
+    if owner_on("GP_PANEL_OWNER") {
         let (Some(content), Some(process), Some(ops), Some(integrations)) = (
             content.clone(),
             host.clone(),

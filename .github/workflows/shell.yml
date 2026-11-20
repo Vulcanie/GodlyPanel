@@ -1,9 +1,9 @@
 name: Shell packages
 
-# The Tauri shell and the headless stack (ADR-016, S8). Electron stays the released app until S9; this workflow builds the new packages
-# and smoke-tests them on clean machines. Run by hand, or by a tag that ends in -shell (v0.1.0-shell.1).
+# The Tauri shell and the headless stack (ADR-016, ADR-017): builds the packages and smoke-tests them on clean machines. Run by hand, or by a tag that ends in -shell (v0.1.0-shell.1).
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     tags: ["v*-shell*"]
   pull_request:
@@ -51,7 +51,7 @@ jobs:
           Copy-Item rust/shell/target/release/GodlyPanel.exe $tmp
           Copy-Item dist/stage $tmp/resources -Recurse
           New-Item -ItemType Directory "$tmp/data" | Out-Null; Copy-Item data/portable.txt "$tmp/data/"
-          Compress-Archive -Path "$tmp/*" -DestinationPath "$out/GodlyPanel-$v-tauri-win.zip"
+          Compress-Archive -Path "$tmp/*" -DestinationPath "$out/GodlyPanel-$v-win.zip"
           Copy-Item rust/shell/target/release/bundle/nsis/*.exe $out
       - uses: actions/upload-artifact@v4
         with:
@@ -121,7 +121,7 @@ jobs:
             id godlypanel
             su -s /bin/bash godlypanel -c "
               GHP_DATA_DIR=/var/lib/godlypanel GHP_SECRETS_DIR=/etc/godlypanel GHP_PORT=8765 \
-              nohup /usr/lib/GodlyPanel/bin/godlystack --service --stack node >/tmp/stack.log 2>&1 &
+              nohup /usr/lib/GodlyPanel/bin/godlystack --service >/tmp/stack.log 2>&1 &
               for i in \$(seq 1 40); do curl -fs http://127.0.0.1:8765/api/platform && break; sleep 1; done
               curl -fs http://127.0.0.1:8765/api/platform | grep -q linux
             "
@@ -131,8 +131,8 @@ jobs:
           docker run --rm -v "$PWD/pkg:/pkg" ${{ matrix.image }} bash -euxc '
             apt-get update && apt-get install -y --no-install-recommends ca-certificates curl procps tar gzip
             mkdir /gp && tar -xzf /pkg/godlypanel-*-linux-*.tar.gz -C /gp
-            test -x /gp/godlypanel/bin/godlystack && test -x /gp/godlypanel/node/node
-            /gp/godlypanel/node/node --version
+            test -x /gp/godlypanel/bin/godlystack && test -x /gp/godlypanel/bin/godlyd
+            test ! -e /gp/godlypanel/node
           '
 
   smoke-windows:

@@ -1,6 +1,6 @@
 // The headless Linux package (ADR-016): the staged payload (scripts/stage-app.mjs) plus the systemd units and installers, as
 //   dist/godlypanel-<version>-linux-<arch>.tar.gz   (top folder godlypanel/)
-// Run on Linux, after stage-app.mjs has staged a Linux payload (Linux node, Linux Rust programs): modes and the executable bits
+// Run on Linux, after stage-app.mjs has staged a Linux payload (the Linux Rust programs): modes and the executable bits
 // come from the staged files, so a payload staged on Windows is refused.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -25,7 +25,6 @@ for (const f of ["godlypanel-stack.service", "godlypanel-user.service", "install
 }
 fs.chmodSync(path.join(top, "packaging", "linux", "install-stack.sh"), 0o755);
 for (const f of ["godlyd", "godlystack", "gp-apply-update"]) fs.chmodSync(path.join(top, "bin", f), 0o755);
-fs.chmodSync(path.join(top, "node", "node"), 0o755);
 
 const out = path.join(root, "dist", `godlypanel-${manifest.version}-linux-${manifest.arch}.tar.gz`);
 fs.mkdirSync(path.dirname(out), { recursive: true });

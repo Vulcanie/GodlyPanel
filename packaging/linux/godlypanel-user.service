@@ -5,7 +5,7 @@ After=network-online.target
 [Service]
 Type=simple
 # Paths come from the XDG folders (~/.local/share/godlypanel, ~/.config/godlypanel); no --service.
-ExecStart=%h/.local/share/godlypanel/bin/godlystack --stack node
+ExecStart=%h/.local/share/godlypanel/bin/godlystack
 KillMode=process
 TimeoutStopSec=30
 Restart=on-failure

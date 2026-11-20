@@ -14,7 +14,7 @@ pub struct BundleError {
 }
 
 impl BundleError {
-    pub(crate) fn new(code: &'static str, status: u16, message: impl Into<String>) -> Self {
+    pub fn new(code: &'static str, status: u16, message: impl Into<String>) -> Self {
         Self {
             code,
             status,
@@ -23,7 +23,7 @@ impl BundleError {
     }
 
     /// A refusal with the default status of 400.
-    pub(crate) fn bad(code: &'static str, message: impl Into<String>) -> Self {
+    pub fn bad(code: &'static str, message: impl Into<String>) -> Self {
         Self::new(code, 400, message)
     }
 

@@ -286,8 +286,9 @@ image or a colour in Settings → Appearance.
 
 ## Install
 
-**Requirements:** Windows 10 or 11 (64-bit). That's all: the zip includes everything
-else, and it uses the PowerShell that ships with Windows.
+**Requirements:** Windows 10 or 11 (64-bit), or Linux (Ubuntu 22.04/24.04, Debian 12, x86_64: see
+[Installing on Linux](docs/linux-install.md)). That's all: the zip includes everything
+else (no Node.js, no runtime to install first).
 
 1. Download the latest `GodlyPanel-…-win.zip` from the
    [Releases](https://github.com/Vulcanie/GodlyPanel/releases) page (releases are all marked
@@ -416,11 +417,9 @@ start script), so only give admin to people you'd let use your computer.
 
 Honest list, roughly by how likely you are to hit them:
 
-- **Windows only, and mostly tried on one PC.** Day-to-day use and the real-game tests
-  have run on the developer's own Windows 11 machine. A clean-machine test (unzip, first
-  run, a real Conan install, backup, restore, crash recovery) passes on a fresh Windows
-  machine in GitHub Actions, but that is still one kind of setup. Reports from other
-  PCs are very welcome.
+- **Mostly tried on one PC.** Day-to-day use and the real-game tests have run on the developer's own Windows 11
+  machine. Linux (Ubuntu 22.04/24.04, Debian 12, x86_64) is new in 1.0 and has been smoke-tested on clean
+  machines in GitHub Actions, but not lived in yet. Reports from other setups are very welcome.
 - **Only the first 17 games are fully proven.** The other 76 were built from sourced research and
   checked in part against real installs (some not at all yet; see
   [Game support](docs/GAME_SUPPORT.md)). Expect to find settings or ports that a real server
@@ -460,53 +459,55 @@ Honest list, roughly by how likely you are to hit them:
 
 ## Development
 
-You need Windows 10/11 (to run the app) and [Node.js](https://nodejs.org/) 22 or newer. The test suite also runs
-on Linux and macOS; see [CONTRIBUTING.md](CONTRIBUTING.md).
+You need the [Rust toolchain](https://rustup.rs/) (the version is pinned in `rust/rust-toolchain.toml`) and
+[Node.js](https://nodejs.org/) 22 or newer (it builds the interface and runs the test suite; the panel itself does not use it).
+Windows 10/11 and Linux (Ubuntu 22.04/24.04, Debian 12) both work; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```powershell
 git clone https://github.com/Vulcanie/GodlyPanel.git
 cd GodlyPanel
-npm run setup        # installs dependencies for the app and the interface
-npm run dev          # builds the interface and opens the app
+npm run setup        # installs the dependencies of the interface and of the test suite
+npm run dev          # builds the interface and starts the panel (cargo run -p godlyd), data in ./data-dev
 ```
 
 To work on the interface with hot reload, start the panel (`npm run dev`, or the
-packaged app) and run `npm run dev:ui`; it proxies API calls to port 8765.
+installed app) and run `npm run dev:ui`; it proxies API calls to port 8765.
 
 ```powershell
-npm run package      # produces dist\GodlyPanel-<version>-win.zip
-npm run build:guides # rewrites the generated guides in docs/ from the interface's help text
-node scripts/i18n-check.mjs   # checks every translation against English
+cd rust; cargo build --workspace   # the programs: godlyd, godlyctl, the shell
+npm run build:guides               # rewrites the generated guides in docs/ from the interface's help text
+node scripts/i18n-check.mjs        # checks every translation against English
 ```
+
+Packages are built by the `Shell packages` workflow (Windows installer and zip; Linux `.deb`, `.rpm`, AppImage and tarball).
+The design decisions and the history of the Rust rewrite are in [docs/rust-vault/](docs/rust-vault/).
 
 ### How it fits together
 
 ```
-  GodlyPanel.exe  (Electron shell: window, tray, supervisor)
-        │  forks, restarts on crash, asks it to shut down over IPC
+  GodlyPanel.exe  (Tauri shell: window, tray, close-to-tray; starts and supervises godlyd)
+        │  restarts it on a crash, hands it verified updates
         ▼
-  API process     src/server/  (Express; serves the interface AND the API)
+  godlyd          rust/crates/godlyd  (serves the interface AND the API on one port)
         │  same origin → no CORS, cookie sessions work, even for live updates (SSE)
-        ├── polling    RCON / query / process checks → live status
-        ├── services   creation, updates, windows, storage, artwork, Discord, …
+        ├── status     RCON / query / process checks → live status
+        ├── engine     creation, installs, backups, schedules, mods, Discord, webhooks, mail, updates
         └── data/      JSON files, written atomically
-  Interface       ui/  (React + MUI, built once and served by the API)
+  Interface       ui/  (React + MUI, built once and served by godlyd)
 ```
 
 - **The window is only a browser pointed at the panel's own web server.** That's what
   lets other people on the network use the same interface, and it means there's no
-  separate hosted site or API to run.
+  separate hosted site or API to run. A server with no screen runs `godlyd` (or `godlystack`) alone.
 - **Game servers are launched as independent processes,** so they survive the panel
   quitting or restarting.
-- **One module per game.** `src/server/data/games/<id>.js` describes a game's install layout,
-  ports, launch line, backup folders, log files and mods; `src/server/data/gameTemplates.js` holds
-  the first seventeen and loads the rest. What the interface shows for the same game (its settings,
-  launch arguments and wording) is in `ui/src/catalog/games/<id>.js`. Features such as backups,
-  mods, the file manager and moving a server are generic services driven by that data, so a new game
-  gets them by filling in data rather than by new code. `docs/research/games/` holds the sourced
-  notes each game was built from.
-- **Mods come from pluggable sources** (`src/server/services/modSources/`: Modrinth, CurseForge, GitHub,
-  Thunderstore, Steam Workshop, direct links), all behind one download guard and one lock file per server.
+- **One data file per game.** `games/<id>.toml` describes a game's install layout, ports, launch line, backup
+  folders, log files and mods (schema in `docs/rust-vault/`); `gp-games` reads them. What the interface shows for the
+  same game (its settings, launch arguments and wording) is in `ui/src/catalog/games/<id>.js`. Features such as
+  backups, mods, the file manager and moving a server are generic and driven by that data, so a new game
+  gets them by writing a file rather than code. `docs/research/games/` holds the sourced notes each game was built from.
+- **Mods come from pluggable sources** (Modrinth, CurseForge, GitHub, Thunderstore, Steam Workshop, direct links),
+  all behind one download guard and one lock file per server.
 - **The interface speaks through `t()`** (`ui/src/i18n`, words in `ui/src/locales/`), and its help
   text (`ui/src/help`) is also what the guides in `docs/` are generated from.
 - Data lives in plain JSON with atomic writes and a serialized write queue, chosen over
@@ -515,58 +516,37 @@ node scripts/i18n-check.mjs   # checks every translation against English
 ### Tests
 
 ```powershell
-npm test               # unit + API tests: several minutes (they start real stand-in game processes)
-npm --prefix ui test   # the interface's own tests (vitest): a few seconds
-npm run test:desktop   # real processes and windows: about 2 minutes
-npm run test:all       # unit, API and desktop
-node tests/ui/navigation.mjs   # drives the interface in a real browser (needs a Chromium)
-node tests/ui/workspace.mjs    # every server tab, as an administrator and as a moderator
+cd rust; cargo test --workspace                       # the Rust unit and integration tests
+cd rust; cargo build -p godlyd                        # the program the API tests run against
+npm test                                              # API tests: several minutes (they start real stand-in game processes)
+npm --prefix ui test                                  # the interface's own tests (vitest): a few seconds
+node tests/ui/navigation.mjs                          # drives the interface in a real browser (needs a Chromium)
+node tests/ui/workspace.mjs                           # every server tab, as an administrator and as a moderator
 ```
 
-- **Unit and API tests** (over 3,000, including one file of checks per game, split into four parts in CI so a release isn't held up)
-  run the real API against a throwaway folder, so they check what a user actually gets. They
-  cover accounts and sessions, roles, the network filter, polling, file access, uploads,
-  first-run setup, the launch-script reader, and port rules. Two ways, in `tests/api/`:
-  - **In-process** (`startInProcess()` in `tests/helpers/inprocess.js`): the real routes,
-    middleware and stores run inside the test, driven with [supertest](https://github.com/ladjs/supertest)
-    (the Express counterpart of Spring's MockMvc). Fast, no child process to leak, failures
-    are ordinary stack traces, and outgoing HTTP can be mocked with undici's `MockAgent`
-    (see `panelUpdateTrust.test.js`). Use it for anything that is about routes, accounts,
-    settings and logic. One panel per file, and don't import `src/server` modules at the top
-    of such a file (the helper refuses if you do).
-  - **Real process** (`startInstance()`): the panel is started as a separate process on a
-    random port. Use it when the thing under test is the process itself: starting and
-    killing games, crash recovery, the desktop shell. Many use **a stand-in game**: a
-    renamed copy of node.exe that answers RCON (with Conan Exiles' quirk), keeps a world
-    file and a log, and can be told to crash. That lets the tests start it, stop it, back it
-    up, restore it, kill it and watch it restart, run schedules against it, clone it, and
-    read its logs and players, all for real.
-
-  They run on Linux in CI on every push (with small stand-ins for the Windows tools the panel calls),
-  and the ones that need the real tools run on Windows.
+- **Rust tests** sit beside the code (`#[cfg(test)]`) and in each crate's `tests/`: protocol readers against hostile
+  servers, the game-pack engine and its golden files, the installer, backups, the process engine, updates.
+- **API tests** (`tests/api/`, about 100 files) start the real `godlyd` as a separate process on a random port with a
+  throwaway data folder (`startInstance()` in `tests/helpers/instance.js`), so they check what a user actually gets. They
+  cover accounts and sessions, roles, the network filter, polling, file access, uploads, first-run setup, backups, schedules, and
+  port rules. Many use **a stand-in game**: a renamed copy of node.exe that answers RCON (with Conan Exiles' quirk), keeps a
+  world file and a log, and can be told to crash. That lets the tests start it, stop it, back it up, restore it, kill it and
+  watch it restart, run schedules against it, clone it, and read its logs and players, all for real. Set `GP_GODLYD` to use a
+  daemon other than `rust/target/debug/godlyd`. They run on Linux in CI on every push (with small stand-ins for the Windows
+  tools), and the ones that need the real tools run on Windows.
 - **Interface tests** (`ui/src/**/*.test.js`, over 1,500, using vitest) cover the interface's logic, the
   translations and the generated guides, and **browser tests** (`tests/ui/`) drive the built interface
-  in a real Chromium.
+  in a real Chromium against `godlyd`.
 - **Property tests** (`tests/unit/properties.*.test.js`, using
   [fast-check](https://fast-check.dev)) state a rule that must hold for *every* input of
   some shape and check it on hundreds of generated ones, instead of a few hand-picked
-  examples. They cover the code that reads text other people wrote: path containment,
-  zip-slip detection, launch lines and the start-script reader, command quoting, release
-  versions and notes, passwords, secret redaction in logs, image headers, line diffs, and
-  schedules. When one fails, fast-check shrinks the input to the smallest that still fails
+  examples. When one fails, fast-check shrinks the input to the smallest that still fails
   and prints the seed. In `npm test` the seed is fixed (so a run is always the same). To go
   looking for bugs, let it roam:
   `$env:FC_SEED = "random"; $env:FC_RUNS = "20000"; node --test tests/unit/properties.*.test.js`.
-- **Desktop tests** exercise the window modes against stand-in programs and real
-  windows, so they need an interactive Windows session and run locally. They only ever
-  start and stop programs they created themselves.
 - **Real-game tests** (`tests/real/`) install an actual game server into a separate test
-  folder, one game at a time, and run the operations features against it (`conformance.mjs`:
-  install, start, backup, stop, restore, crash recovery, a port change, a clone), plus a Steam
-  Workshop mod for Conan Exiles. They are run by hand and never touch anything outside their test folder.
-- **A clean-machine test** runs on a fresh Windows machine in GitHub Actions: unzip, first
-  run, a real Conan install, start, backup, restore, crash recovery, the start-with-Windows
-  login entry, a port change, stop and delete.
+  folder, one game at a time, and run the operations features against it. They are run by hand and never touch anything
+  outside their test folder.
 
 Where a bug can be reproduced without a real game server, it gets a test. Some fixes (the ones that only show up against a real game install) don't have one yet, and turning more of them into tests is ongoing work. See [CONTRIBUTING.md](CONTRIBUTING.md).
 

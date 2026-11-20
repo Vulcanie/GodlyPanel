@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { serverEntry, sleep, tempDir , startInstance } from "../helpers/instance.js";
-import { flagValue } from "../../src/server/util/launchOptions.js";
+import { flagValue } from "../helpers/support/launchOptions.js";
 
 // Valheim and 7 Days to Die keep their worlds in the signed-in user's profile unless
 // the start script says otherwise, shared with every other such server on the PC. A

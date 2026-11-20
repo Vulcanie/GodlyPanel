@@ -24,33 +24,27 @@ These scripts in turn download and run
 [ServerStarterJar](https://github.com/Griefed/ServerStarterJar) and
 [Jabba](https://github.com/Jabba-Team/jabba) at run time.
 
-### Electron and Chromium (release zip only)
+### The desktop window (Tauri and the system web view)
 
-The release zip contains [Electron](https://www.electronjs.org/) (MIT) and, inside
-it, Chromium and its many components under their own licences. Their notices ship
-in the zip as `LICENSE.electron.txt` and `LICENSES.chromium.html`. Do not remove
-them if you redistribute the zip.
+The desktop app is built with [Tauri](https://tauri.app/) (MIT or Apache-2.0). It does not ship a browser: it shows the panel
+in the web view the system already has (Microsoft's WebView2 runtime on Windows, WebKitGTK on Linux), which stays under its own licence.
 
-### npm packages
+### Rust crates
 
-Runtime dependencies are all under permissive licences. Their licence texts are
-in each package's folder under `node_modules` and are bundled into the release.
+The programs (`godlyd`, `godlyctl`, the shell) are written in Rust and link crates from crates.io. CI checks every build with
+`cargo deny` (`rust/deny.toml`): only permissive licences are allowed (MIT, Apache-2.0, BSD-2/3-Clause, ISC, Unicode-3.0, Zlib,
+CC0-1.0), and only the crates.io registry is accepted as a source. The exact set and versions are in `rust/Cargo.lock`.
+
+### Interface packages (npm)
+
+The interface is built from the packages below, all under permissive licences. The built interface (`ui/build`) is what ships;
+no Node.js is shipped. The exact set and versions are in `ui/package-lock.json`.
 
 | Package | Purpose | Licence |
 |---|---|---|
-| express | web server | MIT |
-| multer | file uploads | MIT |
-| bcryptjs | password hashing | MIT |
-| jsonwebtoken | session tokens | MIT |
-| rcon-client | RCON for most games | MIT |
-| gamedig | querying servers | MIT |
-| adm-zip | reading modpack zips | MIT |
-| nodemailer | sending email notifications (only if you set them up) | MIT |
 | react, react-dom | interface | MIT |
 | @mui/material, @mui/icons-material | interface | MIT |
 | @emotion/react, @emotion/styled | interface styling | MIT |
-
-The exact set and versions are in `package-lock.json` and `ui/package-lock.json`.
 
 ## Downloaded at run time, not shipped
 

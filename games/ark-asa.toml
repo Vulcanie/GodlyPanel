@@ -1,0 +1,157 @@
+# Gaps (not expressible in pack schema v1; the JS template still does these):
+#  - asaConfigSync: each map's own GameUserSettings.ini / Game.ini is copied from GodlyPanelConfigs/<slug>/ into
+#    ShooterGame/Saved/Config/WindowsServer when that server starts. No sync or per-map config_paths syntax exists, so this
+#    pack lists no config paths and writes no settings copy.
+#  - Backup "This map's saved world" uses the AltSaveDirectoryName option (ShooterGame/Saved/<save>Save, fallback SavedArks).
+#    A backup path cannot name a field value, so that folder is not backed up.
+#  - The old start script was per map (Start_<slug>.bat). The pack has one fixed start_script name, so maps sharing an
+#    install write the same manual-launch file.
+# Deviations: maxPlayers is not a form field (the old form had none, so the old start script always used 10); the map
+# code is refused unless it is letters, digits and underscores (the old code put anything into the launch URL); the save
+# folder name is a derived field (saveDir, from the server name, like the old slugify) because a pack cannot slugify a value.
+
+schema = 1
+
+[game]
+id = "ark-asa"
+name = "ARK: Survival Ascended"
+type = "ark"
+method = "rcon"
+window_mode = "minimized"
+description = "ARK: Survival Ascended dedicated server. All maps share one SteamCMD install; each map is its own server with its own launch line."
+
+[install]
+steam_app_id = "2430930"
+store_app_id = "2399830"
+shared = true
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Session Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave blank for a public server)"
+type = "password"
+
+[[field]]
+key = "rconPassword"
+label = "RCON / Admin Password"
+type = "password"
+generate = 16
+
+[[field]]
+key = "mapCode"
+label = "Map (official map code, or any other WP map code)"
+type = "text"
+default = "TheIsland_WP"
+pattern = '^[A-Za-z0-9_]+$'
+choices = ["TheIsland_WP", "TheCenter_WP", "ScorchedEarth_WP", "Aberration_WP", "Extinction_WP", "Ragnarok_WP", "Valguero_WP", "CrystalIsles_WP", "LostIsland_WP", "Fjordur_WP", "Astraeos_WP", "Genesis_WP", "Gen2_WP", "BobsMissions_WP"]
+
+[[field]]
+key = "clusterId"
+label = "Cluster ID (optional; maps with the same ID transfer characters and items)"
+type = "text"
+
+[[field]]
+key = "saveDir"
+label = "Save folder name"
+type = "text"
+default_from = "name"
+clean_default = true
+default = "server"
+replace = [
+  { pattern = '[^A-Za-z0-9]+', with = "-" },
+  { pattern = '^-+|-+$', with = "" },
+]
+
+[[field]]
+key = "mods"
+label = "CurseForge mod ids, comma-separated (optional; loaded in the order given)"
+type = "ids"
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 7015
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port"
+default = 7017
+proto = "udp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port"
+default = 27025
+proto = "tcp"
+
+[[compose]]
+key = "serverPw"
+when = "serverPassword"
+text = "?ServerPassword={serverPassword}"
+
+[launch]
+cwd = "ShooterGame/Binaries/Win64"
+args = [
+  "{mapCode}?SessionName={sessionName}{serverPw}?RCONEnabled=True?RCONPort={rconPort}?AltSaveDirectoryName={saveDir}Save?MaxPlayers=10?ClusterId={clusterId}",
+  "-RCONPort={rconPort}",
+  "-ServerAdminPassword={rconPassword}",
+  "-Port={port}",
+  "-QueryPort={queryPort}",
+  "-server",
+  "-ForceRespawnDinos",
+  "-log",
+  "-NoBattlEye",
+  "-NoSteamClient",
+  '-ClusterDirOverride={installDir}\ClusterStorage',
+  "-ForceAllowCaveFlyers",
+]
+args_if = [
+  { when = "mods", arg = "-mods={mods}" },
+]
+
+[launch.windows]
+exe = "ArkAscendedServer.exe"
+
+[[backup]]
+path = "ShooterGame/Saved/Config/WindowsServer"
+label = "Server settings"
+
+[[backup]]
+path = "GodlyPanelConfigs"
+label = "Each map's own settings"
+
+[[backup]]
+path = "ClusterStorage"
+label = "Cluster transfers"
+
+[[log]]
+kind = "dir"
+path = "ShooterGame/Saved/Logs"
+label = "Game log"
+
+[entry]
+start_script = "Start_Server.bat"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.extra]
+rconPort = "{rconPort}"
+rconPassword = "{rconPassword}"
+
+[mods]
+adapter = "script-ids"
+label = "Mods"
+flag = "-mods="
+sources = []
+note = "CurseForge mod numbers, in the order they load."
+
+[ui]
+fields = ["sessionName", "serverPassword", "rconPassword", "mapCode", "clusterId", "mods"]
+map_choices = [{ code = "TheIsland_WP", label = "The Island" }, { code = "TheCenter_WP", label = "The Center" }, { code = "ScorchedEarth_WP", label = "Scorched Earth" }, { code = "Aberration_WP", label = "Aberration" }, { code = "Extinction_WP", label = "Extinction" }, { code = "Ragnarok_WP", label = "Ragnarok" }, { code = "Valguero_WP", label = "Valguero" }, { code = "CrystalIsles_WP", label = "Crystal Isles" }, { code = "LostIsland_WP", label = "Lost Island" }, { code = "Fjordur_WP", label = "Fjordur" }, { code = "Astraeos_WP", label = "Astraeos" }, { code = "Genesis_WP", label = "Genesis: Part 1" }, { code = "Gen2_WP", label = "Genesis: Part 2" }, { code = "BobsMissions_WP", label = "Club ARK (Bob's Tavern)" }]

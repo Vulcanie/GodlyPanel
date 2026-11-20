@@ -301,13 +301,14 @@ pub fn rules_from_pack(pack: &PackBackup) -> Option<Vec<Rule>> {
     (!rules.is_empty()).then_some(rules)
 }
 
-/// The rules a server uses: its pack's blocks when they give any, else the built-in list for its template type.
+/// The rules a server uses: the built-in list for its template type (the games that were code before packs, whose
+/// lists follow launch flags and profile folders a pack cannot say), else its pack's blocks when they give any.
 pub fn rules_for(server: &ServerView) -> Option<Vec<Rule>> {
     server
-        .pack_backup
-        .as_ref()
-        .and_then(rules_from_pack)
-        .or_else(|| server.template_type.as_deref().and_then(builtin))
+        .template_type
+        .as_deref()
+        .and_then(builtin)
+        .or_else(|| server.pack_backup.as_ref().and_then(rules_from_pack))
 }
 
 // ---- paths -------------------------------------------------------------------

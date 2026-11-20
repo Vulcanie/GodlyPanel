@@ -14,7 +14,7 @@ use std::time::Duration;
 use gp_shell_core::channel::{FromNode, ToNode};
 use gp_shell_core::lock::{self, InstanceLock, LockError};
 use gp_shell_core::paths::{self, Env};
-use gp_shell_core::stack::{self, Stack, StackConfig, API_LABEL};
+use gp_shell_core::stack::{self, StackConfig, GODLYD_LABEL};
 use gp_shell_core::supervisor::{
     Event, ProcessSpawner, Supervisor, SupervisorHandle, STOP_TIMEOUT,
 };
@@ -94,7 +94,7 @@ impl Shared {
     fn api(&self) -> Option<&SupervisorHandle> {
         self.handles
             .iter()
-            .find(|(l, _)| l == API_LABEL)
+            .find(|(l, _)| l == GODLYD_LABEL)
             .map(|(_, h)| h)
     }
 
@@ -691,7 +691,6 @@ fn api_state(sh: Sh<'_>) -> &'static str {
 
 #[derive(Default)]
 struct Flags {
-    stack: Option<Stack>,
     hidden: bool,
 }
 
@@ -701,10 +700,6 @@ fn parse_flags(args: &[String]) -> Flags {
     while let Some(arg) = iter.next() {
         if arg == "--hidden" {
             flags.hidden = true;
-        } else if let Some(value) = arg.strip_prefix("--stack=") {
-            flags.stack = value.parse().ok();
-        } else if arg == "--stack" {
-            flags.stack = iter.next().and_then(|v| v.parse().ok());
         }
     }
     flags
@@ -718,10 +713,6 @@ fn fatal(message: &str) -> ! {
 fn main() {
     let mut env = Env::from_process();
     let flags = parse_flags(&env.args);
-    let stack = flags
-        .stack
-        .or_else(|| env.var("GHP_STACK").and_then(|s| s.parse().ok()))
-        .unwrap_or(Stack::Node);
 
     let data = paths::resolve_data_dir(&env);
     if let Err(err) = fs::create_dir_all(&data.dir) {
@@ -779,14 +770,9 @@ fn main() {
                 self_update: !cfg!(debug_assertions),
                 app_dir: exe_path.parent().map(Path::to_path_buf).unwrap_or_default(),
                 app_exe: exe_path.clone(),
-                node: env.var("GHP_NODE").map(PathBuf::from).unwrap_or_else(|| exe("node", "node")),
-                server_entry: env
-                    .var("GHP_SERVER_ENTRY")
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|| resource_root.join("app").join("src").join("server").join("index.js")),
                 godlyd: env.var("GHP_GODLYD").map(PathBuf::from).unwrap_or_else(|| exe("bin", "godlyd")),
             };
-            let specs = stack::build_specs(stack, &cfg).map_err(|e| e.to_string())?;
+            let specs = stack::build_specs(&cfg).map_err(|e| e.to_string())?;
 
             let logs = data_dir.join("logs");
             let (events_tx, mut events) = tokio::sync::mpsc::unbounded_channel();

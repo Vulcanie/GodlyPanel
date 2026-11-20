@@ -96,7 +96,7 @@ pub fn install_context(template: &'static ModTemplate, server: &Value, dirs: &Da
     ctx.skip_installed = true;
     if template.id == "minecraft-modpack" {
         if let Some(root) = root_of(server) {
-            let (version, loader) = gp_mods::modpack_variables(&root);
+            let (loader, version) = gp_mods::modpack_variables(&root);
             ctx.game_version = version;
             ctx.loader = loader;
         }

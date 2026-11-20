@@ -1,5 +1,3 @@
-import crypto from "node:crypto";
-import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import "./winEmulation.js"; // first: it sets up the environment the panel is started with
 import { sweepProcessesUnder, copyNodeAs } from "./fakeGame.js";
@@ -258,7 +256,9 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 	const logFd = fs.openSync(logPath, "w");
 	// GP_TARGET=rust (ADR-009): the Node app runs on a private port as the daemon's upstream, and godlyd answers on the public one.
 	const rust = process.env.GP_TARGET === "rust";
-	if (rust && ipc) throw new Error("ipc is not supported with GP_TARGET=rust");
+	// ipc under GP_PANEL_OWNER=rust: there is no Node app, so the desktop channel is the daemon's stdio one (ADR-016): "@@gp " lines out, JSON lines in.
+	const stdioIpc = ipc && rust && process.env.GP_PANEL_OWNER === "rust";
+	if (rust && ipc && !stdioIpc) throw new Error("ipc is not supported with GP_TARGET=rust unless GP_PANEL_OWNER=rust");
 	const nodePort = rust ? await freePort() : port;
 	// GP_PROCESS_OWNER=rust (ADR-012): the daemon runs the process engine and the Node app calls it on a loopback port of its own.
 	const owned = rust && process.env.GP_PROCESS_OWNER === "rust";
@@ -281,12 +281,36 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		await new Promise((resolve) => (daemon.exitCode !== null ? resolve() : daemon.once("exit", resolve)));
 		fs.closeSync(daemonLogFd);
 	};
+	const messages = [];
 	const startDaemon = () => {
 		daemonLogFd = fs.openSync(daemonLogPath, "a");
 		daemon = spawn(godlydBinary(), [], {
-			env: { ...process.env, ...ownerEnv, ...env, GHP_DATA_DIR: dir, GHP_PORT: String(port), GP_UPSTREAM: `127.0.0.1:${nodePort}` },
-			stdio: ["ignore", daemonLogFd, daemonLogFd],
+			env: { ...process.env, ...ownerEnv, ...env, ...(stdioIpc ? { GHP_SHELL_IPC: "stdio" } : {}), GHP_DATA_DIR: dir, GHP_PORT: String(port), GP_UPSTREAM: `127.0.0.1:${nodePort}` },
+			stdio: stdioIpc ? ["pipe", "pipe", daemonLogFd] : ["ignore", daemonLogFd, daemonLogFd],
 		});
+		if (stdioIpc) {
+			let pending = "";
+			daemon.stdout.on("data", (chunk) => {
+				try {
+					fs.writeSync(daemonLogFd, chunk);
+				} catch {
+					// the log is closed already
+				}
+				pending += chunk.toString("utf8");
+				let at;
+				while ((at = pending.indexOf("\n")) >= 0) {
+					const line = pending.slice(0, at).replace(/\r$/, "");
+					pending = pending.slice(at + 1);
+					if (!line.startsWith("@@gp ")) continue;
+					try {
+						messages.push(JSON.parse(line.slice(5)));
+					} catch {
+						// not JSON: not ours
+					}
+				}
+			});
+			daemon.stdin.on("error", () => {});
+		}
 	};
 	// GP_CONTENT_OWNER=rust: godlyd goes first and is listening before the Node app boots, because the Node app saves server
 	// settings through it while it starts (the per-server config migration). Otherwise the daemon starts second, as below.
@@ -301,8 +325,7 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 			}
 		}
 	}
-	if (panelOwned && admin) seedAccounts(dir);
-	const child = panelOwned ? null : spawn(target.command, target.args, {
+		const child = panelOwned ? null : spawn(target.command, target.args, {
 		env: {
 			...process.env,
 			GHP_DATA_DIR: dir,
@@ -315,7 +338,6 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		},
 		stdio: ipc ? ["ignore", logFd, logFd, "ipc"] : ["ignore", logFd, logFd],
 	});
-	const messages = [];
 	if (ipc && child) child.on("message", (m) => messages.push(m));
 
 	const waitReady = async (url) => {
@@ -348,7 +370,7 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}${daemonLog}`);
 	}
 
-	if (admin && !panelOwned) {
+	if (admin) {
 		const made = await api.post("/api/setup/admin", ADMIN);
 		if (made.status !== 200) throw new Error(`Couldn't create the admin: ${JSON.stringify(made.json)}`);
 		await api.post("/api/users", { ...GUEST, role: "guest" });
@@ -363,7 +385,8 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		api,
 		log: () => fs.readFileSync(logPath, "utf8"),
 		messages,
-		send: (message) => child?.send(message),
+		send: (message) => (stdioIpc ? daemon?.stdin.write(`${JSON.stringify(message)}
+`) : child?.send(message)),
 		/** GP_TARGET=rust: stop the daemon and start it again on the same folder and ports (game servers are left running). */
 		async restartDaemon() {
 			await stopDaemon();
@@ -375,6 +398,8 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 			// GP_TEST_LOG=1 shows the panel's own log at the end of a test file, minus the
 			// request noise, for working out why a test failed.
 			if (process.env.GP_TEST_LOG) {
+				if (rust) console.log(`----- godlyd log -----
+${fs.readFileSync(daemonLogPath, "utf8").slice(-3000)}`);
 				const lines = fs.readFileSync(logPath, "utf8").split("\n").filter((l) => !/GET \/api\/(status|operations|activity|server)/.test(l));
 				console.log(`----- panel log -----\n${lines.slice(-80).join("\n")}`);
 			}
@@ -392,24 +417,6 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 			removeDir(dir);
 		},
 	};
-}
-
-/** The admin and the guest, written to users.json the way the panel writes them, for runs with no Node app (GP_PANEL_OWNER=rust). */
-function seedAccounts(dir) {
-	const require = createRequire(import.meta.url);
-	const bcrypt = require("bcryptjs");
-	const make = (account, role) => ({
-		id: crypto.randomUUID(),
-		username: account.username,
-		role,
-		passwordHash: bcrypt.hashSync(account.password, 4),
-		sessionVersion: 1,
-		servers: null,
-		serverRoles: null,
-		disabled: false,
-		createdAt: new Date().toISOString(),
-	});
-	fs.writeFileSync(path.join(dir, "users.json"), JSON.stringify({ schemaVersion: 1, users: [make(ADMIN, "admin"), make(GUEST, "guest")] }));
 }
 
 /** A server entry with sensible defaults, rooted in `dir` so file access is allowed. */

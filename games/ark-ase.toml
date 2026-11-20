@@ -1,0 +1,142 @@
+# Gaps (not expressible in pack schema v1; the JS template still does these):
+#  - Mod ids are Steam Workshop numbers passed as GameModIds in the launch URL (and -automanagedmods). The panel does not
+#    download them (the old template did not either).
+# Deviations:
+#  - layout_root is empty and the launch folder is set as cwd (ShooterGame/Binaries/Win64). The old layout_root made the
+#    config and backup paths climb out of the folder with "..", which pack paths may not contain. The files are the same.
+#    The start script, which only the manual-launch fallback uses, now sits in the install root instead of the launch folder.
+#  - maxPlayers is not a form field (the old form had none, so the old start script always used 10).
+#  - The map code is refused unless it is letters, digits and underscores (the old code put anything into the launch URL).
+
+schema = 1
+
+[game]
+id = "ark-ase"
+name = "ARK: Survival Evolved"
+type = "ark"
+method = "rcon"
+window_mode = "minimized"
+description = "ARK: Survival Evolved dedicated server, one SteamCMD install per server."
+
+[install]
+steam_app_id = "376030"
+store_app_id = "346110"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Session Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave blank for a public server)"
+type = "password"
+
+[[field]]
+key = "rconPassword"
+label = "RCON / Admin Password"
+type = "password"
+generate = 16
+
+[[field]]
+key = "mapCode"
+label = "Map (official map code, or any other map code)"
+type = "text"
+default = "TheIsland"
+pattern = '^[A-Za-z0-9_]+$'
+choices = ["TheIsland", "Ragnarok", "Fjordur", "CrystalIsles"]
+
+[[field]]
+key = "mods"
+label = "Steam Workshop mod ids, comma-separated (optional; loaded in the order given)"
+type = "ids"
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 26000
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port"
+default = 26002
+proto = "udp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port"
+default = 26003
+proto = "tcp"
+
+# ARK: Survival Evolved opens a raw UDP socket on the game port + 1.
+[[implicit_port]]
+offset = 1
+label = "its raw UDP socket"
+
+[[compose]]
+key = "serverPw"
+when = "serverPassword"
+text = "?ServerPassword={serverPassword}"
+
+[[compose]]
+key = "modIds"
+when = "mods"
+text = "?GameModIds={mods}"
+
+[launch]
+cwd = "ShooterGame/Binaries/Win64"
+args = [
+  "{mapCode}?listen?SessionName={sessionName}{serverPw}?ServerAdminPassword={rconPassword}?RCONEnabled=True?RCONPort={rconPort}?MaxPlayers=10{modIds}",
+  { when = "mods", arg = "-automanagedmods" },
+  "-RCONPort={rconPort}",
+  "-Port={port}",
+  "-QueryPort={queryPort}",
+  "-server",
+  "-ForceRespawnDinos",
+  "-log",
+  "-NoBattlEye",
+  "-NoSteamClient",
+  "-ForceAllowCaveFlyers",
+]
+
+[launch.windows]
+exe = "ShooterGameServer.exe"
+
+[[backup]]
+path = "ShooterGame/Saved"
+label = "Saved worlds and settings"
+exclude = ["Logs", "Crashes"]
+
+[[log]]
+kind = "dir"
+path = "ShooterGame/Saved/Logs"
+label = "Game log"
+
+[entry]
+start_script = "Start_Server.bat"
+session_name = "{sessionName}"
+server_password = true
+working_dir = "ShooterGame/Binaries/Win64"
+
+[entry.config_paths]
+"GameUserSettings.ini" = "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini"
+"Game.ini" = "ShooterGame/Saved/Config/WindowsServer/Game.ini"
+
+[entry.extra]
+rconPort = "{rconPort}"
+rconPassword = "{rconPassword}"
+
+[mods]
+adapter = "script-ids"
+label = "Mods"
+flag = "GameModIds"
+sources = []
+note = "Steam Workshop mod numbers, in the order they load."
+
+[ui]
+fields = ["sessionName", "serverPassword", "rconPassword", "mapCode", "mods"]
+map_choices = [{ code = "TheIsland", label = "The Island" }, { code = "Ragnarok", label = "Ragnarok" }, { code = "Fjordur", label = "Fjordur" }, { code = "CrystalIsles", label = "Crystal Isles" }]

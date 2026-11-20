@@ -6,6 +6,243 @@
   "steamCmdExe": "STEAMCMD"
  },
  "rendered": {
+  "7days": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8910,
+      "telnetPort": 8915,
+      "sessionName": "Srv One",
+      "serverPassword": ""
+     },
+     "launch": {
+      "exe": "7DaysToDieServer.exe",
+      "cwd": "",
+      "args": [
+       "-logfile",
+       "output_log.txt",
+       "-quit",
+       "-batchmode",
+       "-nographics",
+       "-configfile=serverconfig.xml",
+       "-UserDataFolder=INSTALL\\userdata",
+       "-dedicated"
+      ],
+      "env": {
+       "SteamAppId": "251570"
+      },
+      "commandLine": "-logfile output_log.txt -quit -batchmode -nographics -configfile=serverconfig.xml -UserDataFolder=INSTALL\\userdata -dedicated"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "251570"
+      },
+      {
+       "path": "serverconfig.xml",
+       "content": "<?xml version=\"1.0\"?>\r\n<ServerSettings>\r\n\t<property name=\"ServerName\" value=\"Srv One\"/>\r\n\t<property name=\"ServerPassword\" value=\"\"/>\r\n\t<property name=\"ServerPort\" value=\"8910\"/>\r\n\t<property name=\"ServerVisibility\" value=\"2\"/>\r\n\t<property name=\"ServerMaxPlayerCount\" value=\"8\"/>\r\n\t<property name=\"GameWorld\" value=\"Navezgane\"/>\r\n\t<property name=\"WorldGenSeed\" value=\"World\"/>\r\n\t<property name=\"WorldGenSize\" value=\"6144\"/>\r\n\t<property name=\"GameName\" value=\"World\"/>\r\n\t<property name=\"TelnetEnabled\" value=\"true\"/>\r\n\t<property name=\"TelnetPort\" value=\"8915\"/>\r\n\t<property name=\"TelnetPassword\" value=\"\"/>\r\n</ServerSettings>\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "startdedicated.bat",
+      "configPath": "serverconfig.xml",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "sdtd"
+      }
+     },
+     "stop": {
+      "telnetPort": 8915,
+      "telnetSaveCommand": "saveworld"
+     },
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8911,
+      "telnetPort": 8916,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "7DaysToDieServer.exe",
+      "cwd": "",
+      "args": [
+       "-logfile",
+       "output_log.txt",
+       "-quit",
+       "-batchmode",
+       "-nographics",
+       "-configfile=serverconfig.xml",
+       "-UserDataFolder=INSTALL\\userdata",
+       "-dedicated"
+      ],
+      "env": {
+       "SteamAppId": "251570"
+      },
+      "commandLine": "-logfile output_log.txt -quit -batchmode -nographics -configfile=serverconfig.xml -UserDataFolder=INSTALL\\userdata -dedicated"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "251570"
+      },
+      {
+       "path": "serverconfig.xml",
+       "content": "<?xml version=\"1.0\"?>\r\n<ServerSettings>\r\n\t<property name=\"ServerName\" value=\"Plain Value 1\"/>\r\n\t<property name=\"ServerPassword\" value=\"Plain Value 1\"/>\r\n\t<property name=\"ServerPort\" value=\"8911\"/>\r\n\t<property name=\"ServerVisibility\" value=\"2\"/>\r\n\t<property name=\"ServerMaxPlayerCount\" value=\"8\"/>\r\n\t<property name=\"GameWorld\" value=\"Navezgane\"/>\r\n\t<property name=\"WorldGenSeed\" value=\"World\"/>\r\n\t<property name=\"WorldGenSize\" value=\"6144\"/>\r\n\t<property name=\"GameName\" value=\"World\"/>\r\n\t<property name=\"TelnetEnabled\" value=\"true\"/>\r\n\t<property name=\"TelnetPort\" value=\"8916\"/>\r\n\t<property name=\"TelnetPassword\" value=\"\"/>\r\n</ServerSettings>\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "startdedicated.bat",
+      "configPath": "serverconfig.xml",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "sdtd"
+      }
+     },
+     "stop": {
+      "telnetPort": 8916,
+      "telnetSaveCommand": "saveworld"
+     },
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8910,
+      "telnetPort": 8915,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\"
+     },
+     "launch": {
+      "exe": "7DaysToDieServer.exe",
+      "cwd": "",
+      "args": [
+       "-logfile",
+       "output_log.txt",
+       "-quit",
+       "-batchmode",
+       "-nographics",
+       "-configfile=serverconfig.xml",
+       "-UserDataFolder=INSTALL\\userdata",
+       "-dedicated"
+      ],
+      "env": {
+       "SteamAppId": "251570"
+      },
+      "commandLine": "-logfile output_log.txt -quit -batchmode -nographics -configfile=serverconfig.xml -UserDataFolder=INSTALL\\userdata -dedicated"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "251570"
+      },
+      {
+       "path": "serverconfig.xml",
+       "content": "<?xml version=\"1.0\"?>\r\n<ServerSettings>\r\n\t<property name=\"ServerName\" value=\"a b &quot;q&quot; \\ end\\\"/>\r\n\t<property name=\"ServerPassword\" value=\"a b &quot;q&quot; \\ end\\\"/>\r\n\t<property name=\"ServerPort\" value=\"8910\"/>\r\n\t<property name=\"ServerVisibility\" value=\"2\"/>\r\n\t<property name=\"ServerMaxPlayerCount\" value=\"8\"/>\r\n\t<property name=\"GameWorld\" value=\"Navezgane\"/>\r\n\t<property name=\"WorldGenSeed\" value=\"World\"/>\r\n\t<property name=\"WorldGenSize\" value=\"6144\"/>\r\n\t<property name=\"GameName\" value=\"World\"/>\r\n\t<property name=\"TelnetEnabled\" value=\"true\"/>\r\n\t<property name=\"TelnetPort\" value=\"8915\"/>\r\n\t<property name=\"TelnetPassword\" value=\"\"/>\r\n</ServerSettings>\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "startdedicated.bat",
+      "configPath": "serverconfig.xml",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "sdtd"
+      }
+     },
+     "stop": {
+      "telnetPort": 8915,
+      "telnetSaveCommand": "saveworld"
+     },
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8921,
+      "telnetPort": 8926,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "7DaysToDieServer.exe",
+      "cwd": "",
+      "args": [
+       "-logfile",
+       "output_log.txt",
+       "-quit",
+       "-batchmode",
+       "-nographics",
+       "-configfile=serverconfig.xml",
+       "-UserDataFolder=INSTALL\\userdata",
+       "-dedicated"
+      ],
+      "env": {
+       "SteamAppId": "251570"
+      },
+      "commandLine": "-logfile output_log.txt -quit -batchmode -nographics -configfile=serverconfig.xml -UserDataFolder=INSTALL\\userdata -dedicated"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "251570"
+      },
+      {
+       "path": "serverconfig.xml",
+       "content": "<?xml version=\"1.0\"?>\r\n<ServerSettings>\r\n\t<property name=\"ServerName\" value=\"Plain Value 1\"/>\r\n\t<property name=\"ServerPassword\" value=\"Plain Value 1\"/>\r\n\t<property name=\"ServerPort\" value=\"8921\"/>\r\n\t<property name=\"ServerVisibility\" value=\"2\"/>\r\n\t<property name=\"ServerMaxPlayerCount\" value=\"8\"/>\r\n\t<property name=\"GameWorld\" value=\"Navezgane\"/>\r\n\t<property name=\"WorldGenSeed\" value=\"World\"/>\r\n\t<property name=\"WorldGenSize\" value=\"6144\"/>\r\n\t<property name=\"GameName\" value=\"World\"/>\r\n\t<property name=\"TelnetEnabled\" value=\"true\"/>\r\n\t<property name=\"TelnetPort\" value=\"8926\"/>\r\n\t<property name=\"TelnetPassword\" value=\"\"/>\r\n</ServerSettings>\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "startdedicated.bat",
+      "configPath": "serverconfig.xml",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "sdtd"
+      }
+     },
+     "stop": {
+      "telnetPort": 8926,
+      "telnetSaveCommand": "saveworld"
+     },
+     "steps": []
+    }
+   }
+  },
   "abiotic": {
    "problems": [],
    "cases": {
@@ -568,6 +805,146 @@
      },
      "stop": null,
      "steps": []
+    }
+   }
+  },
+  "ark-asa": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7015,
+      "queryPort": 7017,
+      "rconPort": 27025,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "rconPassword": "zE9Ac83UvlKhkQx2",
+      "mapCode": "TheIsland_WP",
+      "clusterId": "",
+      "saveDir": "Srv-One",
+      "mods": "",
+      "serverPw": ""
+     },
+     "launch": {
+      "exe": "ArkAscendedServer.exe",
+      "cwd": "ShooterGame/Binaries/Win64",
+      "args": [
+       "TheIsland_WP?SessionName=Srv One?RCONEnabled=True?RCONPort=27025?AltSaveDirectoryName=Srv-OneSave?MaxPlayers=10?ClusterId=",
+       "-RCONPort=27025",
+       "-ServerAdminPassword=zE9Ac83UvlKhkQx2",
+       "-Port=7015",
+       "-QueryPort=7017",
+       "-server",
+       "-ForceRespawnDinos",
+       "-log",
+       "-NoBattlEye",
+       "-NoSteamClient",
+       "-ClusterDirOverride=INSTALL\\ClusterStorage",
+       "-ForceAllowCaveFlyers"
+      ],
+      "env": {},
+      "commandLine": "\"TheIsland_WP?SessionName=Srv One?RCONEnabled=True?RCONPort=27025?AltSaveDirectoryName=Srv-OneSave?MaxPlayers=10?ClusterId=\" -RCONPort=27025 -ServerAdminPassword=zE9Ac83UvlKhkQx2 -Port=7015 -QueryPort=7017 -server -ForceRespawnDinos -log -NoBattlEye -NoSteamClient -ClusterDirOverride=INSTALL\\ClusterStorage -ForceAllowCaveFlyers"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Server.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 27025,
+       "rconPassword": "zE9Ac83UvlKhkQx2"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "error": "Map (official map code, or any other WP map code) has a character or form this game's config cannot hold."
+    },
+    "windows/awkward": {
+     "error": "Map (official map code, or any other WP map code) has a character or form this game's config cannot hold."
+    },
+    "windows/ports": {
+     "error": "Map (official map code, or any other WP map code) has a character or form this game's config cannot hold."
+    }
+   }
+  },
+  "ark-ase": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 26000,
+      "queryPort": 26002,
+      "rconPort": 26003,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "rconPassword": "BBzZzDogeMbpse8q",
+      "mapCode": "TheIsland",
+      "mods": "",
+      "serverPw": "",
+      "modIds": ""
+     },
+     "launch": {
+      "exe": "ShooterGameServer.exe",
+      "cwd": "ShooterGame/Binaries/Win64",
+      "args": [
+       "TheIsland?listen?SessionName=Srv One?ServerAdminPassword=BBzZzDogeMbpse8q?RCONEnabled=True?RCONPort=26003?MaxPlayers=10",
+       "-RCONPort=26003",
+       "-Port=26000",
+       "-QueryPort=26002",
+       "-server",
+       "-ForceRespawnDinos",
+       "-log",
+       "-NoBattlEye",
+       "-NoSteamClient",
+       "-ForceAllowCaveFlyers"
+      ],
+      "env": {},
+      "commandLine": "\"TheIsland?listen?SessionName=Srv One?ServerAdminPassword=BBzZzDogeMbpse8q?RCONEnabled=True?RCONPort=26003?MaxPlayers=10\" -RCONPort=26003 -Port=26000 -QueryPort=26002 -server -ForceRespawnDinos -log -NoBattlEye -NoSteamClient -ForceAllowCaveFlyers"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Server.bat",
+      "configPath": null,
+      "configPaths": {
+       "GameUserSettings.ini": "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini",
+       "Game.ini": "ShooterGame/Saved/Config/WindowsServer/Game.ini"
+      },
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "ShooterGame/Binaries/Win64",
+      "extra": {
+       "rconPort": 26003,
+       "rconPassword": "BBzZzDogeMbpse8q"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "error": "Map (official map code, or any other map code) has a character or form this game's config cannot hold."
+    },
+    "windows/awkward": {
+     "error": "Map (official map code, or any other map code) has a character or form this game's config cannot hold."
+    },
+    "windows/ports": {
+     "error": "Map (official map code, or any other map code) has a character or form this game's config cannot hold."
     }
    }
   },
@@ -2331,6 +2708,410 @@
     }
    }
   },
+  "conan": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8892,
+      "queryPort": 8894,
+      "rconPort": 8895,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "rconPassword": "mMMHsv7GbdRZMFmZ"
+     },
+     "launch": {
+      "exe": "ConanSandboxServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-ServerName=Srv One",
+       "-ServerPassword=",
+       "-MULTIHOME=0.0.0.0",
+       "-Port=8892",
+       "-QueryPort=8894"
+      ],
+      "env": {},
+      "commandLine": "-log -ServerName=\"Srv One\" -ServerPassword=\"\" -MULTIHOME=0.0.0.0 -Port=8892 -QueryPort=8894"
+     },
+     "configFiles": [
+      {
+       "path": "ConanSandbox/Saved/Config/WindowsServer/Game.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[RconPlugin]\r\nRconEnabled=1\r\nRconPassword=mMMHsv7GbdRZMFmZ\r\nRconPort=8895\r\nRconMaxKarma=60\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Conan.bat",
+      "configPath": "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "conanexiles",
+       "rconPort": 8895,
+       "rconPassword": "mMMHsv7GbdRZMFmZ"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8893,
+      "queryPort": 8895,
+      "rconPort": 8896,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "GENTOKEN1234567890"
+     },
+     "launch": {
+      "exe": "ConanSandboxServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-ServerName=Plain Value 1",
+       "-ServerPassword=Plain Value 1",
+       "-MULTIHOME=0.0.0.0",
+       "-Port=8893",
+       "-QueryPort=8895"
+      ],
+      "env": {},
+      "commandLine": "-log -ServerName=\"Plain Value 1\" -ServerPassword=\"Plain Value 1\" -MULTIHOME=0.0.0.0 -Port=8893 -QueryPort=8895"
+     },
+     "configFiles": [
+      {
+       "path": "ConanSandbox/Saved/Config/WindowsServer/Game.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[RconPlugin]\r\nRconEnabled=1\r\nRconPassword=GENTOKEN1234567890\r\nRconPort=8896\r\nRconMaxKarma=60\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Conan.bat",
+      "configPath": "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "conanexiles",
+       "rconPort": 8896,
+       "rconPassword": "GENTOKEN1234567890"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8892,
+      "queryPort": 8894,
+      "rconPort": 8895,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\",
+      "rconPassword": "GENTOKEN1234567890"
+     },
+     "launch": {
+      "exe": "ConanSandboxServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-ServerName=a b \"q\" \\ end\\",
+       "-ServerPassword=a b \"q\" \\ end\\",
+       "-MULTIHOME=0.0.0.0",
+       "-Port=8892",
+       "-QueryPort=8894"
+      ],
+      "env": {},
+      "commandLine": "-log -ServerName=\"a b \\\"q\\\" \\ end\\\\\" -ServerPassword=\"a b \\\"q\\\" \\ end\\\\\" -MULTIHOME=0.0.0.0 -Port=8892 -QueryPort=8894"
+     },
+     "configFiles": [
+      {
+       "path": "ConanSandbox/Saved/Config/WindowsServer/Game.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[RconPlugin]\r\nRconEnabled=1\r\nRconPassword=GENTOKEN1234567890\r\nRconPort=8895\r\nRconMaxKarma=60\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Conan.bat",
+      "configPath": "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "conanexiles",
+       "rconPort": 8895,
+       "rconPassword": "GENTOKEN1234567890"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8903,
+      "queryPort": 8905,
+      "rconPort": 8906,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "GENTOKEN1234567890"
+     },
+     "launch": {
+      "exe": "ConanSandboxServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-ServerName=Plain Value 1",
+       "-ServerPassword=Plain Value 1",
+       "-MULTIHOME=0.0.0.0",
+       "-Port=8903",
+       "-QueryPort=8905"
+      ],
+      "env": {},
+      "commandLine": "-log -ServerName=\"Plain Value 1\" -ServerPassword=\"Plain Value 1\" -MULTIHOME=0.0.0.0 -Port=8903 -QueryPort=8905"
+     },
+     "configFiles": [
+      {
+       "path": "ConanSandbox/Saved/Config/WindowsServer/Game.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[RconPlugin]\r\nRconEnabled=1\r\nRconPassword=GENTOKEN1234567890\r\nRconPort=8906\r\nRconMaxKarma=60\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Conan.bat",
+      "configPath": "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "conanexiles",
+       "rconPort": 8906,
+       "rconPassword": "GENTOKEN1234567890"
+      }
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
+  "corekeeper": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 27015,
+      "sessionName": "",
+      "serverPassword": ""
+     },
+     "launch": {
+      "exe": "CoreKeeperServer.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-logfile",
+       "CoreKeeperServerLog.txt",
+       "-datapath",
+       "INSTALL\\data",
+       "-port",
+       "27015",
+       "-worldname",
+       "",
+       "-world",
+       "0",
+       "-maxplayers",
+       "8"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -logfile CoreKeeperServerLog.txt -datapath INSTALL\\data -port 27015 -worldname \"\" -world 0 -maxplayers 8"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_CoreKeeper.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 27016,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "CoreKeeperServer.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-logfile",
+       "CoreKeeperServerLog.txt",
+       "-datapath",
+       "INSTALL\\data",
+       "-port",
+       "27016",
+       "-worldname",
+       "Plain Value 1",
+       "-world",
+       "0",
+       "-password",
+       "Plain Value 1",
+       "-maxplayers",
+       "8"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -logfile CoreKeeperServerLog.txt -datapath INSTALL\\data -port 27016 -worldname \"Plain Value 1\" -world 0 -password \"Plain Value 1\" -maxplayers 8"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_CoreKeeper.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 27015,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\"
+     },
+     "launch": {
+      "exe": "CoreKeeperServer.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-logfile",
+       "CoreKeeperServerLog.txt",
+       "-datapath",
+       "INSTALL\\data",
+       "-port",
+       "27015",
+       "-worldname",
+       "a b \"q\" \\ end\\",
+       "-world",
+       "0",
+       "-password",
+       "a b \"q\" \\ end\\",
+       "-maxplayers",
+       "8"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -logfile CoreKeeperServerLog.txt -datapath INSTALL\\data -port 27015 -worldname \"a b \\\"q\\\" \\ end\\\\\" -world 0 -password \"a b \\\"q\\\" \\ end\\\\\" -maxplayers 8"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_CoreKeeper.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 27026,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "CoreKeeperServer.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-logfile",
+       "CoreKeeperServerLog.txt",
+       "-datapath",
+       "INSTALL\\data",
+       "-port",
+       "27026",
+       "-worldname",
+       "Plain Value 1",
+       "-world",
+       "0",
+       "-password",
+       "Plain Value 1",
+       "-maxplayers",
+       "8"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -logfile CoreKeeperServerLog.txt -datapath INSTALL\\data -port 27026 -worldname \"Plain Value 1\" -world 0 -password \"Plain Value 1\" -maxplayers 8"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_CoreKeeper.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
   "counterstrike2": {
    "problems": [],
    "cases": {
@@ -3000,6 +3781,175 @@
     }
    }
   },
+  "dragonwilds": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8888,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "adminPassword": ""
+     },
+     "launch": {
+      "exe": "RSDragonwildsServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-port=8888"
+      ],
+      "env": {},
+      "commandLine": "-log -port=8888"
+     },
+     "configFiles": [
+      {
+       "path": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[/Script/Dominion.DedicatedServerSettings]\r\nAdminPassword=\r\nServerName=Srv One\r\nWorldPassword=\r\nDefaultWorldName=Srv One\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Dragonwilds.bat",
+      "configPath": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8889,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "adminPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "RSDragonwildsServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-port=8889"
+      ],
+      "env": {},
+      "commandLine": "-log -port=8889"
+     },
+     "configFiles": [
+      {
+       "path": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[/Script/Dominion.DedicatedServerSettings]\r\nAdminPassword=Plain Value 1\r\nServerName=Plain Value 1\r\nWorldPassword=Plain Value 1\r\nDefaultWorldName=Plain Value 1\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Dragonwilds.bat",
+      "configPath": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8888,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\",
+      "adminPassword": "a b \"q\" \\ end\\"
+     },
+     "launch": {
+      "exe": "RSDragonwildsServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-port=8888"
+      ],
+      "env": {},
+      "commandLine": "-log -port=8888"
+     },
+     "configFiles": [
+      {
+       "path": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[/Script/Dominion.DedicatedServerSettings]\r\nAdminPassword=a b \"q\" \\ end\\\r\nServerName=a b \"q\" \\ end\\\r\nWorldPassword=a b \"q\" \\ end\\\r\nDefaultWorldName=a b \"q\" \\ end\\\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Dragonwilds.bat",
+      "configPath": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8899,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "adminPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "RSDragonwildsServer.exe",
+      "cwd": "",
+      "args": [
+       "-log",
+       "-port=8899"
+      ],
+      "env": {},
+      "commandLine": "-log -port=8899"
+     },
+     "configFiles": [
+      {
+       "path": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+       "content": ";METADATA=(Diff=true, UseCommands=true)\r\n[/Script/Dominion.DedicatedServerSettings]\r\nAdminPassword=Plain Value 1\r\nServerName=Plain Value 1\r\nWorldPassword=Plain Value 1\r\nDefaultWorldName=Plain Value 1\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Dragonwilds.bat",
+      "configPath": "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
   "dst": {
    "problems": [],
    "cases": {
@@ -3438,6 +4388,163 @@
     },
     "windows/ports": {
      "error": "Maximum players (1 to 65535) has a character or form this game's config cannot hold."
+    }
+   }
+  },
+  "enshrouded": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 15637,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "adminPassword": "S3FqehHr"
+     },
+     "launch": {
+      "exe": "enshrouded_server.exe",
+      "cwd": "",
+      "args": [],
+      "env": {},
+      "commandLine": ""
+     },
+     "configFiles": [
+      {
+       "path": "enshrouded_server.json",
+       "content": "{\n  \"name\": \"Srv One\",\n  \"saveDirectory\": \"./savegame\",\n  \"logDirectory\": \"./logs\",\n  \"ip\": \"0.0.0.0\",\n  \"queryPort\": 15637,\n  \"slotCount\": 16,\n  \"tags\": [],\n  \"voiceChatMode\": \"Proximity\",\n  \"enableVoiceChat\": true,\n  \"enableTextChat\": true,\n  \"gameSettingsPreset\": \"Default\",\n  \"gameSettings\": {},\n  \"userGroups\": [\n    {\n      \"name\": \"Admin\",\n      \"password\": \"S3FqehHr\",\n      \"canKickBan\": true,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    },\n    {\n      \"name\": \"Friend\",\n      \"password\": \"\",\n      \"canKickBan\": false,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    }\n  ],\n  \"bannedAccounts\": []\n}"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Launch Enshrouded Server.bat",
+      "configPath": "enshrouded_server.json",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 15638,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "adminPassword": "GENTOKEN1234567890"
+     },
+     "launch": {
+      "exe": "enshrouded_server.exe",
+      "cwd": "",
+      "args": [],
+      "env": {},
+      "commandLine": ""
+     },
+     "configFiles": [
+      {
+       "path": "enshrouded_server.json",
+       "content": "{\n  \"name\": \"Plain Value 1\",\n  \"saveDirectory\": \"./savegame\",\n  \"logDirectory\": \"./logs\",\n  \"ip\": \"0.0.0.0\",\n  \"queryPort\": 15638,\n  \"slotCount\": 16,\n  \"tags\": [],\n  \"voiceChatMode\": \"Proximity\",\n  \"enableVoiceChat\": true,\n  \"enableTextChat\": true,\n  \"gameSettingsPreset\": \"Default\",\n  \"gameSettings\": {},\n  \"userGroups\": [\n    {\n      \"name\": \"Admin\",\n      \"password\": \"GENTOKEN1234567890\",\n      \"canKickBan\": true,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    },\n    {\n      \"name\": \"Friend\",\n      \"password\": \"Plain Value 1\",\n      \"canKickBan\": false,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    }\n  ],\n  \"bannedAccounts\": []\n}"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Launch Enshrouded Server.bat",
+      "configPath": "enshrouded_server.json",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 15637,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\",
+      "adminPassword": "GENTOKEN1234567890"
+     },
+     "launch": {
+      "exe": "enshrouded_server.exe",
+      "cwd": "",
+      "args": [],
+      "env": {},
+      "commandLine": ""
+     },
+     "configFiles": [
+      {
+       "path": "enshrouded_server.json",
+       "content": "{\n  \"name\": \"a b \\\"q\\\" \\\\ end\\\\\",\n  \"saveDirectory\": \"./savegame\",\n  \"logDirectory\": \"./logs\",\n  \"ip\": \"0.0.0.0\",\n  \"queryPort\": 15637,\n  \"slotCount\": 16,\n  \"tags\": [],\n  \"voiceChatMode\": \"Proximity\",\n  \"enableVoiceChat\": true,\n  \"enableTextChat\": true,\n  \"gameSettingsPreset\": \"Default\",\n  \"gameSettings\": {},\n  \"userGroups\": [\n    {\n      \"name\": \"Admin\",\n      \"password\": \"GENTOKEN1234567890\",\n      \"canKickBan\": true,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    },\n    {\n      \"name\": \"Friend\",\n      \"password\": \"a b \\\"q\\\" \\\\ end\\\\\",\n      \"canKickBan\": false,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    }\n  ],\n  \"bannedAccounts\": []\n}"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Launch Enshrouded Server.bat",
+      "configPath": "enshrouded_server.json",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 15648,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "adminPassword": "GENTOKEN1234567890"
+     },
+     "launch": {
+      "exe": "enshrouded_server.exe",
+      "cwd": "",
+      "args": [],
+      "env": {},
+      "commandLine": ""
+     },
+     "configFiles": [
+      {
+       "path": "enshrouded_server.json",
+       "content": "{\n  \"name\": \"Plain Value 1\",\n  \"saveDirectory\": \"./savegame\",\n  \"logDirectory\": \"./logs\",\n  \"ip\": \"0.0.0.0\",\n  \"queryPort\": 15648,\n  \"slotCount\": 16,\n  \"tags\": [],\n  \"voiceChatMode\": \"Proximity\",\n  \"enableVoiceChat\": true,\n  \"enableTextChat\": true,\n  \"gameSettingsPreset\": \"Default\",\n  \"gameSettings\": {},\n  \"userGroups\": [\n    {\n      \"name\": \"Admin\",\n      \"password\": \"GENTOKEN1234567890\",\n      \"canKickBan\": true,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    },\n    {\n      \"name\": \"Friend\",\n      \"password\": \"Plain Value 1\",\n      \"canKickBan\": false,\n      \"canAccessInventories\": true,\n      \"canEditWorld\": true,\n      \"canEditBase\": true,\n      \"canExtendBase\": true,\n      \"reservedSlots\": 0\n    }\n  ],\n  \"bannedAccounts\": []\n}"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Launch Enshrouded Server.bat",
+      "configPath": "enshrouded_server.json",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
     }
    }
   },
@@ -4383,7 +5490,7 @@
       "queryPort": 17779,
       "sessionName": "Srv One",
       "serverPassword": "",
-      "adminPassword": "zNykDDQeW2TS",
+      "adminPassword": "VEc5rfsA2w7m",
       "maxPlayers": 8
      },
      "launch": {
@@ -4401,7 +5508,7 @@
      "configFiles": [
       {
        "path": "Icarus/Saved/Config/WindowsServer/ServerSettings.ini",
-       "content": "[/Script/Icarus.DedicatedServerSettings]\r\nSessionName=Srv One\r\nJoinPassword=\r\nMaxPlayers=8\r\nAdminPassword=zNykDDQeW2TS\r\nShutdownIfNotJoinedFor=300.000000\r\nShutdownIfEmptyFor=300.000000\r\nAllowNonAdminsToLaunchProspects=True\r\nAllowNonAdminsToDeleteProspects=False\r\nLoadProspect=\r\nCreateProspect=\r\nResumeProspect=True\r\nLastProspectName=\r\n"
+       "content": "[/Script/Icarus.DedicatedServerSettings]\r\nSessionName=Srv One\r\nJoinPassword=\r\nMaxPlayers=8\r\nAdminPassword=VEc5rfsA2w7m\r\nShutdownIfNotJoinedFor=300.000000\r\nShutdownIfEmptyFor=300.000000\r\nAllowNonAdminsToLaunchProspects=True\r\nAllowNonAdminsToDeleteProspects=False\r\nLoadProspect=\r\nCreateProspect=\r\nResumeProspect=True\r\nLastProspectName=\r\n"
       }
      ],
      "warnings": [],
@@ -5278,6 +6385,227 @@
     },
     "windows/ports": {
      "error": "Map has a character or form this game's config cannot hold."
+    }
+   }
+  },
+  "minecraft-modpack": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 25565,
+      "rconPort": 25575,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "rconPassword": "",
+      "maxMemoryGB": 6,
+      "eulaAccepted": false
+     },
+     "launch": {
+      "exe": "PowerShell.exe",
+      "cwd": "",
+      "args": [
+       "-NoProfile",
+       "-ExecutionPolicy",
+       "Bypass",
+       "-File",
+       "INSTALL\\start.ps1"
+      ],
+      "env": {},
+      "commandLine": "-NoProfile -ExecutionPolicy Bypass -File INSTALL\\start.ps1"
+     },
+     "configFiles": [
+      {
+       "path": "server.properties",
+       "content": "server-port=25565\r\nenable-rcon=true\r\nrcon.port=25575\r\nrcon.password=\r\nbroadcast-rcon-to-ops=true\r\nenable-query=true\r\nquery.port=25565\r\nmotd=Srv One\r\nmax-players=20\r\nonline-mode=true\r\nwhite-list=false\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "start.bat",
+      "configPath": "server.properties",
+      "configPaths": {
+       "server.properties": "server.properties"
+      },
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 25575,
+       "rconPassword": ""
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 25566,
+      "rconPort": 25576,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "Plain Value 1",
+      "maxMemoryGB": 4,
+      "eulaAccepted": true
+     },
+     "launch": {
+      "exe": "PowerShell.exe",
+      "cwd": "",
+      "args": [
+       "-NoProfile",
+       "-ExecutionPolicy",
+       "Bypass",
+       "-File",
+       "INSTALL\\start.ps1"
+      ],
+      "env": {},
+      "commandLine": "-NoProfile -ExecutionPolicy Bypass -File INSTALL\\start.ps1"
+     },
+     "configFiles": [
+      {
+       "path": "eula.txt",
+       "content": "#By changing the setting below to TRUE you are indicating your agreement to Mojang's EULA (https://aka.ms/MinecraftEULA).\r\neula=true\r\n"
+      },
+      {
+       "path": "server.properties",
+       "content": "server-port=25566\r\nenable-rcon=true\r\nrcon.port=25576\r\nrcon.password=Plain Value 1\r\nbroadcast-rcon-to-ops=true\r\nenable-query=true\r\nquery.port=25566\r\nmotd=Plain Value 1\r\nmax-players=20\r\nonline-mode=true\r\nwhite-list=false\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "start.bat",
+      "configPath": "server.properties",
+      "configPaths": {
+       "server.properties": "server.properties"
+      },
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 25576,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 25565,
+      "rconPort": 25575,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\",
+      "rconPassword": "a b \"q\" \\ end\\",
+      "maxMemoryGB": 6,
+      "eulaAccepted": false
+     },
+     "launch": {
+      "exe": "PowerShell.exe",
+      "cwd": "",
+      "args": [
+       "-NoProfile",
+       "-ExecutionPolicy",
+       "Bypass",
+       "-File",
+       "INSTALL\\start.ps1"
+      ],
+      "env": {},
+      "commandLine": "-NoProfile -ExecutionPolicy Bypass -File INSTALL\\start.ps1"
+     },
+     "configFiles": [
+      {
+       "path": "server.properties",
+       "content": "server-port=25565\r\nenable-rcon=true\r\nrcon.port=25575\r\nrcon.password=a b \"q\" \\ end\\\r\nbroadcast-rcon-to-ops=true\r\nenable-query=true\r\nquery.port=25565\r\nmotd=a b \"q\" \\ end\\\r\nmax-players=20\r\nonline-mode=true\r\nwhite-list=false\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "start.bat",
+      "configPath": "server.properties",
+      "configPaths": {
+       "server.properties": "server.properties"
+      },
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 25575,
+       "rconPassword": "a b \"q\" \\ end\\"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 25576,
+      "rconPort": 25586,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "Plain Value 1",
+      "maxMemoryGB": 4,
+      "eulaAccepted": true
+     },
+     "launch": {
+      "exe": "PowerShell.exe",
+      "cwd": "",
+      "args": [
+       "-NoProfile",
+       "-ExecutionPolicy",
+       "Bypass",
+       "-File",
+       "INSTALL\\start.ps1"
+      ],
+      "env": {},
+      "commandLine": "-NoProfile -ExecutionPolicy Bypass -File INSTALL\\start.ps1"
+     },
+     "configFiles": [
+      {
+       "path": "eula.txt",
+       "content": "#By changing the setting below to TRUE you are indicating your agreement to Mojang's EULA (https://aka.ms/MinecraftEULA).\r\neula=true\r\n"
+      },
+      {
+       "path": "server.properties",
+       "content": "server-port=25576\r\nenable-rcon=true\r\nrcon.port=25586\r\nrcon.password=Plain Value 1\r\nbroadcast-rcon-to-ops=true\r\nenable-query=true\r\nquery.port=25576\r\nmotd=Plain Value 1\r\nmax-players=20\r\nonline-mode=true\r\nwhite-list=false\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "start.bat",
+      "configPath": "server.properties",
+      "configPaths": {
+       "server.properties": "server.properties"
+      },
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 25586,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
     }
    }
   },
@@ -6721,6 +8049,227 @@
     }
    }
   },
+  "palworld": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8920,
+      "queryPort": 8922,
+      "rconPort": 8923,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "rconPassword": ""
+     },
+     "launch": {
+      "exe": "PalServer.exe",
+      "cwd": "",
+      "args": [
+       "-ServerName=Srv One",
+       "-password=",
+       "-port=8920",
+       "-publicport=8920",
+       "-region=NA",
+       "-players=32",
+       "-log",
+       "-nosteam",
+       "-publiclobby"
+      ],
+      "env": {},
+      "commandLine": "-ServerName=\"Srv One\" -password=\"\" -port=8920 -publicport=8920 -region=NA -players=32 -log -nosteam -publiclobby"
+     },
+     "configFiles": [
+      {
+       "path": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+       "content": "[/Script/Pal.PalGameWorldSettings]\r\nOptionSettings=(ServerName=\"Srv One\",ServerPassword=\"\",AdminPassword=\"\",PublicPort=8920,ServerPlayerMaxNum=32,RCONEnabled=True,RCONPort=8923,RESTAPIEnabled=True,RESTAPIPort=8922)\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Palworld.bat",
+      "configPath": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "palworld",
+       "rconPort": 8923,
+       "rconPassword": ""
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8921,
+      "queryPort": 8923,
+      "rconPort": 8924,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "PalServer.exe",
+      "cwd": "",
+      "args": [
+       "-ServerName=Plain Value 1",
+       "-password=Plain Value 1",
+       "-port=8921",
+       "-publicport=8921",
+       "-region=NA",
+       "-players=32",
+       "-log",
+       "-nosteam",
+       "-publiclobby"
+      ],
+      "env": {},
+      "commandLine": "-ServerName=\"Plain Value 1\" -password=\"Plain Value 1\" -port=8921 -publicport=8921 -region=NA -players=32 -log -nosteam -publiclobby"
+     },
+     "configFiles": [
+      {
+       "path": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+       "content": "[/Script/Pal.PalGameWorldSettings]\r\nOptionSettings=(ServerName=\"Plain Value 1\",ServerPassword=\"Plain Value 1\",AdminPassword=\"Plain Value 1\",PublicPort=8921,ServerPlayerMaxNum=32,RCONEnabled=True,RCONPort=8924,RESTAPIEnabled=True,RESTAPIPort=8923)\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Palworld.bat",
+      "configPath": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "palworld",
+       "rconPort": 8924,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8920,
+      "queryPort": 8922,
+      "rconPort": 8923,
+      "sessionName": "a b q \\ end\\",
+      "serverPassword": "a b q \\ end\\",
+      "rconPassword": "a b q \\ end\\"
+     },
+     "launch": {
+      "exe": "PalServer.exe",
+      "cwd": "",
+      "args": [
+       "-ServerName=a b q \\ end\\",
+       "-password=a b q \\ end\\",
+       "-port=8920",
+       "-publicport=8920",
+       "-region=NA",
+       "-players=32",
+       "-log",
+       "-nosteam",
+       "-publiclobby"
+      ],
+      "env": {},
+      "commandLine": "-ServerName=\"a b q \\ end\\\\\" -password=\"a b q \\ end\\\\\" -port=8920 -publicport=8920 -region=NA -players=32 -log -nosteam -publiclobby"
+     },
+     "configFiles": [
+      {
+       "path": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+       "content": "[/Script/Pal.PalGameWorldSettings]\r\nOptionSettings=(ServerName=\"a b q \\ end\\\",ServerPassword=\"a b q \\ end\\\",AdminPassword=\"a b q \\ end\\\",PublicPort=8920,ServerPlayerMaxNum=32,RCONEnabled=True,RCONPort=8923,RESTAPIEnabled=True,RESTAPIPort=8922)\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Palworld.bat",
+      "configPath": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+      "configPaths": null,
+      "sessionName": "a b q \\ end\\",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "palworld",
+       "rconPort": 8923,
+       "rconPassword": "a b q \\ end\\"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8931,
+      "queryPort": 8933,
+      "rconPort": 8934,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "PalServer.exe",
+      "cwd": "",
+      "args": [
+       "-ServerName=Plain Value 1",
+       "-password=Plain Value 1",
+       "-port=8931",
+       "-publicport=8931",
+       "-region=NA",
+       "-players=32",
+       "-log",
+       "-nosteam",
+       "-publiclobby"
+      ],
+      "env": {},
+      "commandLine": "-ServerName=\"Plain Value 1\" -password=\"Plain Value 1\" -port=8931 -publicport=8931 -region=NA -players=32 -log -nosteam -publiclobby"
+     },
+     "configFiles": [
+      {
+       "path": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+       "content": "[/Script/Pal.PalGameWorldSettings]\r\nOptionSettings=(ServerName=\"Plain Value 1\",ServerPassword=\"Plain Value 1\",AdminPassword=\"Plain Value 1\",PublicPort=8931,ServerPlayerMaxNum=32,RCONEnabled=True,RCONPort=8934,RESTAPIEnabled=True,RESTAPIPort=8933)\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Palworld.bat",
+      "configPath": "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "queryProtocol": "palworld",
+       "rconPort": 8934,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
   "pixark": {
    "problems": [],
    "cases": {
@@ -7126,6 +8675,440 @@
     }
    }
   },
+  "rust": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 28015,
+      "queryPort": 28017,
+      "rconPort": 28018,
+      "sessionName": "Srv One",
+      "rconPassword": ""
+     },
+     "launch": {
+      "exe": "RustDedicated.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-nographics",
+       "-logfile",
+       "rustserver.log",
+       "+server.ip",
+       "0.0.0.0",
+       "+server.port",
+       "28015",
+       "+server.queryport",
+       "28017",
+       "+rcon.ip",
+       "127.0.0.1",
+       "+rcon.port",
+       "28018",
+       "+rcon.password",
+       "",
+       "+rcon.web",
+       "0",
+       "+app.port",
+       "-1",
+       "+server.identity",
+       "srv-one",
+       "+server.hostname",
+       "Srv One",
+       "+server.maxplayers",
+       "20",
+       "+server.worldsize",
+       "3000",
+       "+server.seed",
+       "1337",
+       "+server.saveinterval",
+       "300"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -nographics -logfile rustserver.log +server.ip 0.0.0.0 +server.port 28015 +server.queryport 28017 +rcon.ip 127.0.0.1 +rcon.port 28018 +rcon.password \"\" +rcon.web 0 +app.port -1 +server.identity srv-one +server.hostname \"Srv One\" +server.maxplayers 20 +server.worldsize 3000 +server.seed 1337 +server.saveinterval 300"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Rust.bat",
+      "configPath": "server/srv-one/cfg/server.cfg",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 28018,
+       "rconPassword": ""
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 28016,
+      "queryPort": 28018,
+      "rconPort": 28019,
+      "sessionName": "Plain Value 1",
+      "rconPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "RustDedicated.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-nographics",
+       "-logfile",
+       "rustserver.log",
+       "+server.ip",
+       "0.0.0.0",
+       "+server.port",
+       "28016",
+       "+server.queryport",
+       "28018",
+       "+rcon.ip",
+       "127.0.0.1",
+       "+rcon.port",
+       "28019",
+       "+rcon.password",
+       "Plain Value 1",
+       "+rcon.web",
+       "0",
+       "+app.port",
+       "-1",
+       "+server.identity",
+       "srv-one",
+       "+server.hostname",
+       "Plain Value 1",
+       "+server.maxplayers",
+       "20",
+       "+server.worldsize",
+       "3000",
+       "+server.seed",
+       "1337",
+       "+server.saveinterval",
+       "300"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -nographics -logfile rustserver.log +server.ip 0.0.0.0 +server.port 28016 +server.queryport 28018 +rcon.ip 127.0.0.1 +rcon.port 28019 +rcon.password \"Plain Value 1\" +rcon.web 0 +app.port -1 +server.identity srv-one +server.hostname \"Plain Value 1\" +server.maxplayers 20 +server.worldsize 3000 +server.seed 1337 +server.saveinterval 300"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Rust.bat",
+      "configPath": "server/srv-one/cfg/server.cfg",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 28019,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 28015,
+      "queryPort": 28017,
+      "rconPort": 28018,
+      "sessionName": "a b \"q\" \\ end\\",
+      "rconPassword": "a b \"q\" \\ end\\"
+     },
+     "launch": {
+      "exe": "RustDedicated.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-nographics",
+       "-logfile",
+       "rustserver.log",
+       "+server.ip",
+       "0.0.0.0",
+       "+server.port",
+       "28015",
+       "+server.queryport",
+       "28017",
+       "+rcon.ip",
+       "127.0.0.1",
+       "+rcon.port",
+       "28018",
+       "+rcon.password",
+       "a b \"q\" \\ end\\",
+       "+rcon.web",
+       "0",
+       "+app.port",
+       "-1",
+       "+server.identity",
+       "srv-one",
+       "+server.hostname",
+       "a b \"q\" \\ end\\",
+       "+server.maxplayers",
+       "20",
+       "+server.worldsize",
+       "3000",
+       "+server.seed",
+       "1337",
+       "+server.saveinterval",
+       "300"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -nographics -logfile rustserver.log +server.ip 0.0.0.0 +server.port 28015 +server.queryport 28017 +rcon.ip 127.0.0.1 +rcon.port 28018 +rcon.password \"a b \\\"q\\\" \\ end\\\\\" +rcon.web 0 +app.port -1 +server.identity srv-one +server.hostname \"a b \\\"q\\\" \\ end\\\\\" +server.maxplayers 20 +server.worldsize 3000 +server.seed 1337 +server.saveinterval 300"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Rust.bat",
+      "configPath": "server/srv-one/cfg/server.cfg",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 28018,
+       "rconPassword": "a b \"q\" \\ end\\"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 28026,
+      "queryPort": 28028,
+      "rconPort": 28029,
+      "sessionName": "Plain Value 1",
+      "rconPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "RustDedicated.exe",
+      "cwd": "",
+      "args": [
+       "-batchmode",
+       "-nographics",
+       "-logfile",
+       "rustserver.log",
+       "+server.ip",
+       "0.0.0.0",
+       "+server.port",
+       "28026",
+       "+server.queryport",
+       "28028",
+       "+rcon.ip",
+       "127.0.0.1",
+       "+rcon.port",
+       "28029",
+       "+rcon.password",
+       "Plain Value 1",
+       "+rcon.web",
+       "0",
+       "+app.port",
+       "-1",
+       "+server.identity",
+       "srv-one",
+       "+server.hostname",
+       "Plain Value 1",
+       "+server.maxplayers",
+       "20",
+       "+server.worldsize",
+       "3000",
+       "+server.seed",
+       "1337",
+       "+server.saveinterval",
+       "300"
+      ],
+      "env": {},
+      "commandLine": "-batchmode -nographics -logfile rustserver.log +server.ip 0.0.0.0 +server.port 28026 +server.queryport 28028 +rcon.ip 127.0.0.1 +rcon.port 28029 +rcon.password \"Plain Value 1\" +rcon.web 0 +app.port -1 +server.identity srv-one +server.hostname \"Plain Value 1\" +server.maxplayers 20 +server.worldsize 3000 +server.seed 1337 +server.saveinterval 300"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Rust.bat",
+      "configPath": "server/srv-one/cfg/server.cfg",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 28029,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
+  "satisfactory": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7777,
+      "queryPort": 8888
+     },
+     "launch": {
+      "exe": "FactoryServer.exe",
+      "cwd": "",
+      "args": [
+       "-Port=7777",
+       "-ReliablePort=8888",
+       "-log",
+       "-unattended"
+      ],
+      "env": {},
+      "commandLine": "-Port=7777 -ReliablePort=8888 -log -unattended"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Satisfactory.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7778,
+      "queryPort": 8889
+     },
+     "launch": {
+      "exe": "FactoryServer.exe",
+      "cwd": "",
+      "args": [
+       "-Port=7778",
+       "-ReliablePort=8889",
+       "-log",
+       "-unattended"
+      ],
+      "env": {},
+      "commandLine": "-Port=7778 -ReliablePort=8889 -log -unattended"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Satisfactory.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7777,
+      "queryPort": 8888
+     },
+     "launch": {
+      "exe": "FactoryServer.exe",
+      "cwd": "",
+      "args": [
+       "-Port=7777",
+       "-ReliablePort=8888",
+       "-log",
+       "-unattended"
+      ],
+      "env": {},
+      "commandLine": "-Port=7777 -ReliablePort=8888 -log -unattended"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Satisfactory.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7788,
+      "queryPort": 8899
+     },
+     "launch": {
+      "exe": "FactoryServer.exe",
+      "cwd": "",
+      "args": [
+       "-Port=7788",
+       "-ReliablePort=8899",
+       "-log",
+       "-unattended"
+      ],
+      "env": {},
+      "commandLine": "-Port=7788 -ReliablePort=8899 -log -unattended"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Satisfactory.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": false,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
   "scpsl": {
    "problems": [],
    "cases": {
@@ -7468,6 +9451,231 @@
     }
    }
   },
+  "sotf": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8766,
+      "queryPort": 27016,
+      "sessionName": "",
+      "serverPassword": "",
+      "blobSyncPort": 8768
+     },
+     "launch": {
+      "exe": "SonsOfTheForestDS.exe",
+      "cwd": "",
+      "args": [
+       "-userdatapath",
+       "INSTALL\\userdata",
+       "-batchmode",
+       "-nographics"
+      ],
+      "env": {
+       "SteamAppId": "1326470",
+       "SteamGameId": "1326470"
+      },
+      "commandLine": "-userdatapath INSTALL\\userdata -batchmode -nographics"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "1326470"
+      },
+      {
+       "path": "userdata/dedicatedserver.cfg",
+       "content": "{\r\n  \"IpAddress\": \"0.0.0.0\",\r\n  \"GamePort\": 8766,\r\n  \"QueryPort\": 27016,\r\n  \"BlobSyncPort\": 8768,\r\n  \"ServerName\": \"\",\r\n  \"MaxPlayers\": 8,\r\n  \"Password\": \"\",\r\n  \"LanOnly\": false,\r\n  \"SaveSlot\": 1,\r\n  \"SaveMode\": \"Continue\",\r\n  \"GameMode\": \"Normal\",\r\n  \"SkipNetworkAccessibilityTest\": true,\r\n  \"LogFilesEnabled\": true\r\n}\r\n"
+      },
+      {
+       "path": "userdata/ownerswhitelist.txt",
+       "content": "# Server owners: the Steam ID of everyone allowed to administer the server in game, one per line.\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_SOTF.bat",
+      "configPath": "userdata/dedicatedserver.cfg",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8767,
+      "queryPort": 27017,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "blobSyncPort": 8769
+     },
+     "launch": {
+      "exe": "SonsOfTheForestDS.exe",
+      "cwd": "",
+      "args": [
+       "-userdatapath",
+       "INSTALL\\userdata",
+       "-batchmode",
+       "-nographics"
+      ],
+      "env": {
+       "SteamAppId": "1326470",
+       "SteamGameId": "1326470"
+      },
+      "commandLine": "-userdatapath INSTALL\\userdata -batchmode -nographics"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "1326470"
+      },
+      {
+       "path": "userdata/dedicatedserver.cfg",
+       "content": "{\r\n  \"IpAddress\": \"0.0.0.0\",\r\n  \"GamePort\": 8767,\r\n  \"QueryPort\": 27017,\r\n  \"BlobSyncPort\": 8769,\r\n  \"ServerName\": \"Plain Value 1\",\r\n  \"MaxPlayers\": 8,\r\n  \"Password\": \"Plain Value 1\",\r\n  \"LanOnly\": false,\r\n  \"SaveSlot\": 1,\r\n  \"SaveMode\": \"Continue\",\r\n  \"GameMode\": \"Normal\",\r\n  \"SkipNetworkAccessibilityTest\": true,\r\n  \"LogFilesEnabled\": true\r\n}\r\n"
+      },
+      {
+       "path": "userdata/ownerswhitelist.txt",
+       "content": "# Server owners: the Steam ID of everyone allowed to administer the server in game, one per line.\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_SOTF.bat",
+      "configPath": "userdata/dedicatedserver.cfg",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8766,
+      "queryPort": 27016,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\",
+      "blobSyncPort": 8768
+     },
+     "launch": {
+      "exe": "SonsOfTheForestDS.exe",
+      "cwd": "",
+      "args": [
+       "-userdatapath",
+       "INSTALL\\userdata",
+       "-batchmode",
+       "-nographics"
+      ],
+      "env": {
+       "SteamAppId": "1326470",
+       "SteamGameId": "1326470"
+      },
+      "commandLine": "-userdatapath INSTALL\\userdata -batchmode -nographics"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "1326470"
+      },
+      {
+       "path": "userdata/dedicatedserver.cfg",
+       "content": "{\r\n  \"IpAddress\": \"0.0.0.0\",\r\n  \"GamePort\": 8766,\r\n  \"QueryPort\": 27016,\r\n  \"BlobSyncPort\": 8768,\r\n  \"ServerName\": \"a b \\\"q\\\" \\\\ end\\\\\",\r\n  \"MaxPlayers\": 8,\r\n  \"Password\": \"a b \\\"q\\\" \\\\ end\\\\\",\r\n  \"LanOnly\": false,\r\n  \"SaveSlot\": 1,\r\n  \"SaveMode\": \"Continue\",\r\n  \"GameMode\": \"Normal\",\r\n  \"SkipNetworkAccessibilityTest\": true,\r\n  \"LogFilesEnabled\": true\r\n}\r\n"
+      },
+      {
+       "path": "userdata/ownerswhitelist.txt",
+       "content": "# Server owners: the Steam ID of everyone allowed to administer the server in game, one per line.\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_SOTF.bat",
+      "configPath": "userdata/dedicatedserver.cfg",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8777,
+      "queryPort": 27027,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "blobSyncPort": 8779
+     },
+     "launch": {
+      "exe": "SonsOfTheForestDS.exe",
+      "cwd": "",
+      "args": [
+       "-userdatapath",
+       "INSTALL\\userdata",
+       "-batchmode",
+       "-nographics"
+      ],
+      "env": {
+       "SteamAppId": "1326470",
+       "SteamGameId": "1326470"
+      },
+      "commandLine": "-userdatapath INSTALL\\userdata -batchmode -nographics"
+     },
+     "configFiles": [
+      {
+       "path": "steam_appid.txt",
+       "content": "1326470"
+      },
+      {
+       "path": "userdata/dedicatedserver.cfg",
+       "content": "{\r\n  \"IpAddress\": \"0.0.0.0\",\r\n  \"GamePort\": 8777,\r\n  \"QueryPort\": 27027,\r\n  \"BlobSyncPort\": 8779,\r\n  \"ServerName\": \"Plain Value 1\",\r\n  \"MaxPlayers\": 8,\r\n  \"Password\": \"Plain Value 1\",\r\n  \"LanOnly\": false,\r\n  \"SaveSlot\": 1,\r\n  \"SaveMode\": \"Continue\",\r\n  \"GameMode\": \"Normal\",\r\n  \"SkipNetworkAccessibilityTest\": true,\r\n  \"LogFilesEnabled\": true\r\n}\r\n"
+      },
+      {
+       "path": "userdata/ownerswhitelist.txt",
+       "content": "# Server owners: the Steam ID of everyone allowed to administer the server in game, one per line.\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_SOTF.bat",
+      "configPath": "userdata/dedicatedserver.cfg",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
   "soulmask": {
    "problems": [],
    "cases": {
@@ -7483,7 +9691,7 @@
       "sessionName": "Srv One",
       "mapCode": "Level01_Main",
       "serverPassword": "",
-      "adminPassword": "DFyskMjtkZgh",
+      "adminPassword": "mI2A4kmicqWG",
       "maxPlayers": 20,
       "mods": ""
      },
@@ -7501,7 +9709,7 @@
        "-forcepassthrough",
        "-SteamServerName=Srv One",
        "-MaxPlayers=20",
-       "-adminpsw=DFyskMjtkZgh",
+       "-adminpsw=mI2A4kmicqWG",
        "-pve",
        "-saving=600",
        "-backup=900",
@@ -7510,7 +9718,7 @@
       "env": {
        "SteamAppId": "2646460"
       },
-      "commandLine": "Level01_Main -log -server -UTF8Output -PORT=8777 -QueryPort=8779 -EchoPort=18888 -forcepassthrough -SteamServerName=\"Srv One\" -MaxPlayers=20 -adminpsw=DFyskMjtkZgh -pve -saving=600 -backup=900 -serverpm=2"
+      "commandLine": "Level01_Main -log -server -UTF8Output -PORT=8777 -QueryPort=8779 -EchoPort=18888 -forcepassthrough -SteamServerName=\"Srv One\" -MaxPlayers=20 -adminpsw=mI2A4kmicqWG -pve -saving=600 -backup=900 -serverpm=2"
      },
      "configFiles": [],
      "warnings": [],
@@ -8738,6 +10946,223 @@
      },
      "stop": null,
      "steps": []
+    }
+   }
+  },
+  "subsistence": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8900,
+      "queryPort": 8902,
+      "serverPassword": ""
+     },
+     "launch": {
+      "exe": "Subsistence.exe",
+      "cwd": "Binaries/Win64",
+      "args": [
+       "server",
+       "coldmap1?steamsockets",
+       "-log",
+       "-Password="
+      ],
+      "env": {},
+      "commandLine": "server coldmap1?steamsockets -log -Password=\"\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "UpdateandRun.bat",
+      "configPath": "UDKGame/Config/UDKDedServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "line_set",
+       "path": "UDKGame/Config/UDKEngine.ini",
+       "set": {
+        "Port": "8900",
+        "QueryPort": "8902"
+       },
+       "create": [
+        "[URL]",
+        "Port=8900",
+        "",
+        "[OnlineSubsystemSteamworks.OnlineSubsystemSteamworks]",
+        "QueryPort=8902"
+       ]
+      }
+     ]
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8901,
+      "queryPort": 8903,
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "Subsistence.exe",
+      "cwd": "Binaries/Win64",
+      "args": [
+       "server",
+       "coldmap1?steamsockets",
+       "-log",
+       "-Password=Plain Value 1"
+      ],
+      "env": {},
+      "commandLine": "server coldmap1?steamsockets -log -Password=\"Plain Value 1\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "UpdateandRun.bat",
+      "configPath": "UDKGame/Config/UDKDedServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "line_set",
+       "path": "UDKGame/Config/UDKEngine.ini",
+       "set": {
+        "Port": "8901",
+        "QueryPort": "8903"
+       },
+       "create": [
+        "[URL]",
+        "Port=8901",
+        "",
+        "[OnlineSubsystemSteamworks.OnlineSubsystemSteamworks]",
+        "QueryPort=8903"
+       ]
+      }
+     ]
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8900,
+      "queryPort": 8902,
+      "serverPassword": "a b \"q\" \\ end\\"
+     },
+     "launch": {
+      "exe": "Subsistence.exe",
+      "cwd": "Binaries/Win64",
+      "args": [
+       "server",
+       "coldmap1?steamsockets",
+       "-log",
+       "-Password=a b \"q\" \\ end\\"
+      ],
+      "env": {},
+      "commandLine": "server coldmap1?steamsockets -log -Password=\"a b \\\"q\\\" \\ end\\\\\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "UpdateandRun.bat",
+      "configPath": "UDKGame/Config/UDKDedServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "line_set",
+       "path": "UDKGame/Config/UDKEngine.ini",
+       "set": {
+        "Port": "8900",
+        "QueryPort": "8902"
+       },
+       "create": [
+        "[URL]",
+        "Port=8900",
+        "",
+        "[OnlineSubsystemSteamworks.OnlineSubsystemSteamworks]",
+        "QueryPort=8902"
+       ]
+      }
+     ]
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8911,
+      "queryPort": 8913,
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "Subsistence.exe",
+      "cwd": "Binaries/Win64",
+      "args": [
+       "server",
+       "coldmap1?steamsockets",
+       "-log",
+       "-Password=Plain Value 1"
+      ],
+      "env": {},
+      "commandLine": "server coldmap1?steamsockets -log -Password=\"Plain Value 1\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "UpdateandRun.bat",
+      "configPath": "UDKGame/Config/UDKDedServerSettings.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "line_set",
+       "path": "UDKGame/Config/UDKEngine.ini",
+       "set": {
+        "Port": "8911",
+        "QueryPort": "8913"
+       },
+       "create": [
+        "[URL]",
+        "Port=8911",
+        "",
+        "[OnlineSubsystemSteamworks.OnlineSubsystemSteamworks]",
+        "QueryPort=8913"
+       ]
+      }
+     ]
     }
    }
   },
@@ -10184,6 +12609,207 @@
     }
    }
   },
+  "valheim": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7777,
+      "sessionName": "Srv One",
+      "serverPassword": ""
+     },
+     "launch": {
+      "exe": "valheim_server.exe",
+      "cwd": "",
+      "args": [
+       "-nographics",
+       "-batchmode",
+       "-name",
+       "Srv One",
+       "-port",
+       "7777",
+       "-world",
+       "srv-one",
+       "-savedir",
+       "INSTALL\\saves",
+       "-logFile",
+       "INSTALL\\valheim_server.log",
+       "-password",
+       ""
+      ],
+      "env": {
+       "SteamAppId": "892970"
+      },
+      "commandLine": "-nographics -batchmode -name \"Srv One\" -port 7777 -world srv-one -savedir INSTALL\\saves -logFile INSTALL\\valheim_server.log -password \"\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Valheim-Server-Start.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7778,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "valheim_server.exe",
+      "cwd": "",
+      "args": [
+       "-nographics",
+       "-batchmode",
+       "-name",
+       "Plain Value 1",
+       "-port",
+       "7778",
+       "-world",
+       "srv-one",
+       "-savedir",
+       "INSTALL\\saves",
+       "-logFile",
+       "INSTALL\\valheim_server.log",
+       "-password",
+       "Plain Value 1"
+      ],
+      "env": {
+       "SteamAppId": "892970"
+      },
+      "commandLine": "-nographics -batchmode -name \"Plain Value 1\" -port 7778 -world srv-one -savedir INSTALL\\saves -logFile INSTALL\\valheim_server.log -password \"Plain Value 1\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Valheim-Server-Start.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7777,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\"
+     },
+     "launch": {
+      "exe": "valheim_server.exe",
+      "cwd": "",
+      "args": [
+       "-nographics",
+       "-batchmode",
+       "-name",
+       "a b \"q\" \\ end\\",
+       "-port",
+       "7777",
+       "-world",
+       "srv-one",
+       "-savedir",
+       "INSTALL\\saves",
+       "-logFile",
+       "INSTALL\\valheim_server.log",
+       "-password",
+       "a b \"q\" \\ end\\"
+      ],
+      "env": {
+       "SteamAppId": "892970"
+      },
+      "commandLine": "-nographics -batchmode -name \"a b \\\"q\\\" \\ end\\\\\" -port 7777 -world srv-one -savedir INSTALL\\saves -logFile INSTALL\\valheim_server.log -password \"a b \\\"q\\\" \\ end\\\\\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Valheim-Server-Start.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 7788,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "valheim_server.exe",
+      "cwd": "",
+      "args": [
+       "-nographics",
+       "-batchmode",
+       "-name",
+       "Plain Value 1",
+       "-port",
+       "7788",
+       "-world",
+       "srv-one",
+       "-savedir",
+       "INSTALL\\saves",
+       "-logFile",
+       "INSTALL\\valheim_server.log",
+       "-password",
+       "Plain Value 1"
+      ],
+      "env": {
+       "SteamAppId": "892970"
+      },
+      "commandLine": "-nographics -batchmode -name \"Plain Value 1\" -port 7788 -world srv-one -savedir INSTALL\\saves -logFile INSTALL\\valheim_server.log -password \"Plain Value 1\""
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "Valheim-Server-Start.bat",
+      "configPath": null,
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
   "vein": {
    "problems": [],
    "cases": {
@@ -10389,6 +13015,251 @@
     }
    }
   },
+  "vrising": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 9876,
+      "queryPort": 9878,
+      "sessionName": "",
+      "serverPassword": "",
+      "saveNameFallback": "",
+      "saveName": "srv-one"
+     },
+     "launch": {
+      "exe": "VRisingServer.exe",
+      "cwd": "",
+      "args": [
+       "-persistentDataPath",
+       ".\\save-data",
+       "-serverName",
+       "",
+       "-saveName",
+       "srv-one",
+       "-logFile",
+       ".\\logs\\VRisingServer.log"
+      ],
+      "env": {
+       "SteamAppId": "1604030"
+      },
+      "commandLine": "-persistentDataPath .\\save-data -serverName \"\" -saveName srv-one -logFile .\\logs\\VRisingServer.log"
+     },
+     "configFiles": [
+      {
+       "path": "save-data/Settings/ServerHostSettings.json",
+       "content": "{\r\n  \"Name\": \"\",\r\n  \"Description\": \"\",\r\n  \"Port\": 9876,\r\n  \"QueryPort\": 9878,\r\n  \"MaxConnectedUsers\": 20,\r\n  \"SaveName\": \"srv-one\",\r\n  \"Password\": \"\",\r\n  \"ListOnSteam\": false,\r\n  \"ListOnEOS\": false,\r\n  \"Rcon\": {\r\n    \"Enabled\": false,\r\n    \"Port\": 25575,\r\n    \"Password\": \"\"\r\n  }\r\n}\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_VRising.bat",
+      "configPath": "save-data/Settings/ServerHostSettings.json",
+      "configPaths": {
+       "ServerHostSettings.json": "save-data/Settings/ServerHostSettings.json",
+       "ServerGameSettings.json": "save-data/Settings/ServerGameSettings.json"
+      },
+      "sessionName": "Srv One",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "copy_if_missing",
+       "from": "VRisingServer_Data/StreamingAssets/Settings/ServerGameSettings.json",
+       "to": "save-data/Settings/ServerGameSettings.json"
+      }
+     ]
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 9877,
+      "queryPort": 9879,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "saveNameFallback": "",
+      "saveName": "srv-one"
+     },
+     "launch": {
+      "exe": "VRisingServer.exe",
+      "cwd": "",
+      "args": [
+       "-persistentDataPath",
+       ".\\save-data",
+       "-serverName",
+       "Plain Value 1",
+       "-saveName",
+       "srv-one",
+       "-logFile",
+       ".\\logs\\VRisingServer.log"
+      ],
+      "env": {
+       "SteamAppId": "1604030"
+      },
+      "commandLine": "-persistentDataPath .\\save-data -serverName \"Plain Value 1\" -saveName srv-one -logFile .\\logs\\VRisingServer.log"
+     },
+     "configFiles": [
+      {
+       "path": "save-data/Settings/ServerHostSettings.json",
+       "content": "{\r\n  \"Name\": \"Plain Value 1\",\r\n  \"Description\": \"\",\r\n  \"Port\": 9877,\r\n  \"QueryPort\": 9879,\r\n  \"MaxConnectedUsers\": 20,\r\n  \"SaveName\": \"srv-one\",\r\n  \"Password\": \"Plain Value 1\",\r\n  \"ListOnSteam\": false,\r\n  \"ListOnEOS\": false,\r\n  \"Rcon\": {\r\n    \"Enabled\": false,\r\n    \"Port\": 25575,\r\n    \"Password\": \"\"\r\n  }\r\n}\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_VRising.bat",
+      "configPath": "save-data/Settings/ServerHostSettings.json",
+      "configPaths": {
+       "ServerHostSettings.json": "save-data/Settings/ServerHostSettings.json",
+       "ServerGameSettings.json": "save-data/Settings/ServerGameSettings.json"
+      },
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "copy_if_missing",
+       "from": "VRisingServer_Data/StreamingAssets/Settings/ServerGameSettings.json",
+       "to": "save-data/Settings/ServerGameSettings.json"
+      }
+     ]
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 9876,
+      "queryPort": 9878,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\",
+      "saveNameFallback": "",
+      "saveName": "srv-one"
+     },
+     "launch": {
+      "exe": "VRisingServer.exe",
+      "cwd": "",
+      "args": [
+       "-persistentDataPath",
+       ".\\save-data",
+       "-serverName",
+       "a b \"q\" \\ end\\",
+       "-saveName",
+       "srv-one",
+       "-logFile",
+       ".\\logs\\VRisingServer.log"
+      ],
+      "env": {
+       "SteamAppId": "1604030"
+      },
+      "commandLine": "-persistentDataPath .\\save-data -serverName \"a b \\\"q\\\" \\ end\\\\\" -saveName srv-one -logFile .\\logs\\VRisingServer.log"
+     },
+     "configFiles": [
+      {
+       "path": "save-data/Settings/ServerHostSettings.json",
+       "content": "{\r\n  \"Name\": \"a b \\\"q\\\" \\\\ end\\\\\",\r\n  \"Description\": \"\",\r\n  \"Port\": 9876,\r\n  \"QueryPort\": 9878,\r\n  \"MaxConnectedUsers\": 20,\r\n  \"SaveName\": \"srv-one\",\r\n  \"Password\": \"a b \\\"q\\\" \\\\ end\\\\\",\r\n  \"ListOnSteam\": false,\r\n  \"ListOnEOS\": false,\r\n  \"Rcon\": {\r\n    \"Enabled\": false,\r\n    \"Port\": 25575,\r\n    \"Password\": \"\"\r\n  }\r\n}\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_VRising.bat",
+      "configPath": "save-data/Settings/ServerHostSettings.json",
+      "configPaths": {
+       "ServerHostSettings.json": "save-data/Settings/ServerHostSettings.json",
+       "ServerGameSettings.json": "save-data/Settings/ServerGameSettings.json"
+      },
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "copy_if_missing",
+       "from": "VRisingServer_Data/StreamingAssets/Settings/ServerGameSettings.json",
+       "to": "save-data/Settings/ServerGameSettings.json"
+      }
+     ]
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 9887,
+      "queryPort": 9889,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "saveNameFallback": "",
+      "saveName": "srv-one"
+     },
+     "launch": {
+      "exe": "VRisingServer.exe",
+      "cwd": "",
+      "args": [
+       "-persistentDataPath",
+       ".\\save-data",
+       "-serverName",
+       "Plain Value 1",
+       "-saveName",
+       "srv-one",
+       "-logFile",
+       ".\\logs\\VRisingServer.log"
+      ],
+      "env": {
+       "SteamAppId": "1604030"
+      },
+      "commandLine": "-persistentDataPath .\\save-data -serverName \"Plain Value 1\" -saveName srv-one -logFile .\\logs\\VRisingServer.log"
+     },
+     "configFiles": [
+      {
+       "path": "save-data/Settings/ServerHostSettings.json",
+       "content": "{\r\n  \"Name\": \"Plain Value 1\",\r\n  \"Description\": \"\",\r\n  \"Port\": 9887,\r\n  \"QueryPort\": 9889,\r\n  \"MaxConnectedUsers\": 20,\r\n  \"SaveName\": \"srv-one\",\r\n  \"Password\": \"Plain Value 1\",\r\n  \"ListOnSteam\": false,\r\n  \"ListOnEOS\": false,\r\n  \"Rcon\": {\r\n    \"Enabled\": false,\r\n    \"Port\": 25575,\r\n    \"Password\": \"\"\r\n  }\r\n}\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_VRising.bat",
+      "configPath": "save-data/Settings/ServerHostSettings.json",
+      "configPaths": {
+       "ServerHostSettings.json": "save-data/Settings/ServerHostSettings.json",
+       "ServerGameSettings.json": "save-data/Settings/ServerGameSettings.json"
+      },
+      "sessionName": "Plain Value 1",
+      "queryPort": true,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": [
+      {
+       "type": "copy_if_missing",
+       "from": "VRisingServer_Data/StreamingAssets/Settings/ServerGameSettings.json",
+       "to": "save-data/Settings/ServerGameSettings.json"
+      }
+     ]
+    }
+   }
+  },
   "warfork": {
    "problems": [],
    "cases": {
@@ -10539,6 +13410,147 @@
       "sessionName": "Plain Value 1",
       "queryPort": false,
       "serverPassword": false,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    }
+   }
+  },
+  "windrose": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8890,
+      "sessionName": "Srv One",
+      "serverPassword": ""
+     },
+     "launch": {
+      "exe": "R5/Binaries/Win64/WindroseServer-Win64-Shipping.exe",
+      "cwd": "",
+      "args": [
+       "-log"
+      ],
+      "env": {},
+      "commandLine": "-log"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "StartServerForeground.bat",
+      "configPath": "R5/ServerDescription.json",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8891,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "R5/Binaries/Win64/WindroseServer-Win64-Shipping.exe",
+      "cwd": "",
+      "args": [
+       "-log"
+      ],
+      "env": {},
+      "commandLine": "-log"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "StartServerForeground.bat",
+      "configPath": "R5/ServerDescription.json",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8890,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\"
+     },
+     "launch": {
+      "exe": "R5/Binaries/Win64/WindroseServer-Win64-Shipping.exe",
+      "cwd": "",
+      "args": [
+       "-log"
+      ],
+      "env": {},
+      "commandLine": "-log"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "StartServerForeground.bat",
+      "configPath": "R5/ServerDescription.json",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {}
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 8901,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1"
+     },
+     "launch": {
+      "exe": "R5/Binaries/Win64/WindroseServer-Win64-Shipping.exe",
+      "cwd": "",
+      "args": [
+       "-log"
+      ],
+      "env": {},
+      "commandLine": "-log"
+     },
+     "configFiles": [],
+     "warnings": [],
+     "entry": {
+      "startScript": "StartServerForeground.bat",
+      "configPath": "R5/ServerDescription.json",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
       "workingDir": "",
       "extra": {}
      },
@@ -10813,6 +13825,275 @@
     },
     "windows/ports": {
      "error": "serverPassword has a character or form this game's config cannot hold."
+    }
+   }
+  },
+  "zomboid": {
+   "problems": [],
+   "cases": {
+    "windows/defaults": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 16261,
+      "rconPort": 16270,
+      "sessionName": "Srv One",
+      "serverPassword": "",
+      "rconPassword": "",
+      "maxMemoryGB": 4,
+      "udpPort": 16262,
+      "steamPort1": 16263,
+      "steamPort2": 16264
+     },
+     "launch": {
+      "exe": "jre64/bin/java.exe",
+      "cwd": "",
+      "args": [
+       "-Djava.awt.headless=true",
+       "-Dzomboid.steam=1",
+       "-Dzomboid.znetlog=1",
+       "-XX:+UseZGC",
+       "-XX:-CreateCoredumpOnCrash",
+       "-XX:-OmitStackTraceInFastThrow",
+       "-Xms4g",
+       "-Xmx4g",
+       "-Djava.library.path=natives/",
+       "-cp",
+       "java/;java/projectzomboid.jar",
+       "zombie.network.GameServer",
+       "-statistic",
+       "0",
+       "-cachedir=INSTALL\\zomboid",
+       "-servername",
+       "srv-one",
+       "-adminpassword",
+       ""
+      ],
+      "env": {},
+      "commandLine": "-Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms4g -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -statistic 0 -cachedir=INSTALL\\zomboid -servername srv-one -adminpassword \"\""
+     },
+     "configFiles": [
+      {
+       "path": "zomboid/Server/srv-one.ini",
+       "content": "PublicName=Srv One\r\nPassword=\r\nMaxPlayers=16\r\nDefaultPort=16261\r\nUDPPort=16262\r\nSteamPort1=16263\r\nSteamPort2=16264\r\nRCONPort=16270\r\nRCONPassword=\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Zomboid.bat",
+      "configPath": "zomboid/Server/srv-one.ini",
+      "configPaths": null,
+      "sessionName": "Srv One",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 16270,
+       "rconPassword": ""
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/typed": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 16262,
+      "rconPort": 16271,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "Plain Value 1",
+      "maxMemoryGB": 4,
+      "udpPort": 16263,
+      "steamPort1": 16264,
+      "steamPort2": 16265
+     },
+     "launch": {
+      "exe": "jre64/bin/java.exe",
+      "cwd": "",
+      "args": [
+       "-Djava.awt.headless=true",
+       "-Dzomboid.steam=1",
+       "-Dzomboid.znetlog=1",
+       "-XX:+UseZGC",
+       "-XX:-CreateCoredumpOnCrash",
+       "-XX:-OmitStackTraceInFastThrow",
+       "-Xms4g",
+       "-Xmx4g",
+       "-Djava.library.path=natives/",
+       "-cp",
+       "java/;java/projectzomboid.jar",
+       "zombie.network.GameServer",
+       "-statistic",
+       "0",
+       "-cachedir=INSTALL\\zomboid",
+       "-servername",
+       "srv-one",
+       "-adminpassword",
+       "Plain Value 1"
+      ],
+      "env": {},
+      "commandLine": "-Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms4g -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -statistic 0 -cachedir=INSTALL\\zomboid -servername srv-one -adminpassword \"Plain Value 1\""
+     },
+     "configFiles": [
+      {
+       "path": "zomboid/Server/srv-one.ini",
+       "content": "PublicName=Plain Value 1\r\nPassword=Plain Value 1\r\nMaxPlayers=16\r\nDefaultPort=16262\r\nUDPPort=16263\r\nSteamPort1=16264\r\nSteamPort2=16265\r\nRCONPort=16271\r\nRCONPassword=Plain Value 1\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Zomboid.bat",
+      "configPath": "zomboid/Server/srv-one.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 16271,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/awkward": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 16261,
+      "rconPort": 16270,
+      "sessionName": "a b \"q\" \\ end\\",
+      "serverPassword": "a b \"q\" \\ end\\",
+      "rconPassword": "a b \"q\" \\ end\\",
+      "maxMemoryGB": 105,
+      "udpPort": 16262,
+      "steamPort1": 16263,
+      "steamPort2": 16264
+     },
+     "launch": {
+      "exe": "jre64/bin/java.exe",
+      "cwd": "",
+      "args": [
+       "-Djava.awt.headless=true",
+       "-Dzomboid.steam=1",
+       "-Dzomboid.znetlog=1",
+       "-XX:+UseZGC",
+       "-XX:-CreateCoredumpOnCrash",
+       "-XX:-OmitStackTraceInFastThrow",
+       "-Xms105g",
+       "-Xmx105g",
+       "-Djava.library.path=natives/",
+       "-cp",
+       "java/;java/projectzomboid.jar",
+       "zombie.network.GameServer",
+       "-statistic",
+       "0",
+       "-cachedir=INSTALL\\zomboid",
+       "-servername",
+       "srv-one",
+       "-adminpassword",
+       "a b \"q\" \\ end\\"
+      ],
+      "env": {},
+      "commandLine": "-Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms105g -Xmx105g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -statistic 0 -cachedir=INSTALL\\zomboid -servername srv-one -adminpassword \"a b \\\"q\\\" \\ end\\\\\""
+     },
+     "configFiles": [
+      {
+       "path": "zomboid/Server/srv-one.ini",
+       "content": "PublicName=a b \"q\" \\ end\\\r\nPassword=a b \"q\" \\ end\\\r\nMaxPlayers=16\r\nDefaultPort=16261\r\nUDPPort=16262\r\nSteamPort1=16263\r\nSteamPort2=16264\r\nRCONPort=16270\r\nRCONPassword=a b \"q\" \\ end\\\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Zomboid.bat",
+      "configPath": "zomboid/Server/srv-one.ini",
+      "configPaths": null,
+      "sessionName": "a b \"q\" \\ end\\",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 16270,
+       "rconPassword": "a b \"q\" \\ end\\"
+      }
+     },
+     "stop": null,
+     "steps": []
+    },
+    "windows/ports": {
+     "values": {
+      "name": "Srv One",
+      "installDir": "INSTALL",
+      "steamCmdExe": "STEAMCMD",
+      "slug": "srv-one",
+      "port": 16272,
+      "rconPort": 16281,
+      "sessionName": "Plain Value 1",
+      "serverPassword": "Plain Value 1",
+      "rconPassword": "Plain Value 1",
+      "maxMemoryGB": 4,
+      "udpPort": 16273,
+      "steamPort1": 16274,
+      "steamPort2": 16275
+     },
+     "launch": {
+      "exe": "jre64/bin/java.exe",
+      "cwd": "",
+      "args": [
+       "-Djava.awt.headless=true",
+       "-Dzomboid.steam=1",
+       "-Dzomboid.znetlog=1",
+       "-XX:+UseZGC",
+       "-XX:-CreateCoredumpOnCrash",
+       "-XX:-OmitStackTraceInFastThrow",
+       "-Xms4g",
+       "-Xmx4g",
+       "-Djava.library.path=natives/",
+       "-cp",
+       "java/;java/projectzomboid.jar",
+       "zombie.network.GameServer",
+       "-statistic",
+       "0",
+       "-cachedir=INSTALL\\zomboid",
+       "-servername",
+       "srv-one",
+       "-adminpassword",
+       "Plain Value 1"
+      ],
+      "env": {},
+      "commandLine": "-Djava.awt.headless=true -Dzomboid.steam=1 -Dzomboid.znetlog=1 -XX:+UseZGC -XX:-CreateCoredumpOnCrash -XX:-OmitStackTraceInFastThrow -Xms4g -Xmx4g -Djava.library.path=natives/ -cp java/;java/projectzomboid.jar zombie.network.GameServer -statistic 0 -cachedir=INSTALL\\zomboid -servername srv-one -adminpassword \"Plain Value 1\""
+     },
+     "configFiles": [
+      {
+       "path": "zomboid/Server/srv-one.ini",
+       "content": "PublicName=Plain Value 1\r\nPassword=Plain Value 1\r\nMaxPlayers=16\r\nDefaultPort=16272\r\nUDPPort=16273\r\nSteamPort1=16274\r\nSteamPort2=16275\r\nRCONPort=16281\r\nRCONPassword=Plain Value 1\r\n"
+      }
+     ],
+     "warnings": [],
+     "entry": {
+      "startScript": "Start_Zomboid.bat",
+      "configPath": "zomboid/Server/srv-one.ini",
+      "configPaths": null,
+      "sessionName": "Plain Value 1",
+      "queryPort": false,
+      "serverPassword": true,
+      "workingDir": "",
+      "extra": {
+       "rconPort": 16281,
+       "rconPassword": "Plain Value 1"
+      }
+     },
+     "stop": null,
+     "steps": []
     }
    }
   },

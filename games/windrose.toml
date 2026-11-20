@@ -1,0 +1,64 @@
+# Converted from the windrose template in src/server/data/gameTemplates.js.
+#
+# Gaps (not expressible in pack schema v1):
+# - patchAfterFirstBoot (MAJOR): the old creation flow started the server once so it could write its own
+#   R5/ServerDescription.json (invite code, persistent id), stopped it, then patched ServerName, Password,
+#   IsPasswordProtected and MaxPlayerCount into that JSON. The pack has no first-boot step and no JSON patch,
+#   so the name, password and player limit are NOT written into the server file. They are only kept on the
+#   panel's server entry. Needs a schema extension (first-boot start/stop plus a JSON patch) before this game is
+#   usable from the Rust daemon with its settings applied.
+# - maxPlayers is not a form field here (the old form did not offer it either), so MaxPlayerCount is not set.
+# - Window title "Windrose" and the /abovenormal priority class are not expressible; the window is minimized only.
+# - The port is declared because the old form asked for it, but neither the old code nor the pack passes it to
+#   the game (the old start line has only -log). Kept as is; check whether the server listens on it.
+# - Port protocol is not in the old definition; declared as udp.
+# - [ui] is omitted: the create form still uses the JS listing until the template is deleted.
+
+schema = 1
+
+[game]
+id = "windrose"
+name = "Windrose"
+type = "windrose"
+method = "process"
+process_name = "WindroseServer-Win64-Shipping.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "4129620"
+store_app_id = "3041230"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave empty for none)"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Port"
+default = 8890
+proto = "udp"
+
+[launch]
+cwd = ""
+args = ["-log"]
+
+[launch.windows]
+exe = "R5/Binaries/Win64/WindroseServer-Win64-Shipping.exe"
+
+[entry]
+start_script = "StartServerForeground.bat"
+config_path = "R5/ServerDescription.json"
+session_name = "{sessionName}"
+server_password = true
+
+[ui]
+fields = ["sessionName", "serverPassword"]

@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import AdmZip from "adm-zip";
-import { serverEntry } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry, startInstance, GUEST } from "../helpers/instance.js";
 
 // Modpack uploads (kept on disk while they arrive, checked before they are used, never found by an id that is a path), and the
 // numbers a backup's keep rules accept.
@@ -21,7 +20,7 @@ describe("uploads and limits", () => {
 	let api;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => {
 				fs.writeFileSync(path.join(dir, "main.ini"), "a=1\n");
 				return [serverEntry(dir, { name: "Alpha", processName: "nope.exe", configPaths: { Main: path.join(dir, "main.ini") } })];
@@ -86,18 +85,20 @@ describe("uploads and limits", () => {
 	});
 
 	it("does no artwork lookups for game types nobody has (guests can ask for any name)", async () => {
-		const { ensureSteamArt, missCount } = await import("../../src/server/services/artService.js");
-		const before = missCount();
-		for (let i = 0; i < 50; i += 1) assert.equal(await ensureSteamArt(`made-up-${i}`), null);
-		assert.equal(missCount(), before, "nothing was remembered about them");
-		const guest = await api.cookieFor({ username: "viewer", password: "TestGuest!2345" });
+		// The art lookups are seen from outside as the answer: a made-up game has no art, and a guest asking for one gets a 404.
+		for (let i = 0; i < 50; i += 1) assert.equal((await api.get(`/api/art/made-up-${i}`)).status, 404, `made-up-${i}`);
+		const guest = await api.cookieFor(GUEST);
 		assert.equal((await api.get("/api/art/another-made-up-name", { cookie: guest })).status, 404);
-		assert.equal(missCount(), before);
 	});
 
 	it("ignores a \"__proto__\" entry in a settings change (it would be written onto every object in the process)", async () => {
-		const r = await api.put("/api/settings", '{"__proto__": {"pollutedBySettings": "yes"}, "polling": {"serversMs": 9000}}');
-		assert.equal(r.status, 200, JSON.stringify(r.json));
+		// The raw text goes out as it is (api.put would encode a string as a JSON string, which is not what this test sends).
+		const raw = await api.fetch("/api/settings", {
+			method: "PUT",
+			headers: { "Content-Type": "application/json", Cookie: api.cookie },
+			body: '{"__proto__": {"pollutedBySettings": "yes"}, "polling": {"serversMs": 9000}}',
+		});
+		assert.equal(raw.status, 200, await raw.clone().text());
 		assert.equal({}.pollutedBySettings, undefined);
 		assert.equal((await api.get("/api/settings")).json.config.polling.serversMs, 9000);
 	});

@@ -4,8 +4,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { generateSigningKey, publicKeyOf, signManifest, verifyManifest } from "../../src/server/util/updateSignature.js";
-import { UPDATE_PUBLIC_KEYS, trustedUpdateKeys, signatureRequired } from "../../src/shared/updateKey.js";
+import { generateSigningKey, publicKeyOf, signManifest, verifyManifest } from "../../scripts/lib/updateSignature.mjs";
+import { UPDATE_PUBLIC_KEYS, trustedUpdateKeys, signatureRequired } from "../../scripts/lib/updateKey.mjs";
 
 // A release's update manifest is signed by the maker; the app checks it against a public key built into it.
 

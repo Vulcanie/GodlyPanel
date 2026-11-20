@@ -20,3 +20,6 @@ docs/plans/GAMES_BATCH_*_PLAN.md
 
 # Local project-manager notes (Obsidian vault) for the power-features work
 project-vault/
+
+# Local run from source (npm run dev)
+data-dev/

@@ -2,6 +2,8 @@
 
 use std::io::{BufRead, Write};
 
+mod migrate;
+
 use gp_core::config::Config;
 use gp_core::paths::DataDirs;
 
@@ -12,6 +14,7 @@ commands:
   version         print the godlyctl version
   config check    check config.json and print the resolved settings
   hash-password   read a password on stdin, print its bcrypt hash
+  migrate         one-time data folder migration for 1.0 (add --dry-run to preview)
   help            show this message
 ";
 
@@ -37,6 +40,8 @@ pub fn run(
         }
         ["config", "check"] => config_check(&DataDirs::from_env(), env, out, err),
         ["hash-password"] => hash_password(input, out, err),
+        ["migrate"] => migrate::run(&DataDirs::from_env(), false, out, err),
+        ["migrate", "--dry-run"] => migrate::run(&DataDirs::from_env(), true, out, err),
         _ => {
             let _ = writeln!(err, "godlyctl: unknown command: {}", args.join(" "));
             let _ = err.write_all(USAGE.as_bytes());

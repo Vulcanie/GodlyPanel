@@ -1,0 +1,113 @@
+# Converted from src/server/data/gameTemplates.js (id "palworld").
+# Gaps (not expressible in pack schema v1, or dropped on purpose):
+# - The window title ("title ... Launcher" in the .bat) is not carried.
+# - maxPlayers is not a form field in the template, so the old fallback 32 is fixed here (-players=32, ServerPlayerMaxNum=32).
+# - -region=NA is fixed here.
+# - The old config builder stripped double quotes from the name and password values. The pack's `replace` does this on the field
+#   values, so the same stripping also reaches the -ServerName and -password launch arguments.
+# - The entry type is "Palword" (the template's spelling, kept so existing entries still match).
+
+schema = 1
+
+[game]
+id = "palworld"
+name = "Palworld"
+type = "Palword"
+method = "gamedig"
+process_name = "PalServer-Win64-Shipping-Cmd.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "2394010"
+store_app_id = "1623730"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+replace = { pattern = '"', with = "" }
+
+[[field]]
+key = "serverPassword"
+type = "password"
+replace = { pattern = '"', with = "" }
+
+[[field]]
+key = "rconPassword"
+label = "RCON / Admin Password"
+type = "password"
+replace = { pattern = '"', with = "" }
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 8920
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "REST API Port"
+default = 8922
+proto = "tcp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port"
+default = 8923
+proto = "tcp"
+
+[launch]
+cwd = ""
+args = [
+  "-ServerName={sessionName}",
+  "-password={serverPassword}",
+  "-port={port}",
+  "-publicport={port}",
+  "-region=NA",
+  "-players=32",
+  "-log",
+  "-nosteam",
+  "-publiclobby",
+]
+
+[launch.windows]
+exe = "PalServer.exe"
+
+[[config_file]]
+path = "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini"
+kind = "lines"
+lines = [
+  "[/Script/Pal.PalGameWorldSettings]",
+  'OptionSettings=(ServerName="{sessionName}",ServerPassword="{serverPassword}",AdminPassword="{rconPassword}",PublicPort={port},ServerPlayerMaxNum=32,RCONEnabled=True,RCONPort={rconPort},RESTAPIEnabled=True,RESTAPIPort={queryPort})',
+]
+
+[[backup]]
+path = "Pal/Saved/SaveGames"
+label = "Saved worlds and players"
+
+[[backup]]
+path = "Pal/Saved/Config/WindowsServer"
+label = "Server settings"
+
+[[log]]
+kind = "dir"
+path = "Pal/Saved/Logs"
+label = "Server logs"
+
+[entry]
+start_script = "Start_Palworld.bat"
+config_path = "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.extra]
+queryProtocol = "palworld"
+rconPort = "{rconPort}"
+rconPassword = "{rconPassword}"
+
+[ui]
+fields = ["sessionName", "serverPassword", "rconPassword"]

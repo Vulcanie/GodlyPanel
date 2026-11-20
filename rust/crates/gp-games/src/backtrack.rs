@@ -541,9 +541,17 @@ fn canon(c: char) -> char {
     }
 }
 
+/// The most work one search may do (S9 hardening): a pattern like `(a+)+$` on a long line would otherwise run for
+/// years, and a long line under `.*` would nest deeper than the thread's stack. Past either limit the search ends as
+/// "no match", the same answer a pattern that does not apply gives.
+const MAX_STEPS: u64 = 4_000_000;
+const MAX_DEPTH: u32 = 1_500;
+
 struct Matcher<'a> {
     prog: &'a Program,
     text: &'a [char],
+    steps: std::cell::Cell<u64>,
+    depth: std::cell::Cell<u32>,
 }
 
 type Cont<'k> = &'k mut dyn FnMut(usize, &mut Caps) -> bool;
@@ -567,6 +575,21 @@ impl Matcher<'_> {
     }
 
     fn node(&self, n: &Node, pos: usize, caps: &mut Caps, k: Cont<'_>) -> bool {
+        let steps = self.steps.get() + 1;
+        self.steps.set(steps);
+        let depth = self.depth.get();
+        if steps > MAX_STEPS || depth >= MAX_DEPTH {
+            // Make every later attempt stop at once too.
+            self.steps.set(MAX_STEPS + 1);
+            return false;
+        }
+        self.depth.set(depth + 1);
+        let found = self.node_inner(n, pos, caps, k);
+        self.depth.set(depth);
+        found
+    }
+
+    fn node_inner(&self, n: &Node, pos: usize, caps: &mut Caps, k: Cont<'_>) -> bool {
         let text = self.text;
         match n {
             Node::Empty => k(pos, caps),
@@ -727,6 +750,8 @@ impl Program {
         let matcher = Matcher {
             prog: self,
             text: &chars,
+            steps: std::cell::Cell::new(0),
+            depth: std::cell::Cell::new(0),
         };
         for s in start_char..=chars.len() {
             let mut caps: Caps = vec![None; self.groups + 1];

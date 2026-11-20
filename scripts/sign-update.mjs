@@ -8,8 +8,8 @@
 // would be refused by every installed copy.
 import fs from "node:fs";
 import path from "node:path";
-import { signManifest, publicKeyOf, verifyManifest } from "../src/server/util/updateSignature.js";
-import { trustedUpdateKeys } from "../src/shared/updateKey.js";
+import { signManifest, publicKeyOf, verifyManifest } from "./lib/updateSignature.mjs";
+import { trustedUpdateKeys } from "./lib/updateKey.mjs";
 
 const args = process.argv.slice(2);
 const keyAt = args.indexOf("--key");
@@ -29,7 +29,7 @@ if (!pem.trim()) fail("No signing key. Set UPDATE_SIGNING_KEY (the repository se
 const manifestFile = path.join(dist, "update-manifest.json");
 if (!fs.existsSync(manifestFile)) fail(`No ${manifestFile}. Run scripts/release-manifest.mjs first.`);
 const keys = trustedUpdateKeys();
-if (keys.length === 0) fail("No public key is built into the app yet (src/shared/updateKey.js), so there is nothing to check this signature against.");
+if (keys.length === 0) fail("No public key is built into the app yet (scripts/lib/updateKey.mjs), so there is nothing to check this signature against.");
 if (!keys.includes(publicKeyOf(pem))) fail("This signing key doesn't match any public key built into the app, so installed copies would refuse the update.");
 
 const manifest = fs.readFileSync(manifestFile);

@@ -1,29 +1,40 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
-import { GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import path from "node:path";
+import { GUEST, ROOT, freePort, sleep, startInstance } from "../helpers/instance.js";
 
 // The community listener faces the internet, so a visitor who sends a request a byte at a time must not be able to hold a
 // connection open for ever. The limit is on receiving the request: a live-update stream (a GET that is complete as soon as its
 // headers are in) goes on as long as the visitor stays.
 
-const PUBLIC = "limits-test.example.com";
+// The public name the stand-in tunnel (tests/helpers/fakeCloudflared.js) gives out.
+const PUBLIC = "fake-test-name.trycloudflare.com";
+const FAKE = path.join(ROOT, "tests", "helpers", "fakeCloudflared.js");
 
 describe("the community listener's request time limit", () => {
 	let panel;
-	let listener;
 	let port;
 	let guestCookie;
 
 	before(async () => {
-		panel = await startInProcess({});
-		guestCookie = await panel.api.cookieFor(GUEST);
-		listener = await import("../../src/server/services/communityListener.js");
-		port = await listener.startListener({ port: 0, hostRule: () => ({ exact: PUBLIC }), requestTimeoutMs: 600, checkEveryMs: 100 });
+		port = await freePort();
+		panel = await startInstance({
+			env: { GHP_CLOUDFLARED_EXE: process.execPath, GHP_CLOUDFLARED_PREARGS: JSON.stringify([FAKE]), GP_TEST_COMMUNITY_REQUEST_TIMEOUT_MS: "600" },
+		});
+		const api = panel.api;
+		guestCookie = await api.cookieFor(GUEST);
+		assert.equal((await api.put("/api/community", { port })).status, 200);
+		const r = await api.post("/api/community/enable");
+		assert.equal(r.status, 200, JSON.stringify(r.json));
+		for (let i = 0; i < 40; i += 1) {
+			const status = (await api.get("/api/community")).json;
+			if (status.tunnel.status === "connected" && status.publicUrl) break;
+			await sleep(250);
+		}
 	});
 	after(async () => {
-		await listener.stopListener();
+		await panel.api.post("/api/community/disable");
 		await panel.stop();
 	});
 

@@ -1,0 +1,70 @@
+schema = 1
+
+[game]
+launch_options = "true"
+id = "corekeeper"
+name = "Core Keeper"
+type = "corekeeper"
+method = "process"
+process_name = "CoreKeeperServer.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "1963720"
+store_app_id = "1621690"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "World Name (shown to players)"
+type = "text"
+
+[[field]]
+key = "serverPassword"
+label = "Server Password"
+type = "password"
+
+# With a port set the server accepts direct connections by IP. Saves go in the server's own data folder.
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 27015
+proto = "udp"
+
+# The server binds the port after the game port as well.
+[[implicit_port]]
+offset = 1
+label = "its second UDP port"
+
+[launch]
+cwd = ""
+exe = "CoreKeeperServer.exe"
+args = [
+  "-batchmode",
+  "-logfile",
+  "CoreKeeperServerLog.txt",
+  "-datapath",
+  '{installDir}\data',
+  "-port",
+  "{port}",
+  "-worldname",
+  "{sessionName}",
+  "-world",
+  "0",
+  { when = "serverPassword", arg = ["-password", "{serverPassword}"] },
+  "-maxplayers",
+  "8",
+]
+
+[entry]
+start_script = "Start_CoreKeeper.bat"
+session_name = "{sessionName}"
+server_password = true
+
+[ui]
+fields = ["sessionName", "serverPassword"]
+
+[ui.field_meta.sessionName]
+label = "World Name (shown to players)"
+type = "text"

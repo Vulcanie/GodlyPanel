@@ -1,17 +1,27 @@
-import { spawn } from "node:child_process";
-import electronPath from "electron";
-
-// Launch Electron with a sanitised environment.
+// Runs the panel from source: godlyd (cargo run) serving the interface built into ui/build, with the data in ./data-dev.
 //
-// ELECTRON_RUN_AS_NODE=1 makes the Electron binary behave as plain Node, so
-// require("electron") returns an empty object and the app dies on startup with
-// a confusing "cannot read properties of undefined" error. We set that variable
-// deliberately for the forked API child — but any Electron-based terminal
-// (VS Code's integrated terminal is the common one, since its extension host
-// sets it) leaks it into the parent environment too, which would silently break
-// `npm run dev` for no visible reason.
-const env = { ...process.env };
-delete env.ELECTRON_RUN_AS_NODE;
+//   npm run dev     builds the interface first, then starts the daemon
+//   npm start       starts the daemon on the interface already built
+//
+// Needs the Rust toolchain (rust/rust-toolchain.toml pins it). The panel is at http://127.0.0.1:8765 unless GHP_PORT is set.
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 
-const child = spawn(electronPath, ["."], { stdio: "inherit", env });
+const root = path.resolve(import.meta.dirname, "..");
+const data = process.env.GHP_DATA_DIR ?? path.join(root, "data-dev");
+fs.mkdirSync(data, { recursive: true });
+
+const child = spawn("cargo", ["run", "-p", "godlyd"], {
+	cwd: path.join(root, "rust"),
+	stdio: "inherit",
+	env: {
+		...process.env,
+		GHP_DATA_DIR: data,
+		GHP_UI_DIR: path.join(root, "ui", "build"),
+		GHP_RESOURCE_ROOT: path.join(root, "resources"),
+		GP_GAMES_DIR: path.join(root, "games"),
+		GP_PROFILES: path.join(root, "games", "runtime", "profiles.toml"),
+	},
+});
 child.on("exit", (code) => process.exit(code ?? 0));

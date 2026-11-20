@@ -41,11 +41,12 @@ special about it.
 1. **Research it first, with sources.** `docs/research/games/CONVENTIONS.md` is the brief, and `IMPLEMENT.md`, `EXTRACT.md` and
    `VERIFY.md` are the steps. The rule is that a setting, default, dropdown value or launch argument goes in only if a source is cited for
    it; anything unconfirmed is left unexplained rather than guessed.
-2. **Server side:** `src/server/data/games/<id>.js` default-exports `{ template, backup, logs, launchOptions, mods }` (what the file at
-   the top of `src/server/data/games/index.js` describes). Register it in that file's `GAME_MODULES`. A game that needs an account the panel
-   can't offer is built but left unregistered, with a one-line comment saying why.
+2. **Pack file:** `games/<id>.toml` describes the game: install layout, ports, launch line, backup folders, log files, mods and settings files
+   (schema: [docs/game-packs/schema-v1.md](docs/game-packs/schema-v1.md)). A game that needs an account the panel can't offer is built but
+   left out of the listing, with a one-line comment saying why. `gp-games` has a golden-file test over every pack (`cargo test -p gp-games`).
 3. **Interface side:** `ui/src/catalog/games/<type>.js` holds the game's settings, launch arguments and wording (what the (i) icons show).
-4. **Tests:** `tests/unit/game-<id>.test.js`, in the style of the existing ones.
+4. **Tests:** the pack is covered by the shared pack tests in `rust/crates/gp-games`; add a golden entry there if the game has unusual
+   rendering. An API-level check goes in `tests/api/`.
 5. **Run it for real if you can:** `node tests/real/conformance.mjs --game <id>` installs it into a throwaway folder and runs the full
    lifecycle (see the safety notes at the top of that file). Add what you find to the game's `06-verification.md` and to
    [Game support](docs/GAME_SUPPORT.md).
@@ -64,11 +65,11 @@ date. `node scripts/check-doc-links.mjs` checks that every link and heading anch
 ## Tests
 
 ```powershell
-npm test                  # unit + API tests, about 3-4 minutes (4 files at a time, to leave the machine usable)
+cd rust && cargo build -p godlyd   # the program the API tests run against (or set GP_GODLYD)
+npm test                  # API tests, about 3-4 minutes (4 files at a time, to leave the machine usable)
 npm --prefix ui test      # the interface's own unit tests (vitest), a few seconds
 node scripts/i18n-check.mjs  # every translation against English (npm test runs it too)
 node tests/ui/sections.mjs  # one browser test (see below); needs a built interface and a Chromium
-npm run test:desktop      # real processes and windows, about 2 minutes
 ```
 
 What runs where:
@@ -78,8 +79,8 @@ What runs where:
 | `tests/unit`, `tests/api` (`npm test`) | Every push and pull request, on **Linux** (4 parallel parts) and, for the ones that need real Windows tools, on **Windows** | Pushes to `main` and releases run the whole suite on Windows too |
 | `ui/src/**/*.test.js` (`npm --prefix ui test`) | Every push and pull request, on Linux | Also checks the generated guides in `docs/` are current (`node scripts/build-guides.mjs --check`) |
 | `tests/ui/*.mjs` (browser tests) | Every push and pull request, on Linux | Not part of `npm test`: they need `npm run build:ui` first and a Chrome or Chromium |
-| `tests/desktop` (`npm run test:desktop`) | Your machine only | Needs an interactive Windows desktop, so it is skipped everywhere else |
-| `tests/real`, `tests/clean-machine` | By hand (`clean-machine` from the Actions tab) | Real game installs and a clean Windows machine |
+| `tests/real` | By hand | Real game installs |
+| Package smoke tests | The `Shell packages` workflow | Install the package on a clean Windows 11, Ubuntu 22.04/24.04 and Debian 12 machine and check the panel answers |
 
 The panel drives Windows programs (`tasklist`, `taskkill`, PowerShell, `cmd`, Windows' `tar`), so a plain Linux
 machine can't run the real thing. The tests handle that in `tests/helpers/winEmulation.js`: off Windows it puts small

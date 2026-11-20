@@ -32,7 +32,7 @@ pub fn routes(host: Arc<OpsHost>) -> Router {
 }
 
 fn owner(var: &str) -> bool {
-    std::env::var(var).as_deref() == Ok("rust")
+    std::env::var(var).as_deref() != Ok("node")
 }
 
 /// Free and total bytes of the drive each folder is on, for the folders the panel writes to.

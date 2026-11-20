@@ -208,7 +208,7 @@ held to the following.
   release's `update-manifest.json` gives, and follows no redirect off GitHub's download hosts. It only ever moves to a
   *newer* version.
 - **Signed by the project.** The release's `update-manifest.json` has to carry an Ed25519 signature (`update-manifest.json.sig`)
-  that verifies against a public key built into the app (`src/shared/updateKey.js`). The private key is only a secret of the
+  that verifies against a public key built into the app (`rust/crates/gp-update/src/manifest.rs`, mirrored in `scripts/lib/updateKey.mjs`). The private key is only a secret of the
   release workflow, never in the repository, so editing a release on GitHub, or publishing one without the key, produces
   something the app refuses. An unsigned release is never installed by itself, and neither is one whose only checksum is in
   its release notes.
@@ -216,7 +216,7 @@ held to the following.
   and, once unpacked, every file must match the list inside the archive. A release that publishes no checksum is never
   installed by itself. An archive with an entry outside its own folder, a link, or (for the small update) anything but
   the app's own files is refused.
-- **The desktop app checks again.** The Electron process that does the hand-over re-validates the request: the unpacked
+- **The desktop app checks again.** The desktop shell (or `godlyd` itself, when it runs without a window) that does the hand-over re-validates the request: the unpacked
   files must be inside the panel's own updates folder, and the script that swaps them is the copy shipped inside the
   app, run from a temporary copy so replacing the app can't change it mid-run.
 - **Nothing is replaced in the middle of other work,** and the swap is made by renaming, so each step is instant and can be

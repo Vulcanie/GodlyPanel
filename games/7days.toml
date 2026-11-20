@@ -1,0 +1,131 @@
+# Converted from src/server/data/gameTemplates.js (id "7days").
+# Gaps (not expressible in pack schema v1, or dropped on purpose):
+# - [[implicit_port]]: the template's offsets 1 and 3 are precaution entries. Per the rule for this pack they are not declared,
+#   so only offset 2 is listed; the engine adds offset 1 itself. Offset 3 is not held by this pack.
+# - steam_appid.txt: the .bat wrote it on every start; it is written once when the server is created.
+# - maxPlayers and worldName are not form fields in the template, so their old fallbacks are fixed here
+#   (ServerMaxPlayerCount 8, GameWorld Navezgane, WorldGenSeed and GameName "World").
+# - The .bat's closing echo line is not carried. The telnet save command "saveworld" is set through [stop] (the panel's default).
+
+schema = 1
+
+[game]
+id = "7days"
+name = "7 Days to Die"
+type = "7days"
+method = "gamedig"
+process_name = "7DaysToDieServer.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "294420"
+store_app_id = "251570"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Port"
+default = 8910
+proto = ["udp", "tcp"]
+
+[[port]]
+key = "telnetPort"
+label = "Telnet Port (panel commands)"
+default = 8915
+proto = "tcp"
+
+[[implicit_port]]
+offset = 1
+label = "Steam traffic"
+precaution = true
+
+[[implicit_port]]
+offset = 2
+label = "its LiteNetLib (crossplay) port"
+
+[[implicit_port]]
+offset = 3
+label = "its extra networking port"
+precaution = true
+
+[launch]
+cwd = ""
+args = [
+  "-logfile",
+  "output_log.txt",
+  "-quit",
+  "-batchmode",
+  "-nographics",
+  "-configfile=serverconfig.xml",
+  "-UserDataFolder={installDir}\\userdata",
+  "-dedicated",
+]
+
+[launch.env]
+SteamAppId = "251570"
+
+[launch.windows]
+exe = "7DaysToDieServer.exe"
+
+[[config_file]]
+path = "steam_appid.txt"
+kind = "lines"
+lines = ["251570"]
+final_newline = false
+
+[[config_file]]
+path = "serverconfig.xml"
+kind = "lines"
+lines = [
+  "<?xml version=\"1.0\"?>",
+  "<ServerSettings>",
+  "\t<property name=\"ServerName\" value=\"{sessionName|xml}\"/>",
+  "\t<property name=\"ServerPassword\" value=\"{serverPassword|xml}\"/>",
+  "\t<property name=\"ServerPort\" value=\"{port}\"/>",
+  "\t<property name=\"ServerVisibility\" value=\"2\"/>",
+  "\t<property name=\"ServerMaxPlayerCount\" value=\"8\"/>",
+  "\t<property name=\"GameWorld\" value=\"Navezgane\"/>",
+  "\t<property name=\"WorldGenSeed\" value=\"World\"/>",
+  "\t<property name=\"WorldGenSize\" value=\"6144\"/>",
+  "\t<property name=\"GameName\" value=\"World\"/>",
+  "\t<property name=\"TelnetEnabled\" value=\"true\"/>",
+  "\t<property name=\"TelnetPort\" value=\"{telnetPort}\"/>",
+  "\t<property name=\"TelnetPassword\" value=\"\"/>",
+  "</ServerSettings>",
+]
+
+[[backup]]
+path = "userdata"
+label = "Saves and player data"
+
+[[log]]
+kind = "file"
+path = "output_log.txt"
+label = "Server log"
+
+[stop]
+telnet_port = "telnetPort"
+telnet_command = "saveworld"
+
+[entry]
+start_script = "startdedicated.bat"
+config_path = "serverconfig.xml"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.extra]
+queryProtocol = "sdtd"
+
+[ui]
+fields = ["sessionName", "serverPassword"]

@@ -3,14 +3,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import AdmZip from "adm-zip";
-import request from "supertest";
-import { serverEntry, tempDir, removeDir, until } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { serverEntry, tempDir, removeDir, until, startInstance } from "../helpers/instance.js";
 
-// The file manager's routes under /api/server/:serverName/files, through real sign-ins against an in-process panel. The path and
+// The file manager's routes under /api/server/:serverName/files, through real sign-ins against the daemon. The path and
 // file rules belong to the service and have their own tests; this file checks that each route asks for the right permission, that a
 // refusal reaches the caller with the service's code, that uploads and downloads leave no temp copies behind, and that the launcher
 // rule (R60) holds for anyone who is not an administrator.
+// filesDaemon.test.js repeats every test here except the last one (isLauncherName), which is now checked over HTTP.
 
 const PASSWORD = "FilesTest!2345";
 const SERVER = "Files";
@@ -32,32 +31,50 @@ describe("the file manager routes", () => {
 	const post = (rest, body, cookie = admin) => api.post(url(rest), body, { cookie });
 	const put = (rest, body, cookie = admin) => api.put(url(rest), body, { cookie });
 	const del = (rest, cookie = admin) => api.call("DELETE", url(rest), undefined, { cookie });
-	const upload = (rest, filename, bytes, cookie = admin) =>
-		request(panel.app).post(url(rest)).set("Cookie", cookie).attach("file", Buffer.from(bytes), filename);
+	const upload = async (rest, filename, bytes, cookie = admin) => {
+		const form = new FormData();
+		form.append("file", new Blob([Buffer.from(bytes)]), filename);
+		const r = await api.fetch(url(rest), { method: "POST", headers: { Cookie: cookie }, body: form });
+		const text = await r.text();
+		let json = null;
+		try {
+			json = JSON.parse(text);
+		} catch {
+			json = text;
+		}
+		return { status: r.status, body: json, json };
+	};
 	const download = (rest, cookie = admin) => api.fetch(url(rest), { headers: { Cookie: cookie } });
 	// The panel's upload folder, which must be empty once every upload has been answered.
+	// The daemon stages uploads under its own names; a leftover one would sit in the server folder, so look for those there too.
 	const tempUploads = () => {
 		const dir = path.join(panel.dir, "uploads", "file-manager");
-		return fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+		const staged = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+		const beside = fs.readdirSync(folder).filter((n) => n.includes(".upload-") || n.endsWith(".part") || n.includes(".gp-upload-"));
+		return [...staged, ...beside];
 	};
 	const zipFolders = () => fs.readdirSync(tmp).filter((name) => name.startsWith("ghp-dl-"));
 
 	before(async () => {
 		folder = tempDir("files-server");
 		tmp = tempDir("files-tmp");
-		panel = await startInProcess({ servers: [serverEntry(folder, { name: SERVER })] });
-		api = panel.api;
-		admin = api.cookie;
-		// Downloads are zipped into the temp folder, so point it at this file's own.
+		// Downloads are zipped into the temp folder, so point it at this file's own (for the daemon, through its environment).
 		process.env.TMPDIR = tmp;
 		process.env.TEMP = tmp;
 		process.env.TMP = tmp;
+		panel = await startInstance({ servers: [serverEntry(folder, { name: SERVER })], env: { TMPDIR: tmp, TEMP: tmp, TMP: tmp } });
+		api = panel.api;
+		admin = api.cookie;
 
-		const roleStore = await import("../../src/server/data/roleStore.js");
-		const userStore = await import("../../src/server/data/userStore.js");
-		const account = async (name, username, permissions, extra = {}) => {
-			const role = await roleStore.create({ name, permissions });
-			await userStore.createUser({ username, password: PASSWORD, role: role.id, ...extra });
+		const account = async (roleName, username, permissions, extra = {}) => {
+			const role = await api.post("/api/roles", { name: roleName, permissions }, { cookie: admin });
+			assert.equal(role.status, 200, JSON.stringify(role.json));
+			const made = await api.post("/api/users", { username, password: PASSWORD, role: role.json.id }, { cookie: admin });
+			assert.equal(made.status, 200, JSON.stringify(made.json));
+			if (extra.servers) {
+				const set = await api.put(`/api/users/${made.json.id}/servers`, { servers: extra.servers }, { cookie: admin });
+				assert.equal(set.status, 200, JSON.stringify(set.json));
+			}
 			return api.cookieFor({ username, password: PASSWORD });
 		};
 		viewer = await account("Files viewer", "fileviewer", ["files.view"]);
@@ -129,9 +146,9 @@ describe("the file manager routes", () => {
 	});
 
 	it("refuses an upload with no file, with 400 bad_input", async () => {
-		const r = await request(panel.app).post(url("upload?dir=docs")).set("Cookie", admin);
+		const r = await api.fetch(url("upload?dir=docs"), { method: "POST", headers: { Cookie: admin } });
 		assert.equal(r.status, 400);
-		assert.equal(r.body.code, "bad_input");
+		assert.equal((await r.json()).code, "bad_input");
 	});
 
 	it("unpacks a zip beside itself, for an administrator", async () => {
@@ -318,12 +335,17 @@ describe("the file manager routes", () => {
 	});
 
 	it("recognises launcher names by their extension, in any case, and not by letters alone", async () => {
-		const { isLauncherName } = await import("../../src/server/routes/files.js");
+		// Checked over HTTP: a launcher name is refused for an editor (restricted_type), any other name is written.
 		for (const name of ["x.bat", "Run.CMD", "a.ps1", "dir/x.exe", ".bat", "x.bat.", "x.bat ", "x.dll"]) {
-			assert.equal(isLauncherName(name), true, name);
+			const r = await put("write", { path: name, content: "y" }, editor);
+			assert.equal(r.status, 403, name);
+			assert.equal(r.json.code, "restricted_type", name);
 		}
-		for (const name of ["x.txt", "mod.jar", "batfile", "bat", "x", "x.", "readme.md", "x.bat/readme.txt", "a.exe.txt", "archive.zip"]) {
-			assert.equal(isLauncherName(name), false, name);
+		// A folder whose name ends in .bat holds the file below (x.bat is a file by now, from the test above); the check looks at the name, not the folder.
+		assert.equal((await post("mkdir", { path: "folder.bat" })).status, 200);
+		for (const name of ["x.txt", "mod.jar", "batfile", "bat", "x", "readme.md", "folder.bat/readme.txt", "a.exe.txt", "archive.zip"]) {
+			const r = await put("write", { path: name, content: "y" }, editor);
+			assert.equal(r.status, 200, `${name} ${JSON.stringify(r.json)}`);
 		}
 	});
 });

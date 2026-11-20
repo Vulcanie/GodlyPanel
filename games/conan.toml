@@ -1,0 +1,122 @@
+# Gaps (not expressible in pack schema v1): none in the launch line or files.
+# Deviations:
+#  - The old launch always passed -ServerPassword, even empty. This pack does the same.
+#  - Game.ini (the RCON settings) is written at creation with the same lines as the old buildConfigFile.
+
+schema = 1
+
+[game]
+id = "conan"
+name = "Conan Exiles"
+type = "conan"
+method = "gamedig"
+window_mode = "minimized"
+process_name = "ConanSandboxServer-Win64-Shipping.exe"
+description = "Conan Exiles dedicated server. RCON is enabled in Game.ini, which the panel writes at creation."
+
+[install]
+steam_app_id = "443030"
+store_app_id = "440900"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password"
+type = "password"
+
+[[field]]
+key = "rconPassword"
+label = "RCON Password"
+type = "password"
+generate = 16
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 8892
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port"
+default = 8894
+proto = "udp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port"
+default = 8895
+proto = "tcp"
+
+# Conan opens a second UDP socket on the game port + 1 without being asked. Nothing else may use it.
+[[implicit_port]]
+offset = 1
+label = "its raw UDP socket"
+
+[launch]
+cwd = ""
+args = [
+  "-log",
+  "-ServerName={sessionName}",
+  "-ServerPassword={serverPassword}",
+  "-MULTIHOME=0.0.0.0",
+  "-Port={port}",
+  "-QueryPort={queryPort}",
+]
+
+[launch.windows]
+exe = "ConanSandboxServer.exe"
+
+# Game.ini is not made by the game on first boot, so the panel writes the RCON settings itself.
+[[config_file]]
+path = "ConanSandbox/Saved/Config/WindowsServer/Game.ini"
+kind = "lines"
+lines = [
+  ";METADATA=(Diff=true, UseCommands=true)",
+  "[RconPlugin]",
+  "RconEnabled=1",
+  "RconPassword={rconPassword}",
+  "RconPort={rconPort}",
+  "RconMaxKarma=60",
+]
+
+[[backup]]
+path = "ConanSandbox/Saved"
+label = "Saved games and settings"
+exclude = ["Logs", "Crashes"]
+
+[[log]]
+kind = "dir"
+path = "ConanSandbox/Saved/Logs"
+label = "Game log"
+
+[entry]
+start_script = "Start_Conan.bat"
+config_path = "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[entry.extra]
+queryProtocol = "conanexiles"
+rconPort = "{rconPort}"
+rconPassword = "{rconPassword}"
+
+[mods]
+adapter = "workshop"
+label = "Mods"
+appId = "440900"
+dir = { base = "working", rel = "ConanSandbox/Mods" }
+accepts = [".pak"]
+sources = ["workshop", "url"]
+note = "Add a Steam Workshop item by its number, or upload a .pak. The panel keeps modlist.txt for you."
+
+[ui]
+fields = ["sessionName", "serverPassword", "rconPassword"]

@@ -1,0 +1,109 @@
+# Gaps from the JS template (not expressible in schema v1):
+# - The old template declares a precaution port at offset 1 (a companion port). Per the format rule, precaution entries are not declared; the engine adds offset 1 itself.
+# - steam_appid.txt: the old start script rewrote it on every start. Here it is written once at creation (the game reads it at launch; re-create it if it is deleted).
+schema = 1
+
+[game]
+launch_options = "true"
+id = "sotf"
+name = "Sons of the Forest"
+type = "sotf"
+method = "process"
+process_name = "SonsOfTheForestDS.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "2465200"
+store_app_id = "1326470"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+
+[[field]]
+key = "serverPassword"
+label = "Server Password"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Game Port (UDP)"
+default = 8766
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port (UDP)"
+default = 27016
+proto = "udp"
+
+# The game's blob-sync port is two above the game port (written into the settings file below).
+[[derive]]
+key = "blobSyncPort"
+from = "port"
+add = 2
+
+[[implicit_port]]
+offset = 2
+label = "its blob-sync port"
+
+[launch]
+cwd = ""
+exe = "SonsOfTheForestDS.exe"
+args = [
+  "-userdatapath",
+  '{installDir}\userdata',
+  "-batchmode",
+  "-nographics",
+]
+
+[launch.env]
+SteamAppId = "1326470"
+SteamGameId = "1326470"
+
+# steam_appid.txt holds the app id with no trailing newline.
+[[config_file]]
+kind = "lines"
+path = "steam_appid.txt"
+final_newline = false
+lines = ["1326470"]
+
+[[config_file]]
+kind = "lines"
+path = "userdata/dedicatedserver.cfg"
+lines = [
+  "{{",
+  '  "IpAddress": "0.0.0.0",',
+  '  "GamePort": {port},',
+  '  "QueryPort": {queryPort},',
+  '  "BlobSyncPort": {blobSyncPort},',
+  '  "ServerName": "{sessionName|json}",',
+  '  "MaxPlayers": 8,',
+  '  "Password": "{serverPassword|json}",',
+  '  "LanOnly": false,',
+  '  "SaveSlot": 1,',
+  '  "SaveMode": "Continue",',
+  '  "GameMode": "Normal",',
+  '  "SkipNetworkAccessibilityTest": true,',
+  '  "LogFilesEnabled": true',
+  "}}",
+]
+
+# Without this file the first start only creates it and quits. The owners list is for people allowed to administer in game.
+[[config_file]]
+kind = "lines"
+path = "userdata/ownerswhitelist.txt"
+lines = ["# Server owners: the Steam ID of everyone allowed to administer the server in game, one per line."]
+
+[entry]
+start_script = "Start_SOTF.bat"
+config_path = "userdata/dedicatedserver.cfg"
+session_name = "{sessionName}"
+query_port = true
+server_password = true
+
+[ui]
+fields = ["sessionName", "serverPassword"]

@@ -2,12 +2,10 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { ADMIN, GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import { ADMIN, GUEST, startInstance } from "../helpers/instance.js";
 
-// The role routes (/api/roles) and per-server role assignment (/api/users/:id/server-roles), through real sign-ins against an
-// in-process panel. The role and account stores are imported inside `before`, after startInProcess has set the data folder:
-// importing them at the top would load paths.js first and startInProcess would refuse to run.
+// The role routes (/api/roles) and per-server role assignment (/api/users/:id/server-roles), through real sign-ins against a
+// panel (the Rust daemon). Roles and accounts are made through the API, as an administrator would make them.
 
 const PASSWORD = "RoleRoutes!2345";
 const NO_SCOPE = { mode: "all", patterns: [] };
@@ -16,8 +14,6 @@ const ESCALATION = "You can't give a role permissions you don't have yourself.";
 describe("role routes and per-server role assignment", () => {
 	let panel;
 	let api;
-	let roleStore;
-	let userStore;
 	let adminCookie;
 	let guestCookie;
 	let modCookie;
@@ -32,32 +28,39 @@ describe("role routes and per-server role assignment", () => {
 	let assigneeCookie;
 
 	before(async () => {
-		panel = await startInProcess({});
+		panel = await startInstance({});
 		api = panel.api;
 		adminCookie = api.cookie;
 		guestCookie = await api.cookieFor(GUEST);
-		roleStore = await import("../../src/server/data/roleStore.js");
-		userStore = await import("../../src/server/data/userStore.js");
 
+		const makeRole = async (name, permissions) => {
+			const r = await api.post("/api/roles", { name, permissions, commandScope: NO_SCOPE }, { cookie: adminCookie });
+			assert.equal(r.status, 200, JSON.stringify(r.json));
+			return r.json;
+		};
+		const makeUser = async (body) => {
+			const r = await api.post("/api/users", { password: PASSWORD, ...body }, { cookie: adminCookie });
+			assert.equal(r.status, 200, JSON.stringify(r.json));
+			return r.json;
+		};
 		const account = async (username, role) => {
-			await userStore.createUser({ username, password: PASSWORD, role });
+			await makeUser({ username, role });
 			return api.cookieFor({ username, password: PASSWORD });
 		};
 
-		logsRoleId = (await roleStore.create({ name: "Logs fixture", permissions: ["server.logs"] })).id;
-		controlRoleId = (await roleStore.create({ name: "Starter fixture", permissions: ["server.control"] })).id;
-		logWatcherId = (await roleStore.create({ name: "Log watcher", permissions: ["server.logs"] })).id;
-		const escalator = await roleStore.create({ name: "Escalator", permissions: ["roles.manage", "server.logs"] });
+		logsRoleId = (await makeRole("Logs fixture", ["server.logs"])).id;
+		controlRoleId = (await makeRole("Starter fixture", ["server.control"])).id;
+		logWatcherId = (await makeRole("Log watcher", ["server.logs"])).id;
+		const escalator = await makeRole("Escalator", ["roles.manage", "server.logs"]);
 		escalatorRoleId = escalator.id;
-		const manager = await roleStore.create({ name: "Role editor", permissions: ["roles.manage"] });
+		const manager = await makeRole("Role editor", ["roles.manage"]);
 
 		modCookie = await account("modtest", "moderator");
 		managerCookie = await account("rolemanager", manager.id);
 		logsCookie = await account("logsreader", logsRoleId);
 		escalatorCookie = await account("escalator", escalatorRoleId);
 
-		await userStore.createUser({ username: "assignee", password: PASSWORD, role: "guest" });
-		assigneeId = userStore.getByUsername("assignee").id;
+		assigneeId = (await makeUser({ username: "assignee", role: "guest" })).id;
 		assigneeCookie = await api.cookieFor({ username: "assignee", password: PASSWORD });
 	});
 	after(() => panel.stop());

@@ -14,6 +14,24 @@ pub struct DataDirs {
     pub ui_dir: Option<PathBuf>,
 }
 
+/// Where a built UI is found when `GHP_UI_DIR` is not set: beside the program (the installed layouts: `bin/godlyd` with
+/// `app/ui/build` or `ui/build` next to `bin`), or in the working directory (a checkout).
+fn default_ui_dir() -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Some(exe_dir) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(PathBuf::from))
+    {
+        candidates.push(exe_dir.join("..").join("app").join("ui").join("build"));
+        candidates.push(exe_dir.join("..").join("ui").join("build"));
+        candidates.push(exe_dir.join("ui").join("build"));
+    }
+    candidates.push(PathBuf::from("ui").join("build"));
+    candidates
+        .into_iter()
+        .find(|dir| dir.join("index.html").is_file())
+}
+
 impl DataDirs {
     /// Build the directories explicitly (tests, or callers that already resolved them).
     pub fn new(data_dir: PathBuf, secrets_dir: PathBuf, ui_dir: Option<PathBuf>) -> DataDirs {
@@ -54,7 +72,7 @@ impl DataDirs {
             });
 
         let secrets_dir = non_empty("GHP_SECRETS_DIR").unwrap_or_else(|| data_dir.clone());
-        let ui_dir = non_empty("GHP_UI_DIR");
+        let ui_dir = non_empty("GHP_UI_DIR").or_else(default_ui_dir);
 
         DataDirs::new(data_dir, secrets_dir, ui_dir)
     }

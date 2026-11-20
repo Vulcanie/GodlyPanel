@@ -130,10 +130,14 @@ pub fn build_app(config: AppConfig) -> Router {
         if let Some(panel) = &config.panel {
             owned = owned.merge(crate::panel::routes(panel));
         }
-        app = owned
-            .merge(app)
-            .layer(from_fn_with_state(state.clone(), crate::routes::setup_gate))
-            .layer(from_fn_with_state(state, attach_user));
+        let merged = owned.merge(app);
+        // With the panel owner nothing is proxied, so only the loopback rule of the gate applies.
+        let merged = if config.panel.is_some() {
+            merged.layer(from_fn(crate::routes::setup_gate_local))
+        } else {
+            merged.layer(from_fn_with_state(state.clone(), crate::routes::setup_gate))
+        };
+        app = merged.layer(from_fn_with_state(state, attach_user));
     }
     app.layer(from_fn_with_state(
         Arc::new(config.allowed_origins),

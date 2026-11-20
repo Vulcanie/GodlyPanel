@@ -1,0 +1,82 @@
+# Converted from the subsistence template in src/server/data/gameTemplates.js.
+#
+# Gaps (not expressible in pack schema v1):
+# - layout_root: the old code kept the launcher in Binaries\Win64 (installLayoutRoot) but wrote UDKGame at the install
+#   root. Pack config paths are relative to install folder plus layout_root and cannot climb out with "..", so
+#   layout_root stays "" and the launch sets cwd = "Binaries/Win64" instead.
+# - The launcher chain (UpdateandRun.bat, then Start_Server.bat) is collapsed: the pack starts Subsistence.exe directly
+#   with the same arguments, minimized. The two .bat files are not written.
+# - Window titles ("<name>") are not expressible; the window has no title.
+# - line_set rewrites every matching Port= / QueryPort= line; the old regex changed only the first match. Same result
+#   in practice, since the game keeps one of each.
+# - Port protocol is not in the old definition; declared as udp for both ports.
+# - [ui] is omitted: the create form still uses the JS listing until the template is deleted.
+
+schema = 1
+
+[game]
+id = "subsistence"
+name = "Subsistence"
+type = "subsistence"
+method = "process"
+process_name = "Subsistence.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "1362640"
+store_app_id = "418030"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "serverPassword"
+label = "Server Password (leave empty for none)"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Port"
+default = 8900
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query port"
+default = 8902
+proto = "udp"
+
+[launch]
+cwd = "Binaries/Win64"
+args = [
+  "server",
+  "coldmap1?steamsockets",
+  "-log",
+  "-Password={serverPassword}",
+]
+
+[launch.windows]
+exe = "Subsistence.exe"
+
+# The game reads its ports from UDKEngine.ini (the command line ignores them). The game builds this file itself on its
+# first run and keeps the two PreserveKey settings, so a file with only these two is enough when it is missing.
+[[install_step]]
+type = "line_set"
+path = "UDKGame/Config/UDKEngine.ini"
+set = { Port = "{port}", QueryPort = "{queryPort}" }
+create = [
+  "[URL]",
+  "Port={port}",
+  "",
+  "[OnlineSubsystemSteamworks.OnlineSubsystemSteamworks]",
+  "QueryPort={queryPort}",
+]
+
+[entry]
+start_script = "UpdateandRun.bat"
+config_path = "UDKGame/Config/UDKDedServerSettings.ini"
+session_name = "{name}"
+query_port = true
+server_password = true
+
+[ui]
+fields = ["serverPassword"]

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { serverEntry , startInstance } from "../helpers/instance.js";
-import { optionValue } from "../../src/server/util/launchOptions.js";
+import { optionValue } from "../helpers/support/launchOptions.js";
 
 // Several ARK Ascended maps share one install, each with its own save folder named in its launch line. A server's
 // backup is its own map's folder (plus the small shared settings), never the whole Saved folder.

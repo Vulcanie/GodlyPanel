@@ -204,6 +204,16 @@ pub async fn change_password(
     caller: Caller,
     body: Bytes,
 ) -> Response {
+    change_password_as(state, caller, body, "panel").await
+}
+
+/// The change of password, with the fresh sign-in recorded as `via` (the community listener records its own).
+pub(crate) async fn change_password_as(
+    state: Arc<AppState>,
+    caller: Caller,
+    body: Bytes,
+    via: &str,
+) -> Response {
     let who = match require_viewer(&state, &caller) {
         Ok(who) => who,
         Err(res) => return res,
@@ -257,14 +267,13 @@ pub async fn change_password(
         Err(err) => tracing::warn!("couldn't end the other sign-ins: {err}"),
     }
     let now = now_ms();
-    let cookie =
-        match crate::identity::issue_session(&state, &updated, &caller.facts(), "panel", now) {
-            Ok((cookie, _)) => cookie,
-            Err(err) => {
-                tracing::error!("couldn't record a sign-in: {err}");
-                return error_response(500, "Couldn't start a session.", None);
-            }
-        };
+    let cookie = match crate::identity::issue_session(&state, &updated, &caller.facts(), via, now) {
+        Ok((cookie, _)) => cookie,
+        Err(err) => {
+            tracing::error!("couldn't record a sign-in: {err}");
+            return error_response(500, "Couldn't start a session.", None);
+        }
+    };
     match state.sessions.revoke(&who.sid) {
         Ok(ids) => state.sessions_ended(&ids),
         Err(err) => tracing::warn!("couldn't end the old sign-in: {err}"),

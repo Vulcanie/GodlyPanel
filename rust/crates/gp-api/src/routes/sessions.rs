@@ -121,7 +121,7 @@ pub async fn revoke_others(State(state): State<Arc<AppState>>, caller: Caller) -
                 &state,
                 state.sessions.revoke_user_sessions(&who.id, Some(&who.sid)),
             );
-            json_response(200, &json!({ "revoked": ids }))
+            json_response(200, &json!({ "revoked": ids.len() }))
         }
         Err(res) => res,
     };
@@ -226,7 +226,7 @@ pub async fn revoke_for_user(
             } else {
                 let keep = (id == who.id).then_some(who.sid.as_str());
                 let ids = ended(&state, state.sessions.revoke_user_sessions(&id, keep));
-                json_response(200, &json!({ "revoked": ids }))
+                json_response(200, &json!({ "revoked": ids.len() }))
             }
         }
         Err(res) => res,

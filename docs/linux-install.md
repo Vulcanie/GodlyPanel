@@ -1,26 +1,40 @@
 # Installing GodlyPanel on Linux
 
-Supported: Ubuntu 22.04 / 24.04 and Debian 12, x86_64. The Linux build is the same Node app as on Windows, run headless as a systemd service; you reach it in a browser.
+Supported: Ubuntu 22.04 / 24.04 and Debian 12, x86_64. GodlyPanel is one native program (`godlyd`); nothing else has to be installed first. Games need their own runtimes (for example `openjdk-21-jre-headless` for Minecraft). You reach the panel in a browser, or with the desktop app if you installed the `.deb`/`.rpm`.
 
-## Install
-
-1. Install Node.js 20 or newer (`node -v`). Games need their own runtimes (for example `openjdk-21-jre-headless` for Minecraft).
-2. Download `godlypanel-<version>-linux.tar.gz`, then:
+## Install (headless server: tarball)
 
 ```bash
-tar -xzf godlypanel-*-linux.tar.gz
+tar -xzf godlypanel-*-linux-x86_64.tar.gz
 cd godlypanel
-sudo ./packaging/linux/install.sh
+sudo ./packaging/linux/install-stack.sh
 ```
 
-This creates a `godlypanel` system user, copies the app to `/opt/godlypanel`, keeps data in `/var/lib/godlypanel` (mode 700), and enables the `godlypanel` service.
+This creates a `godlypanel` system user, copies the app to `/opt/godlypanel`, keeps data in `/var/lib/godlypanel` and secrets in `/etc/godlypanel` (both mode 700), and enables the `godlypanel` service.
 
 ```bash
 systemctl status godlypanel
 journalctl -u godlypanel -f
 ```
 
-The panel listens on port 3000. Change `GHP_PORT`, `GHP_DATA_DIR` or `GHP_UI_DIR` with `sudo systemctl edit godlypanel` (add an `[Service]` section with `Environment=...`), then `sudo systemctl restart godlypanel`. Put the panel behind a reverse proxy with TLS if it is reachable from outside your network.
+The panel listens on `127.0.0.1:8765`. Change `GHP_PORT`, `GHP_DATA_DIR` or `GHP_SECRETS_DIR` with `sudo systemctl edit godlypanel` (add a `[Service]` section with `Environment=...`), then `sudo systemctl restart godlypanel`. Put the panel behind a reverse proxy with TLS if it is reachable from outside your network (see [REMOTE_ACCESS.md](REMOTE_ACCESS.md)).
+
+For one user with no root: `./packaging/linux/install-stack.sh --user` (a systemd user service, data under `~/.local/share`).
+
+## Install (desktop: .deb / .rpm)
+
+```bash
+sudo apt install ./godlypanel_*_amd64.deb     # Debian/Ubuntu
+sudo dnf install ./godlypanel-*.x86_64.rpm    # Fedora-family
+```
+
+The desktop app starts the panel itself. To run it as a service instead, enable the unit the package installed: `sudo systemctl enable --now godlypanel`.
+
+## Docker
+
+```bash
+docker run -d --name godlypanel -p 8765:8765 -v gp-data:/data -v gp-secrets:/data-secrets godlypanel
+```
 
 ## SteamCMD games
 
@@ -34,7 +48,7 @@ sudo apt install lib32gcc-s1 lib32stdc++6 ca-certificates
 
 ## Firewall
 
-The panel does not change firewall rules on Linux; it shows the commands for the tool it finds.
+The panel does not change firewall rules on Linux; open the ports yourself.
 
 - ufw: `sudo ufw allow 25565/tcp`
 - firewalld: `sudo firewall-cmd --permanent --add-port=25565/tcp && sudo firewall-cmd --reload`
@@ -42,15 +56,15 @@ The panel does not change firewall rules on Linux; it shows the commands for the
 
 ## Differences from Windows
 
-- Servers are started directly as background processes (own process group); Stop sends SIGTERM, then SIGKILL after the grace period.
-- No server windows, tray icon, or firewall-rule button. Use the console/log views.
-- Self-update is off: upgrade by installing a newer tarball over the old one (`sudo ./packaging/linux/install.sh`; your data stays).
-- Only games with a Linux-runnable launch appear in the Create list (Minecraft vanilla at the moment). Windows-only games are hidden.
+- Servers are started directly as background processes (own process group); Stop sends SIGTERM, then SIGKILL after the grace period. They are not children of the panel: restarting the panel does not stop them.
+- No server windows and no firewall-rule button. Use the console and log views.
+- Updates are verified (signed) and applied by the panel: a new tarball is unpacked next to the old one and swapped in on restart. Your data stays.
+- Games whose server only runs on Windows are hidden from the Create list.
 
 ## Uninstall
 
 ```bash
 sudo systemctl disable --now godlypanel
 sudo rm -rf /opt/godlypanel /etc/systemd/system/godlypanel.service
-# Data is kept; remove it with: sudo rm -rf /var/lib/godlypanel
+# Data is kept; remove it with: sudo rm -rf /var/lib/godlypanel /etc/godlypanel
 ```

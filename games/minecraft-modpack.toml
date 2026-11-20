@@ -1,0 +1,143 @@
+# Gaps from the JS template (not expressible in schema v1; the daemon cannot create this server from the pack alone):
+# - Modpack upload (`uploadId`, a CurseForge .zip): there is no file field type. The pack has no upload step.
+# - variables.txt is built from the upload's manifest.json (MINECRAFT_VERSION, MODLOADER, MODLOADER_VERSION) and the loader-family check (neoforge, forge, fabric only): not expressible.
+# - postWrite: CurseForge mod resolution and download into mods/, client-only mod skipping, overrides copy, upload cleanup: not expressible (no CurseForge step).
+# - copyStaticAssets: start.bat, start.ps1 and install_java.ps1 come from the app's resources/templates/neoforge folder. There is no pack step that ships files, so these scripts must be present for the launch below to work.
+# - Java handling: start.ps1 installs the right JDK with jabba when `java` does not match. Not expressible; the launch runs the script, which does that work.
+# - The launch mirrors start.bat (`PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& start.ps1"`) using -File instead, with no %1 argument.
+# - Join address: the session field is filled from the public address and the game port at creation (sessionIsAddress). The pack's default is the server name only, and [ui] session_is_address is not set.
+# - The old UI showed the server and RCON passwords as plain text fields; here they are password fields.
+# - The query port (UDP) shares the game port number in server.properties; the format declares one proto per port, so the game port is declared tcp only.
+schema = 1
+
+[game]
+launch_options = "true"
+id = "minecraft-modpack"
+name = "Minecraft (Modpack)"
+type = "minecraft"
+method = "gamedig"
+requires_eula = true
+
+[install]
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Join Address / Session Name"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Server Password"
+type = "password"
+
+[[field]]
+key = "rconPassword"
+label = "RCON Password"
+type = "password"
+
+[[field]]
+key = "maxMemoryGB"
+label = "Max Memory (GB)"
+type = "int"
+min = 1
+max = 256
+overflow = "default"
+default = 6
+
+[[field]]
+key = "eulaAccepted"
+label = "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it."
+type = "bool"
+
+[[port]]
+key = "port"
+label = "Server Port"
+default = 25565
+proto = "tcp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port"
+default = 25575
+proto = "tcp"
+
+[launch]
+cwd = ""
+exe = "PowerShell.exe"
+args = [
+  "-NoProfile",
+  "-ExecutionPolicy",
+  "Bypass",
+  "-File",
+  '{installDir}\start.ps1',
+]
+
+[[config_file]]
+kind = "lines"
+path = "eula.txt"
+when = "eulaAccepted"
+lines = [
+  "#By changing the setting below to TRUE you are indicating your agreement to Mojang's EULA (https://aka.ms/MinecraftEULA).",
+  "eula=true",
+]
+
+[[config_file]]
+kind = "lines"
+path = "server.properties"
+lines = [
+  "server-port={port}",
+  "enable-rcon=true",
+  "rcon.port={rconPort}",
+  "rcon.password={rconPassword}",
+  "broadcast-rcon-to-ops=true",
+  "enable-query=true",
+  "query.port={port}",
+  "motd={sessionName}",
+  "max-players=20",
+  "online-mode=true",
+  "white-list=false",
+]
+
+[entry]
+start_script = "start.bat"
+config_path = "server.properties"
+session_name = "{sessionName}"
+server_password = true
+
+[entry.extra]
+rconPort = "{rconPort}"
+rconPassword = "{rconPassword}"
+
+[entry.config_paths]
+"server.properties" = "server.properties"
+
+[ui]
+fields = ["sessionName", "serverPassword", "rconPassword", "maxMemoryGB", "uploadId", "eulaAccepted"]
+session_is_address = true
+
+[ui.field_meta.sessionName]
+label = "Join Address / Session Name"
+type = "text"
+
+[ui.field_meta.serverPassword]
+label = "Server Password"
+type = "text"
+
+[ui.field_meta.rconPassword]
+label = "RCON Password"
+type = "text"
+
+[ui.field_meta.maxMemoryGB]
+label = "Max Memory (GB)"
+type = "text"
+
+[ui.field_meta.uploadId]
+label = "Modpack (.zip, CurseForge export)"
+type = "file"
+
+[ui.field_meta.eulaAccepted]
+label = "I confirm I am authorized to accept Mojang's EULA (https://aka.ms/MinecraftEULA) on behalf of this server, and I accept it."
+type = "checkbox"

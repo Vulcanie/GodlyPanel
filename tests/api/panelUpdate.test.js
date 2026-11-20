@@ -5,7 +5,7 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { freePort, sleep , startInstance } from "../helpers/instance.js";
-import { compareVersions, checksumFromNotes } from "../../src/server/util/releaseVersions.js";
+import { compareVersions, checksumFromNotes } from "../helpers/support/releaseVersions.js";
 
 // "Is there a newer GodlyPanel?" against a stand-in for GitHub's releases list:
 // it notices a newer version (and not an older or identical one), tells you once,

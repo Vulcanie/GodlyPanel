@@ -34,6 +34,8 @@ pub struct ContentHost {
     /// Where the auto-update rollout's alerts go besides the activity log (the update webhook), when the daemon owns the
     /// integrations (`GP_INTEGRATIONS_OWNER=rust`). Set once at start-up.
     pub alerts: OnceLock<UpdateAlerts>,
+    /// The creation manager, shared by the creation routes and the panel's job polling. Set on first use by the routes.
+    pub creation: OnceLock<gp_install::creation::CreationManager>,
 }
 
 /// Sends one rollout message to the update channel. Never waits for the post.
@@ -66,6 +68,7 @@ impl ContentHost {
             upstream: OnceLock::new(),
             ops: OnceLock::new(),
             alerts: OnceLock::new(),
+            creation: OnceLock::new(),
         })
     }
 

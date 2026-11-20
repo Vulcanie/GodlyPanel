@@ -46,3 +46,17 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           manifest-path: rust/Cargo.toml
+
+  # Release builds take their crates from a vendored copy, so a registry outage or a yanked crate cannot stop or change a
+  # release (S9, ADR-008). This job proves the lock file can be vendored and the workspace builds from the copy alone.
+  vendor:
+    name: vendored build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup show
+      - run: |
+          cargo vendor --locked ../vendor-check > /dev/null
+          mkdir -p .cargo
+          printf '[source.crates-io]\nreplace-with = "vendored"\n[source.vendored]\ndirectory = "../vendor-check"\n' > .cargo/config.toml
+          cargo check -p godlyd --offline --locked

@@ -1,0 +1,108 @@
+# Converted from the enshrouded template in src/server/data/gameTemplates.js.
+#
+# Gaps (not expressible in pack schema v1):
+# - Admin group password: the old code generated a random one when the admin password was empty OR equal to the join
+#   password (the game refuses to start when two groups share a password). The pack generates one only when the admin
+#   password is empty (field `generate`); an admin password equal to the join password is written as given.
+# - slotCount is fixed at 16: the old form never offered maxPlayers, so `p.maxPlayers || 16` always gave 16.
+# - The Friend group password is written as "" when no join password is set (the old code dropped the key).
+# - Port protocol is not in the old definition; declared as udp (Enshrouded's game traffic is UDP).
+# - [ui] is omitted: the create form still uses the JS listing until the template is deleted.
+
+schema = 1
+
+[game]
+id = "enshrouded"
+name = "Enshrouded"
+type = "enshrouded"
+method = "gamedig"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "2278520"
+store_app_id = "1203620"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "serverPassword"
+label = "Join Password (leave empty for none)"
+type = "password"
+
+[[field]]
+key = "adminPassword"
+label = "Admin Password (leave empty for a random one)"
+type = "password"
+generate = 8
+
+[[port]]
+key = "port"
+label = "Query Port"
+default = 15637
+proto = "udp"
+
+[launch]
+cwd = ""
+
+[launch.windows]
+exe = "enshrouded_server.exe"
+
+[[config_file]]
+path = "enshrouded_server.json"
+kind = "lines"
+eol = "lf"
+final_newline = false
+lines = [
+  "{{",
+  '  "name": "{sessionName|json}",',
+  '  "saveDirectory": "./savegame",',
+  '  "logDirectory": "./logs",',
+  '  "ip": "0.0.0.0",',
+  '  "queryPort": {port},',
+  '  "slotCount": 16,',
+  '  "tags": [],',
+  '  "voiceChatMode": "Proximity",',
+  '  "enableVoiceChat": true,',
+  '  "enableTextChat": true,',
+  '  "gameSettingsPreset": "Default",',
+  '  "gameSettings": {{},',
+  '  "userGroups": [',
+  "    {{",
+  '      "name": "Admin",',
+  '      "password": "{adminPassword|json}",',
+  '      "canKickBan": true,',
+  '      "canAccessInventories": true,',
+  '      "canEditWorld": true,',
+  '      "canEditBase": true,',
+  '      "canExtendBase": true,',
+  '      "reservedSlots": 0',
+  "    },",
+  "    {{",
+  '      "name": "Friend",',
+  '      "password": "{serverPassword|json}",',
+  '      "canKickBan": false,',
+  '      "canAccessInventories": true,',
+  '      "canEditWorld": true,',
+  '      "canEditBase": true,',
+  '      "canExtendBase": true,',
+  '      "reservedSlots": 0',
+  "    }",
+  "  ],",
+  '  "bannedAccounts": []',
+  "}",
+]
+
+[entry]
+start_script = "Launch Enshrouded Server.bat"
+config_path = "enshrouded_server.json"
+session_name = "{sessionName}"
+server_password = true
+
+[ui]
+fields = ["sessionName", "serverPassword", "adminPassword"]

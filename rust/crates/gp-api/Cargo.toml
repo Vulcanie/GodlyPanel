@@ -26,10 +26,16 @@ gp-install = { path = "../gp-install", default-features = false }
 gp-mods = { path = "../gp-mods", default-features = false }
 gp-fs = { path = "../gp-fs" }
 gp-archive = { path = "../gp-archive" }
+# Server bundles (.gpserver): export and import, for the jobs area.
+gp-bundle = { path = "../gp-bundle" }
+# Self-update: the release manifest's signature check and the file checks (panel updates area).
+gp-update = { path = "../gp-update" }
 gp-backup = { path = "../gp-backup", default-features = false }
 gp-ops = { path = "../gp-ops" }
 gp-integrations = { path = "../gp-integrations", default-features = false }
 gp-sched = { path = "../gp-sched" }
+# Steam artwork downloads (the TLS feature comes with gp-install's, which this crate already enables).
+gp-net = { path = "../gp-net", default-features = false }
 # System-wide CPU and memory for the metrics sampler (gp-platform has only per-process figures).
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
@@ -38,7 +44,7 @@ tokio-util = { version = "0.7", features = ["io"] }
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
-axum = { workspace = true, features = ["multipart"] }
+axum = { workspace = true, features = ["matched-path", "multipart", "query"] }
 hyper.workspace = true
 hyper-util.workspace = true
 http-body-util.workspace = true
@@ -47,6 +53,19 @@ tower-http.workspace = true
 tracing.workspace = true
 # Random upload ids (UUID v4). 0.2 is already in the lock file through gp-bundle.
 getrandom = "0.2"
+
+# Players: the telnet console (7 Days to Die), the player-list ids (SHA-1) and the Minecraft offline UUIDs (MD5).
+gp-protocols = { path = "../gp-protocols" }
+sha1 = "0.10"
+md-5 = "0.10"
+base64 = "0.22"
+# Servers area: the pack-share key (SHA-256). Already in the lock file through other crates.
+sha2 = "0.10"
+# Servers and players areas: MOTD, log and script patterns.
+regex = "1"
+# Jobs area: the mod pack's zip writer (Deflate only) and Modrinth download addresses. Already in the lock file.
+zip = { version = "2", default-features = false, features = ["deflate"] }
+url = "2"
 
 [dev-dependencies]
 tempfile.workspace = true

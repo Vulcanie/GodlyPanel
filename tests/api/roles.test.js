@@ -1,19 +1,18 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { serverEntry, GUEST } from "../helpers/instance.js";
-import { startInProcess } from "../helpers/inprocess.js";
+import fs from "node:fs";
+import path from "node:path";
+import { serverEntry, GUEST, startInstance } from "../helpers/instance.js";
 
-// Custom roles reaching the panel's routes, through real sign-ins against an in-process panel with two servers.
-// The role and account stores are imported inside `before`, after startInProcess has set the data folder: importing them at
-// the top would load paths.js first and startInProcess would refuse to run.
+// Custom roles reaching the panel's routes, through real sign-ins against a panel (the Rust daemon) with two servers.
+// Roles and accounts are made through the API, as an administrator would make them.
 
 const PASSWORD = "CustomRole!2345";
+const NO_SCOPE = { mode: "all", patterns: [] };
 
 describe("custom roles at the routes", () => {
 	let panel;
 	let api;
-	let roleStore;
-	let userStore;
 	let adminCookie;
 	let guestCookie;
 	let logsCookie; // a custom role holding server.logs
@@ -24,37 +23,50 @@ describe("custom roles at the routes", () => {
 	let modCookie;
 
 	before(async () => {
-		panel = await startInProcess({
+		panel = await startInstance({
 			servers: (dir) => [serverEntry(dir, { name: "Alpha" }), serverEntry(dir, { name: "Beta" })],
 		});
 		api = panel.api;
 		adminCookie = api.cookie;
 		guestCookie = await api.cookieFor(GUEST);
-		roleStore = await import("../../src/server/data/roleStore.js");
-		userStore = await import("../../src/server/data/userStore.js");
 
+		const makeRole = async (name, permissions) => {
+			const r = await api.post("/api/roles", { name, permissions, commandScope: NO_SCOPE }, { cookie: adminCookie });
+			assert.equal(r.status, 200, JSON.stringify(r.json));
+			return r.json;
+		};
+		const makeUser = async (body) => {
+			const r = await api.post("/api/users", { password: PASSWORD, ...body }, { cookie: adminCookie });
+			assert.equal(r.status, 200, JSON.stringify(r.json));
+			return r.json;
+		};
 		const account = async (username, role, extra = {}) => {
-			await userStore.createUser({ username, password: PASSWORD, role, ...extra });
+			await makeUser({ username, role, ...extra });
 			return api.cookieFor({ username, password: PASSWORD });
 		};
 
-		const logs = await roleStore.create({ name: "Log reader", permissions: ["server.logs"] });
-		const nothing = await roleStore.create({ name: "Nothing at all", permissions: [] });
-		const control = await roleStore.create({ name: "Starter", permissions: ["server.control"] });
-		const doomed = await roleStore.create({ name: "Doomed", permissions: ["server.logs"] });
+		const logs = await makeRole("Log reader", ["server.logs"]);
+		const nothing = await makeRole("Nothing at all", []);
+		const control = await makeRole("Starter", ["server.control"]);
+		const doomed = await makeRole("Doomed", ["server.logs"]);
 
 		logsCookie = await account("logsreader", logs.id);
 		emptyCookie = await account("nothingrole", nothing.id);
 		limitedCookie = await account("alphaonly", logs.id, { servers: ["Alpha"] });
 		modCookie = await account("modtest", "moderator");
 
-		const lobby = await userStore.createUser({ username: "lobbyguest", password: PASSWORD, role: "guest" });
-		await userStore.setServerRoles(lobby.id, { Alpha: control.id });
+		const lobby = await makeUser({ username: "lobbyguest", role: "guest" });
+		const granted = await api.put(`/api/users/${lobby.id}/server-roles`, { serverRoles: { Alpha: control.id } }, { cookie: adminCookie });
+		assert.equal(granted.status, 200, JSON.stringify(granted.json));
 		lobbyCookie = await api.cookieFor({ username: "lobbyguest", password: PASSWORD });
 
-		// The account is made while the role exists; then the role goes while the account still holds it.
-		await userStore.createUser({ username: "doomedacct", password: PASSWORD, role: doomed.id });
-		await roleStore.remove(doomed.id, () => 0);
+		// The account is made while the role exists; then the role goes while the account still holds it. The routes refuse to
+		// delete a role someone holds, so the role is taken out of roles.json directly, as a removal that skipped the check.
+		await makeUser({ username: "doomedacct", role: doomed.id });
+		const rolesFile = path.join(panel.dir, "roles.json");
+		const doc = JSON.parse(fs.readFileSync(rolesFile, "utf8"));
+		doc.roles = doc.roles.filter((r) => r.id !== doomed.id);
+		fs.writeFileSync(rolesFile, JSON.stringify(doc, null, 2));
 		removedCookie = await api.cookieFor({ username: "doomedacct", password: PASSWORD });
 	});
 	after(() => panel.stop());

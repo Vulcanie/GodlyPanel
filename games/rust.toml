@@ -1,0 +1,114 @@
+# Converted from src/server/data/gameTemplates.js (id "rust").
+# Gaps (not expressible in pack schema v1, or dropped on purpose):
+# - The window title and the .bat's "cd /d" line are not carried (the cwd is the install folder).
+# - maxPlayers, worldSize and seed are not form fields in the template, so their old fallbacks are fixed here
+#   (+server.maxplayers 20, +server.worldsize 3000, +server.seed 1337).
+# - +server.saveinterval 300, +server.ip 0.0.0.0, +rcon.ip 127.0.0.1, +rcon.web 0 and +app.port -1 are carried as fixed args.
+# - Rust reads its settings from server/<identity>/cfg/server.cfg, which the game writes itself; the template writes no config file.
+
+schema = 1
+
+[game]
+id = "rust"
+name = "Rust"
+type = "rust"
+method = "rcon"
+process_name = "RustDedicated.exe"
+window_mode = "minimized"
+
+[install]
+steam_app_id = "258550"
+store_app_id = "252490"
+shared = false
+layout_root = ""
+
+[[field]]
+key = "sessionName"
+label = "Server Name (shown in the server browser)"
+type = "text"
+default_from = "name"
+
+[[field]]
+key = "rconPassword"
+label = "RCON Password"
+type = "password"
+
+[[port]]
+key = "port"
+label = "Game Port"
+default = 28015
+proto = "udp"
+
+[[port]]
+key = "queryPort"
+label = "Query Port"
+default = 28017
+proto = "udp"
+
+[[port]]
+key = "rconPort"
+label = "RCON Port"
+default = 28018
+proto = "tcp"
+
+[launch]
+cwd = ""
+args = [
+  "-batchmode",
+  "-nographics",
+  "-logfile",
+  "rustserver.log",
+  "+server.ip",
+  "0.0.0.0",
+  "+server.port",
+  "{port}",
+  "+server.queryport",
+  "{queryPort}",
+  "+rcon.ip",
+  "127.0.0.1",
+  "+rcon.port",
+  "{rconPort}",
+  "+rcon.password",
+  "{rconPassword}",
+  "+rcon.web",
+  "0",
+  "+app.port",
+  "-1",
+  "+server.identity",
+  "{slug}",
+  "+server.hostname",
+  "{sessionName}",
+  "+server.maxplayers",
+  "20",
+  "+server.worldsize",
+  "3000",
+  "+server.seed",
+  "1337",
+  "+server.saveinterval",
+  "300",
+]
+
+[launch.windows]
+exe = "RustDedicated.exe"
+
+[[backup]]
+path = "server"
+label = "Worlds and server settings"
+
+[[log]]
+kind = "file"
+path = "rustserver.log"
+label = "Server log"
+
+[entry]
+start_script = "Start_Rust.bat"
+config_path = "server/{slug}/cfg/server.cfg"
+session_name = "{sessionName}"
+query_port = true
+
+[entry.extra]
+rconPort = "{rconPort}"
+rconPassword = "{rconPassword}"
+
+[ui]
+fields = ["sessionName", "rconPassword"]
