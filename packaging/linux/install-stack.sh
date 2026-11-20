@@ -1,0 +1,31 @@
+#!/bin/sh
+# Installs GodlyPanel from the stack tarball (godlypanel-<version>-linux-<arch>.tar.gz): the Node runtime, godlyd and godlystack are in
+# it, so no Node install is needed. Run as root from the unpacked folder. Use --user for a per-user install with no root.
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+src=$(cd "$here/.." && pwd)
+[ -x "$src/bin/godlystack" ] || { echo "Run this from the unpacked GodlyPanel folder (bin/godlystack is missing)." >&2; exit 1; }
+
+if [ "${1:-}" = "--user" ]; then
+	dest="${XDG_DATA_HOME:-$HOME/.local/share}/godlypanel"
+	mkdir -p "$dest" "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+	cp -a "$src/." "$dest/"
+	install -m 644 "$here/godlypanel-user.service" "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/godlypanel.service"
+	systemctl --user daemon-reload
+	systemctl --user enable --now godlypanel
+	echo "GodlyPanel is running for $USER on http://127.0.0.1:8765. Logs: journalctl --user -u godlypanel -f"
+	exit 0
+fi
+
+[ "$(id -u)" -eq 0 ] || { echo "Run as root (sudo ./install-stack.sh), or use --user." >&2; exit 1; }
+dest=/opt/godlypanel
+id -u godlypanel >/dev/null 2>&1 || useradd --system --create-home --home-dir /var/lib/godlypanel --shell /usr/sbin/nologin godlypanel
+mkdir -p "$dest" /var/lib/godlypanel /etc/godlypanel
+cp -a "$src/." "$dest/"
+chown -R root:root "$dest"
+chown -R godlypanel:godlypanel /var/lib/godlypanel /etc/godlypanel
+chmod 700 /var/lib/godlypanel /etc/godlypanel
+install -m 644 "$here/godlypanel-stack.service" /etc/systemd/system/godlypanel.service
+systemctl daemon-reload
+systemctl enable --now godlypanel
+echo "GodlyPanel is running on http://127.0.0.1:8765. Logs: journalctl -u godlypanel -f"

@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "panel",
+  "description": "The panel's own page (a local http origin) may call the shell commands behind window.godlyPanel, and nothing else.",
+  "windows": ["main"],
+  "remote": { "urls": ["http://127.0.0.1:*/*", "http://localhost:*/*"] },
+  "permissions": [
+    "allow-app-info",
+    "allow-open-data-folder",
+    "allow-pick-folder",
+    "allow-pick-file",
+    "allow-open-folder",
+    "allow-restart-api",
+    "allow-api-state"
+  ]
+}

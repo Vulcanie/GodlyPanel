@@ -3,6 +3,7 @@ import path from "node:path";
 import { getConfig } from "../config/configStore.js";
 import { getSecrets } from "../config/secretsStore.js";
 import { paths } from "../paths.js";
+import { shell } from "./shellChannel.js";
 import { logActivity, onActivity } from "./activityLog.js";
 import { integrations, integrationsRustOwned } from "./integrationsClient.js";
 
@@ -48,8 +49,8 @@ function enabledEvents() {
 // ---- channels ---------------------------------------------------------------
 
 function toDesktop(title, body) {
-	if (!getConfig().notifications.desktop || !process.send) return { skipped: true };
-	process.send({ type: "notify", title, body });
+	if (!getConfig().notifications.desktop || !shell.attached()) return { skipped: true };
+	shell.send({ type: "notify", title, body });
 	return { ok: true };
 }
 

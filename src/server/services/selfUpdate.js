@@ -2,6 +2,7 @@ import path from "node:path";
 // Not `node:fs`: see util/rawFs.js. An update is full of files called app.asar.
 import { rawFs as fs, rawFsp as fsp } from "../util/rawFs.js";
 import { paths } from "../paths.js";
+import { shell } from "./shellChannel.js";
 import { platform } from "../platform/index.js";
 import { readJson, writeJsonAtomic } from "../util/atomicJson.js";
 import { listZip, extractZip, unsafeEntries } from "../util/tarZip.js";
@@ -55,7 +56,7 @@ export function selfUpdateSupport() {
 	if (process.env.GHP_SELF_UPDATE !== "1" || !appDir || !exePath) {
 		return { ok: false, reason: "This copy of GodlyPanel isn't the installed app (it is running from source), so it can't replace itself. Download the package and unzip it instead." };
 	}
-	if (typeof process.send !== "function") {
+	if (!shell.attached()) {
 		return { ok: false, reason: "The panel can't reach the desktop app that would restart it, so it can't update itself. Download the package and unzip it instead." };
 	}
 	if (Date.now() - writableChecked.at > 60_000) {
@@ -281,7 +282,7 @@ export function startInstall({ fromOutside = false } = {}) {
 			setInstall({ phase: "restarting" });
 			logActivity({ type: "panel.updating", message: `Updating GodlyPanel from ${currentVersion()} to ${latest.version} (${payload.kind === "app" ? "app files only" : "whole package"}). The panel restarts; game servers keep running.` });
 			handoverTimer = setTimeout(() => fail("The desktop app didn't take over, so nothing was changed."), HANDOVER_TIMEOUT_MS);
-			process.send({ type: "apply-update", mode: payload.kind, stageDir, version: latest.version, files: [zip] });
+			shell.send({ type: "apply-update", mode: payload.kind, stageDir, version: latest.version, files: [zip] });
 		} catch (err) {
 			await fsp.rm(stageDir, { recursive: true, force: true }).catch(() => {});
 			fail(err.message);
@@ -292,7 +293,7 @@ export function startInstall({ fromOutside = false } = {}) {
 
 /** The desktop app's answer when it won't do it (it checks the staged files itself, and for work in progress). */
 export function initSelfUpdate() {
-	process.on("message", (msg) => {
+	shell.on((msg) => {
 		if (msg?.type === "update-refused" && install.phase === "restarting") fail(String(msg.reason ?? "The desktop app refused."));
 	});
 	return readOutcome();

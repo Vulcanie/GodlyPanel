@@ -1,4 +1,5 @@
 import { broadcastSseEvent, clientCount } from "./services/sseHub.js";
+import { shell } from "./services/shellChannel.js";
 import { localAddresses } from "./middleware/lanOnly.js";
 import { lockDownDataDir } from "./util/lockDownDataDir.js";
 import { pollServers } from "./services/pollingService.js";
@@ -157,7 +158,7 @@ const server = app.listen(PORT, HOST, () => {
 	if (shareUrls.length > 0) {
 		console.log(`[network] Others on your network can use: ${shareUrls.join(", ")}`);
 	}
-	process.send?.({ type: "ready", port: PORT, host: HOST, shareUrls });
+	shell.send({ type: "ready", port: PORT, host: HOST, shareUrls });
 	sendStartupSettings(getConfig());
 
 	pollServers();
@@ -197,7 +198,7 @@ const server = app.listen(PORT, HOST, () => {
 
 // The desktop shell owns the Windows login entry; tell it what the settings say.
 function sendStartupSettings(config) {
-	process.send?.({ type: "startup-settings", openAtLogin: config.startup.openAtLogin, startHidden: config.startup.startHidden });
+	shell.send({ type: "startup-settings", openAtLogin: config.startup.openAtLogin, startHidden: config.startup.startHidden });
 }
 
 onConfigChange((next, changed) => {
@@ -208,7 +209,7 @@ onConfigChange((next, changed) => {
 
 server.on("error", (err) => {
 	console.error("[FATAL] Could not bind HTTP server:", err.message);
-	process.send?.({ type: "bind-error", code: err.code, port: PORT });
+	shell.send({ type: "bind-error", code: err.code, port: PORT });
 	process.exit(FATAL_EXIT_CODE);
 });
 
@@ -236,12 +237,11 @@ function shutdown(reason) {
 	setTimeout(() => process.exit(0), 5000).unref();
 }
 
-// Windows has no meaningful SIGTERM for a forked child, so the supervisor asks
-// over IPC instead. Signals are still handled for a plain `node` run.
-process.on("message", (msg) => {
+// Windows has no meaningful SIGTERM for a child, so the supervisor asks over the shell channel (IPC or stdin) instead. Signals are still handled for a plain `node` run.
+shell.on((msg) => {
 	if (msg?.type === "shutdown") shutdown("requested by supervisor");
 	if (msg?.type === "query-active-jobs") {
-		process.send?.({ type: "active-jobs", jobs: hasActiveJobs() });
+		shell.send({ type: "active-jobs", jobs: hasActiveJobs() });
 	}
 });
 

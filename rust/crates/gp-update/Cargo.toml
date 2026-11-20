@@ -13,7 +13,8 @@ serde_json = { workspace = true }
 sha2 = "0.10"
 ed25519-dalek = { version = "2", default-features = false, features = ["std", "pkcs8"] }
 base64 = "0.22"
-tracing = { workspace = true }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }

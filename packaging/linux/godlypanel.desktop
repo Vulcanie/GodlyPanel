@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=GodlyPanel
+Comment=Run and manage game servers
+Exec=GodlyPanel %u
+Icon=godlypanel
+Terminal=false
+Categories=Utility;Network;
+MimeType=x-scheme-handler/godlypanel;
+StartupWMClass=GodlyPanel

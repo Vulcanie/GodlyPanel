@@ -1,0 +1,15 @@
+[Unit]
+Description=GodlyPanel game server panel (user session)
+After=network-online.target
+
+[Service]
+Type=simple
+# Paths come from the XDG folders (~/.local/share/godlypanel, ~/.config/godlypanel); no --service.
+ExecStart=%h/.local/share/godlypanel/bin/godlystack --stack node
+KillMode=process
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -24,5 +24,8 @@ Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage de
 ## S7 Integrations
 - ☑ done in code: ADR-015, `gp-integrations`, daemon wiring, `GP_INTEGRATIONS_OWNER`; Rust owner 721/721, Node owner 718/718 · ☐ real test-guild slash-command sign-off (user) → [[S7 Integrations]]
 
+## S8 Desktop shell and packaging
+- ☑ done in code: ADR-016, `gp-shell-core`, `gp-update`, Tauri shell, `godlystack`, packaging scripts and CI; real Windows run of shell, update and rollback; Node owner 717/718, Rust owner 720/721 (load-only flakes pass alone) · ☐ installers, signing and clean-machine smoke (CI + mass checklist) → [[S8 Desktop shell and packaging]]
+
 ## S3–S10
 See stage notes: [[S3 Rust daemon skeleton]] · [[S4 Process engine]] · [[S5 Install and content]] · [[S6 Backups scheduler and ops]] · [[S7 Integrations]] · [[S8 Desktop shell and packaging]] · [[S9 Cutover and hardening]] · [[S10 Linux maturity]]

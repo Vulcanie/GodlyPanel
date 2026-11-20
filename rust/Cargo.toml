@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["crates/gp-core", "crates/gp-store", "crates/gp-auth", "crates/gp-games", "crates/gp-protocols", "crates/gp-platform", "crates/gp-process", "crates/gp-fs", "crates/gp-archive", "crates/gp-net", "crates/gp-install", "crates/gp-bundle", "crates/gp-mods", "crates/gp-backup", "crates/gp-sched", "crates/gp-ops", "crates/gp-integrations", "crates/gp-api", "crates/godlyd", "crates/godlyctl", "crates/gp-shell-core", "crates/gp-update"]
+exclude = ["shell"]
 
 [workspace.package]
 version = "0.0.0"

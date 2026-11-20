@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "version": "9.9.9-fixture",
+  "electron": "44.4.5",
+  "full": {
+    "name": "GodlyPanel-9.9.9-fixture-win.zip",
+    "size": 1234,
+    "sha256": "a18b869b2e81c0c529552a3c4fa5c92ed08b98a4e146aed778d71d27517f83ac"
+  },
+  "app": {
+    "name": "GodlyPanel-9.9.9-fixture-app.zip",
+    "size": 567,
+    "sha256": "a172cedcae47474b615c54d510a5d84a8dea3032e958587430b413538be3f333"
+  }
+}
