@@ -59,6 +59,8 @@ A 429 on any webhook (not only the audit feed) waits what Discord asked (at most
 - Desktop notification stays in Node (it is a message to the Electron parent; S8 replaces it).
 
 ## Left for the user's machines
+Decided 2026-11-19: the real-guild sign-off (checklist in [[Runbook GP_INTEGRATIONS_OWNER]]) is batched into one mass checklist and test pass after the main implementation waves are complete, not done per stage.
+
 1. **Slash-command parity checklist on a real test guild** (`/status`, `/start`, `/stop`, `/restart`, `/backup`, `/say`, autocomplete, admin role check, ephemeral replies). This is the exit criterion only a real guild can give.
 2. A real SMTP server (TLS and STARTTLS) and the real Discord gateway for a longer soak.
 3. Remove `C:\gp-baseline-target` if it still exists (left from S6 baselines).
