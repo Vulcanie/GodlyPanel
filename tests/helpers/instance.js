@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import "./winEmulation.js"; // first: it sets up the environment the panel is started with
 import { sweepProcessesUnder, copyNodeAs } from "./fakeGame.js";
@@ -267,6 +269,8 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 	const opsOwned = rust && process.env.GP_OPS_OWNER === "rust";
 	// GP_INTEGRATIONS_OWNER=rust (ADR-015): the webhooks, mail, audit feed and Discord bot on the daemon; the events Node writes go to it.
 	const integrationsOwned = rust && process.env.GP_INTEGRATIONS_OWNER === "rust";
+	// GP_PANEL_OWNER=rust (ADR-017): the daemon answers every route and no Node app runs. The accounts are written to users.json before it starts.
+	const panelOwned = rust && integrationsOwned && process.env.GP_PANEL_OWNER === "rust";
 	const ownerEnv = owned || contentOwned || opsOwned || integrationsOwned ? { GP_INTERNAL_PORT: String(await freePort()), GP_PROFILES: path.join(ROOT, "games", "runtime", "profiles.toml"), GP_GAMES_DIR: path.join(ROOT, "games"), GHP_RESOURCE_ROOT: path.join(ROOT, "resources") } : {};
 	let daemon = null;
 	let daemonLogFd = null;
@@ -297,7 +301,8 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 			}
 		}
 	}
-	const child = spawn(target.command, target.args, {
+	if (panelOwned && admin) seedAccounts(dir);
+	const child = panelOwned ? null : spawn(target.command, target.args, {
 		env: {
 			...process.env,
 			GHP_DATA_DIR: dir,
@@ -311,7 +316,7 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		stdio: ipc ? ["ignore", logFd, logFd, "ipc"] : ["ignore", logFd, logFd],
 	});
 	const messages = [];
-	if (ipc) child.on("message", (m) => messages.push(m));
+	if (ipc && child) child.on("message", (m) => messages.push(m));
 
 	const waitReady = async (url) => {
 		for (let i = 0; i < 80; i += 1) {
@@ -325,8 +330,8 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		return false;
 	};
 
-	if (rust && !(await waitReady(`http://127.0.0.1:${nodePort}`))) {
-		child.kill();
+	if (rust && !panelOwned && !(await waitReady(`http://127.0.0.1:${nodePort}`))) {
+		child?.kill();
 		await stopDaemon();
 		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}`);
 	}
@@ -337,13 +342,13 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 	const api = new Api(base);
 
 	if (!(await waitReady(base))) {
-		child.kill();
+		child?.kill();
 		await stopDaemon();
 		const daemonLog = rust ? `\n--- godlyd ---\n${fs.readFileSync(daemonLogPath, "utf8").slice(-1000)}` : "";
 		throw new Error(`The API didn't start.\n${fs.readFileSync(logPath, "utf8").slice(-1500)}${daemonLog}`);
 	}
 
-	if (admin) {
+	if (admin && !panelOwned) {
 		const made = await api.post("/api/setup/admin", ADMIN);
 		if (made.status !== 200) throw new Error(`Couldn't create the admin: ${JSON.stringify(made.json)}`);
 		await api.post("/api/users", { ...GUEST, role: "guest" });
@@ -354,11 +359,11 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 		port,
 		base,
 		/** Where the Node app itself listens: the same as `base`, except with GP_TARGET=rust, where `base` is the daemon in front of it. */
-		upstreamBase: `http://127.0.0.1:${nodePort}`,
+		upstreamBase: panelOwned ? base : `http://127.0.0.1:${nodePort}`,
 		api,
 		log: () => fs.readFileSync(logPath, "utf8"),
 		messages,
-		send: (message) => child.send(message),
+		send: (message) => child?.send(message),
 		/** GP_TARGET=rust: stop the daemon and start it again on the same folder and ports (game servers are left running). */
 		async restartDaemon() {
 			await stopDaemon();
@@ -374,8 +379,10 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 				console.log(`----- panel log -----\n${lines.slice(-80).join("\n")}`);
 			}
 			await stopDaemon();
-			child.kill();
-			await new Promise((resolve) => (child.exitCode !== null ? resolve() : child.once("exit", resolve)));
+			if (child) {
+				child.kill();
+				await new Promise((resolve) => (child.exitCode !== null ? resolve() : child.once("exit", resolve)));
+			}
 			fs.closeSync(logFd);
 			// Whatever the test started from this folder (stand-in games and the like) goes with it, whatever order its own cleanup ran in.
 			if (sweepProcessesUnder(dir) > 0) {
@@ -385,6 +392,24 @@ export async function startInstance({ servers = [], config = {}, admin = true, p
 			removeDir(dir);
 		},
 	};
+}
+
+/** The admin and the guest, written to users.json the way the panel writes them, for runs with no Node app (GP_PANEL_OWNER=rust). */
+function seedAccounts(dir) {
+	const require = createRequire(import.meta.url);
+	const bcrypt = require("bcryptjs");
+	const make = (account, role) => ({
+		id: crypto.randomUUID(),
+		username: account.username,
+		role,
+		passwordHash: bcrypt.hashSync(account.password, 4),
+		sessionVersion: 1,
+		servers: null,
+		serverRoles: null,
+		disabled: false,
+		createdAt: new Date().toISOString(),
+	});
+	fs.writeFileSync(path.join(dir, "users.json"), JSON.stringify({ schemaVersion: 1, users: [make(ADMIN, "admin"), make(GUEST, "guest")] }));
 }
 
 /** A server entry with sensible defaults, rooted in `dir` so file access is allowed. */

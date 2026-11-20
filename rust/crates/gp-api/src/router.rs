@@ -34,6 +34,8 @@ pub struct AppConfig {
     pub content: Option<Arc<crate::content::ContentHost>>,
     /// The ops owner, when the daemon has it (`GP_OPS_OWNER=rust`): adds the backup routes and the rest of the ops routes.
     pub ops: Option<Arc<crate::ops_routes::OpsHost>>,
+    /// The panel owner, when the daemon has it (`GP_PANEL_OWNER=rust`, ADR-017): the rest of the routes, and no proxy.
+    pub panel: Option<Arc<crate::panel::PanelHost>>,
 }
 
 impl AppConfig {
@@ -61,6 +63,12 @@ impl AppConfig {
         self
     }
 
+    /// Adds the panel owner: the daemon answers every route itself, and an unknown `/api` path is a 404.
+    pub fn with_panel(mut self, panel: Arc<crate::panel::PanelHost>) -> AppConfig {
+        self.panel = Some(panel);
+        self
+    }
+
     /// Convenience for callers holding a plain policy.
     pub fn with_policy(
         upstream: SocketAddr,
@@ -77,8 +85,13 @@ impl AppConfig {
             host: None,
             content: None,
             ops: None,
+            panel: None,
         }
     }
+}
+
+async fn api_not_found() -> axum::response::Response {
+    crate::routes::error_response(404, "API route not found", None)
 }
 
 /// Builds the app. Serve it with `into_make_service_with_connect_info::<SocketAddr>()`.
@@ -90,10 +103,17 @@ pub fn build_app(config: AppConfig) -> Router {
         Some(state) => ProxyState::with_identity(config.upstream, &state.secrets.proxy_key),
         None => ProxyState::new(config.upstream),
     };
-    let api = Router::new()
-        .route("/api", any(proxy))
-        .route("/api/{*rest}", any(proxy))
-        .with_state(proxy_state);
+    // With the panel owner there is no Node app behind the daemon: unknown API paths answer as Node's last route did.
+    let api = if config.panel.is_some() {
+        Router::new()
+            .route("/api", any(api_not_found))
+            .route("/api/{*rest}", any(api_not_found))
+    } else {
+        Router::new()
+            .route("/api", any(proxy))
+            .route("/api/{*rest}", any(proxy))
+            .with_state(proxy_state)
+    };
 
     let mut app = api.fallback_service(static_ui(config.ui_dir));
     if let Some(state) = config.state {
@@ -106,6 +126,9 @@ pub fn build_app(config: AppConfig) -> Router {
         }
         if let Some(ops) = config.ops {
             owned = owned.merge(crate::ops_routes::routes(ops));
+        }
+        if let Some(panel) = &config.panel {
+            owned = owned.merge(crate::panel::routes(panel));
         }
         app = owned
             .merge(app)

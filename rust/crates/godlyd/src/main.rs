@@ -14,6 +14,7 @@ use gp_api::internal;
 use gp_api::internal_servers;
 use gp_api::lan_only::LanPolicy;
 use gp_api::ops_routes::{internal as ops_internal, OpsHost};
+use gp_api::panel::PanelHost;
 use gp_api::router::{build_app, AppConfig};
 use gp_api::state::AppState;
 use gp_core::config::Config;
@@ -138,6 +139,21 @@ async fn run() -> Result<(), String> {
     } else {
         None
     };
+    // Panel (ADR-017): with GP_PANEL_OWNER=rust the daemon answers every route and the Node app is not needed at all.
+    if env("GP_PANEL_OWNER").as_deref() == Some("rust") {
+        let (Some(content), Some(process), Some(ops), Some(integrations)) = (
+            content.clone(),
+            host.clone(),
+            ops.clone(),
+            integrations.clone(),
+        ) else {
+            return Err("GP_PANEL_OWNER=rust needs GP_INTEGRATIONS_OWNER=rust (and so the ops, content and process owners) as well".into());
+        };
+        let panel = PanelHost::new(state.clone(), content, process, ops, integrations);
+        panel.start();
+        app_config = app_config.with_panel(panel);
+        tracing::info!("the panel owner is on (GP_PANEL_OWNER=rust): godlyd answers every route and needs no Node app");
+    }
     let app = build_app(app_config);
 
     let addr = SocketAddr::new(ip, port);
