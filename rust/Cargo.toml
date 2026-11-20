@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/gp-core", "crates/gp-store", "crates/gp-auth", "crates/gp-games", "crates/gp-protocols", "crates/gp-platform", "crates/gp-process", "crates/gp-fs", "crates/gp-archive", "crates/gp-net", "crates/gp-install", "crates/gp-bundle", "crates/gp-mods", "crates/gp-backup", "crates/gp-sched", "crates/gp-ops", "crates/gp-integrations", "crates/gp-api", "crates/godlyd", "crates/godlyctl"]
+members = ["crates/gp-core", "crates/gp-store", "crates/gp-auth", "crates/gp-games", "crates/gp-protocols", "crates/gp-platform", "crates/gp-process", "crates/gp-fs", "crates/gp-archive", "crates/gp-net", "crates/gp-install", "crates/gp-bundle", "crates/gp-mods", "crates/gp-backup", "crates/gp-sched", "crates/gp-ops", "crates/gp-integrations", "crates/gp-api", "crates/godlyd", "crates/godlyctl", "crates/gp-shell-core", "crates/gp-update"]
 
 [workspace.package]
 version = "0.0.0"
@@ -28,6 +28,8 @@ gp-sched = { path = "crates/gp-sched" }
 gp-ops = { path = "crates/gp-ops" }
 gp-integrations = { path = "crates/gp-integrations" }
 gp-api = { path = "crates/gp-api" }
+gp-shell-core = { path = "crates/gp-shell-core" }
+gp-update = { path = "crates/gp-update" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 tempfile = "3"

@@ -1,0 +1,22 @@
+[package]
+name = "gp-update"
+description = "Self-update: the signed manifest check, the request check and the swap-with-rollback helper (`gp-apply-update`) that replaces apply-update.ps1."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.10"
+ed25519-dalek = { version = "2", default-features = false, features = ["std", "pkcs8"] }
+base64 = "0.22"
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true
