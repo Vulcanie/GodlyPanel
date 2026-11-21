@@ -82,13 +82,12 @@ What runs where:
 | `tests/real` | By hand | Real game installs |
 | Package smoke tests | The `Shell packages` workflow | Install the package on a clean Windows 11, Ubuntu 22.04/24.04 and Debian 12 machine and check the panel answers |
 
-The panel drives Windows programs (`tasklist`, `taskkill`, PowerShell, `cmd`, Windows' `tar`), so a plain Linux
-machine can't run the real thing. The tests handle that in `tests/helpers/winEmulation.js`: off Windows it puts small
-stand-ins for those programs (`tests/helpers/winshim`) ahead of them on the `PATH`, and the panel's own code runs
-unchanged on top. That means `npm test` also works on Linux and macOS, which is what CI uses for speed. A test that is
-only meaningful against the real tools says so with `windowsOnly("why")` and shows up as skipped elsewhere. If your
-change adds a new call into Windows, the stand-in fails with `winshim: ... not supported`; teach it that one request (it is
-a few lines in `tests/helpers/winshim/winshim.mjs`) and keep the test running on Windows too.
+The API tests start the real `godlyd` on a throwaway data folder (`cargo build -p godlyd` in `rust/` first, or point
+`GP_GODLYD` at a binary), so no Node.js server is involved. The game servers they start are small stand-in programs
+(`tests/helpers/fakeGame.js`). Off Windows, `tests/helpers/winEmulation.js` still puts stand-ins for `tasklist`,
+`taskkill`, PowerShell and `tar` (`tests/helpers/winshim`) on the `PATH` for the few tests that start the daemon with
+Windows behaviour. A test that is only meaningful against the real tools says so with `windowsOnly("why")` and shows
+up as skipped elsewhere. Running the whole API suite on Linux is not yet part of CI (see the S9 stage note).
 
 `node scripts/test-files.mjs windows` lists the files CI always runs on a real Windows machine (they start stand-in game
 programs, read the process list, or are marked `windowsOnly`). Run just those with
@@ -114,7 +113,7 @@ Releases are signed, and the app refuses to install one that isn't (see [SECURIT
 - **Once:** `node scripts/make-update-key.mjs` makes the key pair. Put the private key file's contents in the repository secret
   `UPDATE_SIGNING_KEY` (Settings → Secrets and variables → Actions), keep a private backup of the file (if it is lost, installed
   copies will refuse updates signed by a new key until they are reinstalled by hand), and make sure the printed public key is in
-  `src/shared/updateKey.js`.
+  `scripts/lib/updateKey.mjs`.
 - **Each release:** push the version tag as before. The workflow signs `update-manifest.json` and attaches `update-manifest.json.sig`;
   with no secret that step fails and nothing is published. For a release made on this PC, `node scripts/sign-update.mjs dist --key <file>`.
 - **Replacing the key:** add the new public key to `UPDATE_PUBLIC_KEYS` next to the old one, release signed with the old key, then

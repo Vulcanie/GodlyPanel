@@ -11,7 +11,7 @@ pub mod creation;
 pub mod files;
 pub mod mods;
 
-/// Every content route, ready to merge in front of the proxy.
+/// Every content route, ready to merge with the others.
 pub fn routes(host: Arc<ContentHost>) -> Router {
     Router::new()
         .merge(files::routes(host.clone()))

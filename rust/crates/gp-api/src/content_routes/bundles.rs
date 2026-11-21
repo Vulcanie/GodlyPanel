@@ -5,7 +5,7 @@
 //!
 //! Not done here yet: the export jobs (`POST /api/server/:serverName/export`, `GET /api/export-jobs/...`), the import plan
 //! and import (`POST /api/import/plan`, `POST /api/import`, `GET /api/import-jobs/:id`). They have no route in this file, so
-//! they reach the Node app through the proxy in front of this router, unchanged. The gaps are listed in the wave 9 report.
+//! this file does not answer them.
 
 use std::sync::Arc;
 

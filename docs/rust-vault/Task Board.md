@@ -28,4 +28,7 @@ Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage de
 - ☑ done in code: ADR-016, `gp-shell-core`, `gp-update`, Tauri shell, `godlystack`, packaging scripts and CI; real Windows run of shell, update and rollback; Node owner 717/718, Rust owner 720/721 (load-only flakes pass alone) · ☐ installers, signing and clean-machine smoke (CI + mass checklist) → [[S8 Desktop shell and packaging]]
 
 ## S3–S10
+## S9 Cutover and hardening
+- ☑ done in code: all areas ported, proxy + `src/server` + Electron + Node-only tests deleted, `godlyctl migrate`, security pass, perf baseline (startup 342 ms vs 1993 ms, idle RSS 19 MB vs 62 MB), docs and 1.0 changelog · ☐ 2-week beta, real-machine/VM sign-offs, Linux CI of the API suite (mass checklist) → [[S9 Cutover and hardening]]
+
 See stage notes: [[S3 Rust daemon skeleton]] · [[S4 Process engine]] · [[S5 Install and content]] · [[S6 Backups scheduler and ops]] · [[S7 Integrations]] · [[S8 Desktop shell and packaging]] · [[S9 Cutover and hardening]] · [[S10 Linux maturity]]

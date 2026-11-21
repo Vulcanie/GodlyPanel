@@ -1,9 +1,9 @@
 // Soak test for the process engine (S4 exit criterion: 24 h with 20 fake servers).
 //
-//   GP_TARGET=rust GP_PROCESS_OWNER=rust node scripts/soak-process.mjs [--servers 20] [--hours 24] [--cycle-sec 20]
-//   GP_TARGET=rust GP_PROCESS_OWNER=rust node scripts/soak-process.mjs --minutes 5      (a quick check)
+//   node scripts/soak-process.mjs [--servers 20] [--hours 24] [--cycle-sec 20]
+//   node scripts/soak-process.mjs --minutes 5      (a quick check)
 //
-// Starts the daemon and the Node app against N fake game servers, brings them all up, then keeps churning: each cycle it stops and
+// Starts the daemon against N fake game servers, brings them all up, then keeps churning: each cycle it stops and
 // restarts a few servers and crashes one (the fake game's own "crash" command, which the supervisor must bring back). Every cycle it
 // checks that what the status API says matches what was asked for, and every few minutes it samples the memory of both processes.
 // It fails (exit 1) if a server stays wrong for more than a minute, if the status route stops answering, or if memory has grown by more
@@ -24,10 +24,6 @@ const DURATION_MS = arg("minutes") ? Number(arg("minutes")) * 60_000 : Number(ar
 const CYCLE_MS = Number(arg("cycle-sec", 20)) * 1000;
 const STUCK_MS = 60_000;
 
-if (process.env.GP_TARGET !== "rust" || process.env.GP_PROCESS_OWNER !== "rust") {
-	console.error("Run with GP_TARGET=rust and GP_PROCESS_OWNER=rust (see the header of this file).");
-	process.exit(2);
-}
 
 /** Resident memory in MB of the processes with this image name, summed; null when none or unreadable. */
 function rssMb(image) {
@@ -156,9 +152,9 @@ try {
 
 		if (now - lastSample > 5 * 60_000) {
 			lastSample = now;
-			const sample = { at: Math.round((now - started) / 60000), godlyd: rssMb("godlyd"), node: rssMb("node") };
+			const sample = { at: Math.round((now - started) / 60000), godlyd: rssMb("godlyd") };
 			memory.push(sample);
-			console.log(`[soak] ${sample.at} min: godlyd ${sample.godlyd?.toFixed(0)} MB, node ${sample.node?.toFixed(0)} MB, ${JSON.stringify(stats)}`);
+			console.log(`[soak] ${sample.at} min: godlyd ${sample.godlyd?.toFixed(0)} MB, ${JSON.stringify(stats)}`);
 			if (!baseline && sample.at >= 10) baseline = sample;
 		}
 	}
@@ -168,7 +164,7 @@ try {
 }
 
 const last = memory.at(-1);
-const grew = baseline && last && ["godlyd", "node"].some((k) => baseline[k] && last[k] > baseline[k] * 1.5);
+const grew = baseline && last && ["godlyd"].some((k) => baseline[k] && last[k] > baseline[k] * 1.5);
 const stuck = stats.worstWrongMs > STUCK_MS;
 console.log(`[soak] done: ${JSON.stringify(stats)}`);
 if (grew) console.error(`[soak] FAIL: memory grew by more than half (${JSON.stringify(baseline)} -> ${JSON.stringify(last)})`);

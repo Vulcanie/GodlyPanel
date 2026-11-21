@@ -1,4 +1,4 @@
-//! The panel owner (ADR-017, `GP_PANEL_OWNER=rust`): the routes and background work that were still Node's after S3 to S7, built
+//! The panel owner (ADR-017): the routes and background work that were still Node's after S3 to S7, built
 //! over the other owners. With it the daemon answers every route in the contract and needs no Node app: an unknown `/api` path is a 404.
 //!
 //! One module per area. Each has `routes(host) -> Router` and `start(&host)` (background work, called once). Areas keep their own

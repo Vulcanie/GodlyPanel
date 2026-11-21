@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 
 // Ed25519 signatures on a release's update manifest. The manifest lists the SHA-256 of each download, so a signature on it vouches
 // for the downloads too. The private key is held by whoever publishes releases (a secret of the release workflow); the public key
-// is built into the app (src/shared/updateKey.js). A release that is edited on GitHub afterwards, or put there by someone who only
+// is built into the app (scripts/lib/updateKey.mjs). A release that is edited on GitHub afterwards, or put there by someone who only
 // has access to the releases, can't carry a signature that verifies.
 //
 // What is signed is a fixed label followed by the manifest's exact bytes, so a signature made for some other purpose with the same

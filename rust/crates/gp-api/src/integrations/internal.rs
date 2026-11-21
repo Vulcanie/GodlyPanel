@@ -1,4 +1,4 @@
-//! The loopback routes Node calls under `GP_INTEGRATIONS_OWNER=rust` (ADR-015), behind the proxy key like the other internal routes.
+//! The loopback routes Node calls (ADR-015), behind the proxy key like the other internal routes.
 
 use std::sync::Arc;
 

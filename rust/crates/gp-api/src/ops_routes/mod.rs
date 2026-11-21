@@ -1,4 +1,4 @@
-//! The ops routes the daemon answers when it owns ops (`GP_OPS_OWNER=rust`, ADR-014): backups and their offsite copies, the
+//! The ops routes the daemon answers when it owns ops (ADR-014): backups and their offsite copies, the
 //! schedules, logs, metrics, storage and diagnostics. The backup routes and the internal loopback routes are here; the rest
 //! join through their own modules.
 

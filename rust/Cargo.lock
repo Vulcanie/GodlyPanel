@@ -717,7 +717,6 @@ dependencies = [
  "gp-store",
  "gp-update",
  "http-body-util",
- "hyper",
  "hyper-util",
  "md-5",
  "regex",

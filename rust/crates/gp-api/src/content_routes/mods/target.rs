@@ -10,7 +10,7 @@ use serde_json::Value;
 
 /// The mod template for a server, or None when its game has no mod support in the Rust port. The game types below are the
 /// ones `gameTemplates.js` gives mods to; `ark` picks its template by app id, and any other app id falls to ASA, the first
-/// ARK template Node lists. A game the Rust port does not know is forwarded to Node, which may have a mods block for it.
+/// ARK template Node lists. A game the Rust port does not know has no mods here.
 pub fn template_of(server: &Value) -> Option<&'static ModTemplate> {
     let game = text(server, "type");
     let app = text(server, "updateAppId");

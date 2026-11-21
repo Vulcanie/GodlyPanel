@@ -1,4 +1,4 @@
-//! The routes the daemon answers itself, driven over a real socket with a stand-in for the Node app behind it.
+//! The routes the daemon answers itself, driven over a real socket.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::net::SocketAddr;
@@ -120,10 +120,8 @@ async fn harness(with_admin: bool) -> Harness {
             )
             .unwrap();
     }
-    let upstream = serve(Router::new().fallback(|| async { "from-node" })).await;
     let addr = serve(build_app(
-        AppConfig::with_policy(upstream, LanPolicy::default(), Vec::new(), None)
-            .with_state(state.clone()),
+        AppConfig::with_policy(LanPolicy::default(), Vec::new(), None).with_state(state.clone()),
     ))
     .await;
     Harness {
@@ -255,7 +253,7 @@ async fn other_sign_ins_can_be_ended() {
         None,
     )
     .await;
-    assert_eq!(r.json()["revoked"].as_array().unwrap().len(), 1);
+    assert_eq!(r.json()["revoked"], json!(1));
     assert_eq!(
         send(h.addr, "GET", "/api/auth/me", Some(&b), None)
             .await
@@ -395,7 +393,7 @@ async fn preferences_and_password_change() {
 }
 
 #[tokio::test]
-async fn admin_routes_need_sign_in_and_everything_unowned_reaches_node() {
+async fn admin_routes_need_sign_in_and_unknown_api_paths_are_not_found() {
     let h = harness(true).await;
     let r = send(h.addr, "GET", "/api/users/sessions", None, None).await;
     assert_eq!(
@@ -411,65 +409,10 @@ async fn admin_routes_need_sign_in_and_everything_unowned_reaches_node() {
         "/api/setup/admin",
     ] {
         let r = send(h.addr, "GET", path, None, None).await;
-        assert_eq!((r.status, r.body.as_str()), (200, "from-node"), "{path}");
+        assert_eq!(
+            (r.status, r.json()["error"].clone()),
+            (404, json!("API route not found")),
+            "{path}"
+        );
     }
-}
-
-#[tokio::test]
-async fn a_sign_in_made_by_node_is_replaced_by_one_the_daemon_issued() {
-    let dir = tempfile::tempdir().unwrap();
-    let dirs = DataDirs::new(dir.path().join("data"), dir.path().join("secrets"), None);
-    let state = Arc::new(AppState::open(dirs).unwrap());
-    // What the Node app does for /api/setup/admin: makes the account, answers, and sets a cookie of its own.
-    let node_state = state.clone();
-    let upstream = serve(Router::new().fallback(move || {
-        let state = node_state.clone();
-        async move {
-            let hash = gp_auth::password::hash("correct horse battery").unwrap();
-            let made = state.users_write().create(
-                NewUser {
-                    username: "ann".into(),
-                    password_hash: hash,
-                    role: "admin".into(),
-                    servers: Value::Null,
-                },
-                |_| true,
-            );
-            let _ = made;
-            (
-                [
-                    ("set-cookie", "gp_session=from-node; Path=/"),
-                    ("set-cookie", "other=1; Path=/"),
-                ],
-                r#"{"success":true,"user":{"username":"ann","role":"admin"}}"#,
-            )
-        }
-    }))
-    .await;
-    let addr = serve(build_app(
-        AppConfig::with_policy(upstream, LanPolicy::default(), Vec::new(), None).with_state(state),
-    ))
-    .await;
-    let r = send(
-        addr,
-        "POST",
-        "/api/setup/admin",
-        None,
-        Some(&json!({"x": 1})),
-    )
-    .await;
-    assert_eq!(r.status, 200, "{}", r.head);
-    assert!(!r.head.contains("from-node"), "{}", r.head);
-    assert!(r.head.to_ascii_lowercase().contains("other=1"));
-    let cookie = r
-        .head
-        .lines()
-        .find(|l| {
-            l.to_ascii_lowercase()
-                .starts_with("set-cookie: gp_session=")
-        })
-        .unwrap();
-    let cookie = cookie[11..].trim().split(';').next().unwrap().to_string();
-    let me = send(addr, "GET", "/api/auth/me", Some(&cookie), None).await;
-    assert_eq!(me.status, 200, "{}", me.body);
 }

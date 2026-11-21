@@ -40,7 +40,7 @@ jobs:
       - name: Build the installer (NSIS) and the shell
         working-directory: rust/shell
         run: cargo tauri build --bundles nsis
-      # The "full" update zip: GodlyPanel.exe at the top (the Electron updater and the Tauri helper both look for it).
+      # The "full" update zip: GodlyPanel.exe at the top (the updater helper looks for it).
       - name: Portable zip
         shell: pwsh
         run: |

@@ -1,5 +1,5 @@
 //! The process engine inside the daemon (ADR-012): the engine, the poller, the crash watcher, the job locks and the live-update
-//! hub, wired together. Present only when `GP_PROCESS_OWNER=rust`.
+//! hub, wired together.
 
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};

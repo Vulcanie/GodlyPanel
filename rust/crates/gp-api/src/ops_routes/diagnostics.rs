@@ -31,10 +31,6 @@ pub fn routes(host: Arc<OpsHost>) -> Router {
         .with_state(host)
 }
 
-fn owner(var: &str) -> bool {
-    std::env::var(var).as_deref() != Ok("node")
-}
-
 /// Free and total bytes of the drive each folder is on, for the folders the panel writes to.
 fn disks(folders: &[(String, PathBuf)]) -> Vec<Value> {
     folders
@@ -160,11 +156,6 @@ async fn diagnostics(State(host): State<Arc<OpsHost>>, caller: Caller) -> Respon
         200,
         &json!({
             "panel": {"version": env!("CARGO_PKG_VERSION")},
-            "owners": {
-                "process": owner("GP_PROCESS_OWNER"),
-                "content": owner("GP_CONTENT_OWNER"),
-                "ops": owner("GP_OPS_OWNER"),
-            },
             "dataFolder": data_dir.to_string_lossy(),
             "storage": storage,
             "disks": disk_list,

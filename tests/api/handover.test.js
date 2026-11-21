@@ -7,9 +7,7 @@ import { execFileSync } from "node:child_process";
 import { makeFakeGame, killFakeGames } from "../helpers/fakeGame.js";
 import { pidsUnder } from "../helpers/winshim/procs.mjs";
 
-// ADR-012: the daemon owns the process engine, and restarting it must not touch the games. Only meaningful when it does own it
-// (GP_TARGET=rust GP_PROCESS_OWNER=rust); otherwise there is no daemon to restart.
-const owned = process.env.GP_TARGET === "rust" && process.env.GP_PROCESS_OWNER === "rust";
+// ADR-012: the daemon owns the process engine, and restarting it must not touch the games.
 
 async function until(check, { timeoutMs = 60_000, everyMs = 500 } = {}) {
 	const deadline = Date.now() + timeoutMs;
@@ -21,7 +19,7 @@ async function until(check, { timeoutMs = 60_000, everyMs = 500 } = {}) {
 	return check();
 }
 
-describe("restarting the daemon leaves the games alone", { skip: !owned && "needs GP_TARGET=rust and GP_PROCESS_OWNER=rust" }, () => {
+describe("restarting the daemon leaves the games alone", () => {
 	let panel;
 	let api;
 	let folder;

@@ -1,6 +1,5 @@
-//! The content routes the Node app uses to read and write `servers.json` when the daemon owns content (`GP_CONTENT_OWNER=rust`,
-//! ADR-013). They sit on the internal listener, behind the same proxy-key guard as the process routes, and are mounted only
-//! when the daemon has a [`ContentHost`]; otherwise they do not exist and answer 404.
+//! The content routes the Node app uses to read and write `servers.json` (ADR-013). They sit on the internal listener, behind the
+//! same proxy-key guard as the process routes.
 //!
 //! Answers are JSON. Successful writes return the entry as written; a failure is `{error}` with 400 (bad body), 404 (no such
 //! server), 409 (name taken) or 500 (the file could not be read or written).
@@ -151,15 +150,10 @@ pub fn router(content: Arc<ContentHost>) -> Router {
         .with_state(content)
 }
 
-/// Adds the content routes to `app` when the daemon owns content. With `None` the app is returned as it is, so the routes do not
-/// exist and answer 404 (`GP_CONTENT_OWNER=node`).
-pub fn mount(content: Option<Arc<ContentHost>>, app: Router) -> Router {
-    match content {
-        Some(content) => app
-            .merge(router(content.clone()))
-            .merge(crate::content_routes::creation::internal::router(content)),
-        None => app,
-    }
+/// Adds the content routes to `app`.
+pub fn mount(content: Arc<ContentHost>, app: Router) -> Router {
+    app.merge(router(content.clone()))
+        .merge(crate::content_routes::creation::internal::router(content))
 }
 
 #[cfg(test)]
@@ -673,30 +667,5 @@ mod tests {
         assert!(events
             .iter()
             .all(|e| e["event"]["type"] == "servers.changed"));
-    }
-
-    #[tokio::test]
-    async fn with_no_content_owner_the_routes_do_not_exist() {
-        let dir = tempfile::tempdir().unwrap();
-        let dirs = DataDirs::new(dir.path().join("data"), dir.path().join("secrets"), None);
-        let state = Arc::new(AppState::open(dirs).unwrap());
-        let key = state.secrets.proxy_key.clone();
-        let app = mount(None, Router::new());
-        let (s, _) = send(&app, "GET", "/internal/servers", Some(&key), None).await;
-        assert_eq!(s, StatusCode::NOT_FOUND);
-        let (s, _) = send(
-            &app,
-            "POST",
-            "/internal/servers",
-            Some(&key),
-            Some(json!({"name": "A"})),
-        )
-        .await;
-        assert_eq!(s, StatusCode::NOT_FOUND);
-        assert!(
-            !dir.path().join("data").join("servers.json").exists(),
-            "node owns the file: nothing written"
-        );
-        drop(state);
     }
 }

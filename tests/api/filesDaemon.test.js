@@ -1,4 +1,4 @@
-// The file manager routes, run through the daemon (startInstance) so the Rust routes answer under GP_CONTENT_OWNER=rust; the same assertions as files.test.js.
+// The file manager routes, run through the daemon (startInstance) so the Rust routes answer; the same assertions as files.test.js.
 // file routes answer. Accounts are made over the HTTP API; uploads are multipart through fetch. Assertions match the original.
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";

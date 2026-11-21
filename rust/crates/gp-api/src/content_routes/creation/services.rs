@@ -3,16 +3,15 @@
 //! it), on the first call with the content host.
 //!
 //! Collaborators:
-//! - Process control: the process engine when the daemon runs it (`GP_PROCESS_OWNER=rust`), else Node's own control API.
-//! - Backups: Node's backup routes over loopback, as the system identity (`loopback.rs`).
-//! - Notices: the activity log. Node's Discord and RCON broadcasts stay in Node.
+//! - Process control: the process engine (`host.process`). Without it an update cannot stop or start a server, and says so.
+//! - Backups: the ops service (`host.ops`). Without it the pre-update backup fails, and says so.
+//! - Notices: the activity log. The Discord and RCON broadcasts go through the integrations and the engine.
 //! - Builds: SteamCMD's app info, through the update module's source.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex as StdMutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 
-use axum::http::Method;
 use gp_core::paths::DataDirs;
 use gp_install::auto_update::{AutoUpdater, Notifier};
 use gp_install::build_tracker::BoxFuture;
@@ -23,17 +22,20 @@ use gp_install::update::{
 };
 use gp_process::activity::{Activity, ActivityEvent, Level};
 use gp_process::ops::Ops;
-use serde_json::{json, Value};
+use serde_json::Value;
 
-use super::loopback::{call, error_text, segment};
 use crate::content::ContentHost;
 use crate::ops_routes::backups::RustBackups;
+
+/// The message when a part of the update needs the process engine or the ops service and the daemon runs without it.
+const NO_ENGINE: &str = "the process engine is not running";
+const NO_OPS: &str = "the ops service is not running";
 
 /// What the daemon keeps running for the content owner.
 pub struct Services {
     pub update: Arc<UpdateService>,
     /// The backup outcome of each server in the update in progress, for the answer the loopback endpoint gives.
-    pub backups: Arc<NodeBackups>,
+    pub backups: Arc<Backups>,
     /// The update's locks, for "is an update running" answers.
     pub ops: Ops,
     /// The activity log the update writes to.
@@ -61,7 +63,7 @@ fn build(host: &Arc<ContentHost>) -> Arc<Services> {
         data.join("state").join("activity.jsonl"),
         None,
     ));
-    let backups = Arc::new(NodeBackups::new(host.clone()));
+    let backups = Arc::new(Backups::new(host.clone()));
     let update = Arc::new(UpdateService::new(deps(host, &ops, &backups, &activity)));
     let shutdown = CancelToken::new();
     let enabled = config
@@ -102,7 +104,7 @@ fn build(host: &Arc<ContentHost>) -> Arc<Services> {
 fn deps(
     host: &Arc<ContentHost>,
     ops: &Ops,
-    backups: &Arc<NodeBackups>,
+    backups: &Arc<Backups>,
     activity: &Arc<Activity>,
 ) -> Deps {
     let policy_host = host.clone();
@@ -165,65 +167,48 @@ fn backup_before_update(host: &ContentHost, name: &str) -> bool {
     own.unwrap_or(panel)
 }
 
-/// Process control: the engine when the daemon runs it; otherwise Node's control routes, with "running" read from Node's
-/// status (an unreadable status counts as running, so a stop is waited for rather than assumed).
+/// Process control through the process engine. With no engine every stop and start fails, and "running" is answered as
+/// running, so a stop is attempted rather than assumed unneeded.
 struct ProcessControl {
     host: Arc<ContentHost>,
+}
+
+impl ProcessControl {
+    fn engine(&self) -> Result<EngineControl, String> {
+        self.host
+            .process
+            .get()
+            .map(|process| EngineControl::new(process.engine.clone()))
+            .ok_or_else(|| NO_ENGINE.to_string())
+    }
 }
 
 impl ServerControl for ProcessControl {
     fn is_running<'a>(&'a self, name: &'a str) -> BoxFuture<'a, bool> {
         Box::pin(async move {
-            if let Some(process) = self.host.process.get() {
-                return EngineControl::new(process.engine.clone())
-                    .is_running(name)
-                    .await;
-            }
-            match call(&self.host, Method::GET, "/api/status", None).await {
-                Ok((200, body)) => body
-                    .get(name)
-                    .and_then(|s| s.get("online"))
-                    .and_then(Value::as_bool)
-                    .unwrap_or(false),
-                _ => true,
+            match self.engine() {
+                Ok(engine) => engine.is_running(name).await,
+                Err(_) => true,
             }
         })
     }
 
     fn stop<'a>(&'a self, name: &'a str) -> BoxFuture<'a, Result<(), String>> {
-        Box::pin(async move { self.control(name, "stop").await })
+        Box::pin(async move { self.engine()?.stop(name).await })
     }
 
     fn start<'a>(&'a self, name: &'a str) -> BoxFuture<'a, Result<(), String>> {
-        Box::pin(async move { self.control(name, "start").await })
+        Box::pin(async move { self.engine()?.start(name).await })
     }
 }
 
-impl ProcessControl {
-    async fn control(&self, name: &str, action: &str) -> Result<(), String> {
-        if let Some(process) = self.host.process.get() {
-            let engine = EngineControl::new(process.engine.clone());
-            return match action {
-                "stop" => engine.stop(name).await,
-                _ => engine.start(name).await,
-            };
-        }
-        let path = format!("/api/control/{}/{action}", segment(name));
-        match call(&self.host, Method::POST, &path, None).await? {
-            (200, _) => Ok(()),
-            (status, body) => Err(error_text(status, &body)),
-        }
-    }
-}
-
-/// Backups through Node's backup routes, as the system identity. The routes answer once the backup or restore is over, and
-/// the outcome of each server is kept for the answer the loopback endpoint gives.
-pub struct NodeBackups {
+/// Backups through the ops service. The outcome of each server is kept for the answer the loopback endpoint gives.
+pub struct Backups {
     host: Arc<ContentHost>,
     outcomes: StdMutex<HashMap<String, BackupOutcome>>,
 }
 
-impl NodeBackups {
+impl Backups {
     pub fn new(host: Arc<ContentHost>) -> Self {
         Self {
             host,
@@ -242,35 +227,14 @@ impl NodeBackups {
     }
 
     async fn take_backup(&self, name: &str) -> BackupOutcome {
-        // With the ops owner the backup is taken on the service (ADR-014); Node is asked only when there is none.
-        if let Some(ops) = self.host.ops.get() {
-            return BackupClient::pre_update(&RustBackups::new(ops.clone()), name).await;
-        }
-        let path = format!("/api/server/{}/backups", segment(name));
-        let body = json!({ "kind": "pre-update" });
-        match call(&self.host, Method::POST, &path, Some(body)).await {
-            Ok((200, reply)) => match reply.pointer("/backup/id").and_then(Value::as_str) {
-                Some(id) => BackupOutcome::Taken(id.to_string()),
-                None => BackupOutcome::Failed("Node answered without a backup id.".into()),
-            },
-            Ok((_, reply)) => {
-                let code = reply
-                    .get("code")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default();
-                let message = error_text(0, &reply);
-                if matches!(code, "no_paths" | "nothing_to_back_up") {
-                    BackupOutcome::Skipped(message)
-                } else {
-                    BackupOutcome::Failed(message)
-                }
-            }
-            Err(message) => BackupOutcome::Failed(message),
+        match self.host.ops.get() {
+            Some(ops) => BackupClient::pre_update(&RustBackups::new(ops.clone()), name).await,
+            None => BackupOutcome::Failed(NO_OPS.into()),
         }
     }
 }
 
-impl BackupClient for NodeBackups {
+impl BackupClient for Backups {
     fn pre_update<'a>(&'a self, name: &'a str) -> BoxFuture<'a, BackupOutcome> {
         Box::pin(async move {
             let outcome = self.take_backup(name).await;
@@ -285,19 +249,11 @@ impl BackupClient for NodeBackups {
         backup_id: &'a str,
     ) -> BoxFuture<'a, Result<(), String>> {
         Box::pin(async move {
-            if let Some(ops) = self.host.ops.get() {
-                return BackupClient::restore(&RustBackups::new(ops.clone()), name, backup_id)
-                    .await;
-            }
-            let path = format!(
-                "/api/server/{}/backups/{}/restore",
-                segment(name),
-                segment(backup_id)
-            );
-            let body = json!({ "confirm": true, "wait": true, "restart": false });
-            match call(&self.host, Method::POST, &path, Some(body)).await? {
-                (200, _) => Ok(()),
-                (status, reply) => Err(error_text(status, &reply)),
+            match self.host.ops.get() {
+                Some(ops) => {
+                    BackupClient::restore(&RustBackups::new(ops.clone()), name, backup_id).await
+                }
+                None => Err(NO_OPS.into()),
             }
         })
     }

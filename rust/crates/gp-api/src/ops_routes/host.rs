@@ -1,4 +1,4 @@
-//! The ops owner (ADR-014, `GP_OPS_OWNER=rust`): the backup service, the offsite copies and the rest of the ops routes, built over
+//! The ops owner (ADR-014): the backup service, the offsite copies and the rest of the ops routes, built over
 //! the content host and the process engine. Held by the content host too (`ContentHost::ops`), so the update flow's backups go
 //! through the same service.
 

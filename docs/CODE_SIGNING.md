@@ -2,15 +2,12 @@
 
 Windows SmartScreen warns about a program nobody has signed ("Windows protected your PC"). A signed
 program still gets a warning at first, until enough people have run it, but it names a real publisher
-and the warning fades. The release workflow is ready to sign with **SignPath**, which signs
-open-source projects for free. The pieces that can't be done from the code are below.
+and the warning fades. The 1.0 release workflow does **not** sign the Windows program yet: it signs only the update manifest (a different thing: the installed app uses it to check updates). SignPath, which signs open-source projects for free, is the planned route; the steps below are what is still to do, and `release.yml` needs a signing step added when they are done.
 
 ## What is already in the repository
 
-- `.signpath/artifact-configuration.xml`: tells SignPath to sign `GodlyPanel.exe` inside the release zip.
-- `.github/workflows/release.yml`: after packaging, uploads the zip, asks SignPath to sign it, and
-  releases the signed zip. These steps run **only when** the repository variable
-  `SIGNPATH_ORGANIZATION_ID` is set, so nothing changes until signing is set up.
+- `.signpath/artifact-configuration.xml`: tells SignPath to sign the program inside the release zip (check the path after the 1.0 packaging).
+- `.github/workflows/release.yml`: builds the packages and signs the update manifest. The SignPath steps from the Electron-era workflow were not carried over; add them (upload the zip, ask SignPath to sign, release the signed zip) once the account exists.
 
 ## What you have to do
 
@@ -43,5 +40,5 @@ Get-AuthenticodeSignature .\GodlyPanel.exe | Format-List Status, SignerCertifica
 ## If you'd rather pay
 
 A standard code-signing certificate from a certificate authority, or Azure Trusted Signing, works too:
-replace the SignPath steps with `signtool sign` (or the Azure action) on `dist/win-unpacked/GodlyPanel.exe`
+replace the SignPath steps with `signtool sign` (or the Azure action) on the Windows program in `dist`
 before it is zipped. Nothing else in the build needs to change.

@@ -2,7 +2,7 @@
 	"name": "godlypanel",
 	"productName": "GodlyPanel",
 	"version": "0.1.0-alpha.25",
-	"description": "All-in-one game server control panel for Windows",
+	"description": "All-in-one game server control panel for Windows and Linux",
 	"author": "Vulcanie",
 	"license": "MIT",
 	"homepage": "https://github.com/Vulcanie/GodlyPanel#readme",
@@ -14,7 +14,6 @@
 		"url": "https://github.com/Vulcanie/GodlyPanel/issues"
 	},
 	"type": "module",
-	"main": "electron/main/index.cjs",
 	"private": true,
 	"engines": {
 		"node": ">=22"
@@ -26,82 +25,14 @@
 		"dev": "npm run build:ui && node scripts/dev.mjs",
 		"dev:ui": "npm --prefix ui start",
 		"test": "node --test --test-concurrency=4 \"tests/unit/**/*.test.js\" \"tests/api/**/*.test.js\"",
-		"test:desktop": "node --test \"tests/desktop/**/*.test.js\"",
-		"test:all": "node --test --test-concurrency=4 \"tests/**/*.test.js\"",
 		"build:guides": "node scripts/build-guides.mjs",
-		"check:guides": "node scripts/build-guides.mjs --check",
-		"package": "npm run build:ui && electron-builder",
-		"package:update": "node scripts/make-update-payload.mjs"
-	},
-	"dependencies": {
-		"adm-zip": "^0.6.1",
-		"bcryptjs": "^3.0.3",
-		"express": "^4.18.2",
-		"gamedig": "^5.3.3",
-		"jsonwebtoken": "^9.0.3",
-		"multer": "^2.5.0",
-		"nodemailer": "^10.3.1",
-		"rcon-client": "^4.2.5",
-		"smol-toml": "^1.6.0"
-	},
-	"build": {
-		"appId": "com.godlypanel.app",
-		"productName": "GodlyPanel",
-		"asar": true,
-		"compression": "normal",
-		"electronLanguages": [
-			"en-US"
-		],
-		"afterPack": "scripts/afterPack.cjs",
-		"npmRebuild": false,
-		"directories": {
-			"output": "dist",
-			"buildResources": "build"
-		},
-		"files": [
-			"electron/**",
-			"src/**",
-			"games/*.toml",
-			"ui/build/**",
-			"package.json",
-			"!resources/**",
-			"!**/node_modules/*/{test,__tests__,tests,example,examples,doc,docs}/**",
-			"!**/*.map"
-		],
-		"extraResources": [
-			{
-				"from": "resources",
-				"to": ".",
-				"filter": [
-					"**/*"
-				]
-			},
-			{
-				"from": "data",
-				"to": "../data",
-				"filter": [
-					"portable.txt"
-				]
-			}
-		],
-		"win": {
-			"icon": "build/icon.png",
-			"target": [
-				{
-					"target": "zip",
-					"arch": [
-						"x64"
-					]
-				}
-			]
-		}
+		"check:guides": "node scripts/build-guides.mjs --check"
 	},
 	"devDependencies": {
-		"electron": "^44.10.1",
-		"electron-builder": "^26.15.3",
+		"adm-zip": "^0.6.1",
 		"fast-check": "^4.10.2",
+		"jsonwebtoken": "^9.0.3",
 		"playwright-core": "^1.56.0",
-		"supertest": "^7.3.1",
-		"undici": "^8.11.2"
+		"smol-toml": "^1.6.0"
 	}
 }

@@ -1,14 +1,12 @@
-# Games still on JS definitions
+# Games without a pack
 
-The old `src/server/data/games/*.js` files were deleted at the end of S1 (backup on `origin/main`); only terraria (tModLoader) remains, in `src/server/games/legacy/`.
+The Node server and its JS game definitions are gone (S9). 87 of 88 games have packs; the one below has none, so it cannot be created in 1.0. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation; web downloads are declared with `[install.web]`.
 
-87 of 88 games have packs. The 1 below stays a JS definition in `src/server/games/legacy/<id>.js` until its blocker is handled. Install steps are expressible in pack data (`[[install_step]]`) and run at server creation (`web_install` is still a logged stub; web downloads are declared with `[install.web]` and run by the existing template-level installer).
-
-## Unconverted
+## Not carried into 1.0
 
 | Game | Blocker |
 |---|---|
-| terraria (tModLoader) | GitHub-release zip install (`zipInstall`, SHA-256 check, consent), world path written into `serverconfig.txt` as an absolute install path, Workshop mods whose internal names are read from `.tmod` headers into `tmldata/Mods/enabled.json`, dotnet.exe process matching by folder |
+| terraria (tModLoader) | GitHub-release zip install (SHA-256 check, consent) has no pack equivalent yet, so the game cannot be installed from a pack; also: world path written into `serverconfig.txt` as an absolute install path, Workshop mods whose internal names are read from `.tmod` headers into `tmldata/Mods/enabled.json`, dotnet.exe process matching by folder. Planned after 1.0. |
 
 ## Install steps (executed at creation)
 
@@ -16,7 +14,7 @@ Packs carrying `[[install_step]]` (workshop_download: l4d2, squad; line_set: squ
 
 ## Known deviations in converted packs
 
-- minecraft-vanilla, terraria-vanilla: `[install.web]` and `requires_eula` are carried; the `/templates` listing now reads them from the pack, but creation still runs the download and install from the JS template.
+- minecraft-vanilla, terraria-vanilla: `[install.web]` and `requires_eula` are carried and read from the pack by the listing and by creation.
 
 - killingfloor, killingfloor2: no port range check, no window title; kf2 invalid mapCode throws (old code fell back).
 - Port relations (motortown `queryPort >= port + 2`) and ports derived from another port are not enforced.
@@ -26,6 +24,6 @@ Packs carrying `[[install_step]]` (workshop_download: l4d2, squad; line_set: squ
 - avorion: Settings tab path to the server-made `server.ini` is not declarable; typed name that cleans to empty uses the fallback instead of the fixed "Avorion".
 - `ids` accepts any digit length (the old code required 5 to 12).
 - pixark, dst, astroneer: control characters are removed instead of rejected in some fields; the old `.bat` `quoted()` stripped `"` and doubled `%`, argv passes values through.
-- Not carried: window titles, `launch_options` convention (string "true"/"false" is a guess), old defs' `mods`, `mapChoices`, `queryProtocol`, `patchInstalledConfig`, `copyInstalledFiles`; decide before the JS is deleted.
+- Not carried: window titles, `launch_options` convention (string "true"/"false" is a guess), old defs' `mods`, `mapChoices`, `queryProtocol`, `patchInstalledConfig`, `copyInstalledFiles`.
 - squad: the old per-mod size/Content check is now `expect`; `patchInstalledConfig`/`postWrite` became install steps; a name that cleans to empty falls back to the server name only through `default_from`.
 - Linux exe names are unverified.

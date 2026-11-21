@@ -24,13 +24,6 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # The API tests run against the real program: every route is answered by godlyd (ADR-017). Node is only the test runner.
-  GP_TARGET: rust
-  GP_PROCESS_OWNER: rust
-  GP_CONTENT_OWNER: rust
-  GP_OPS_OWNER: rust
-  GP_INTEGRATIONS_OWNER: rust
-  GP_PANEL_OWNER: rust
 
 jobs:
   # The program the tests run against, built once per system and shared by that system's test machines.

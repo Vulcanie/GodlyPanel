@@ -1,5 +1,5 @@
 //! The loopback calls the mod routes make to the process engine's internal API: the per-server lease (Node's `runOperation`
-//! under `GP_PROCESS_OWNER=rust`) and the "has it really stopped" check (Node's `isFullyStopped`). Same routes, same key and
+//!) and the "has it really stopped" check (Node's `isFullyStopped`). Same routes, same key and
 //! same port as Node's `processClient.js`.
 
 use std::time::Duration;

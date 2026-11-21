@@ -1,6 +1,5 @@
-//! Assembles the daemon's HTTP app: the middleware stack, the `/api` proxy and the static UI.
+//! Assembles the daemon's HTTP app: the middleware stack, the routes the daemon answers itself and the static UI.
 
-use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 
@@ -10,7 +9,6 @@ use axum::Router;
 
 use crate::identity::attach_user;
 use crate::lan_only::{lan_only, LanPolicy, SharedLanPolicy};
-use crate::proxy::{proxy, ProxyState};
 use crate::same_origin::same_origin;
 use crate::security_headers::security_headers;
 use crate::state::AppState;
@@ -18,28 +16,26 @@ use crate::static_ui::static_ui;
 
 /// Everything [`build_app`] needs.
 pub struct AppConfig {
-    /// The Node backend that receives every `/api` request the daemon does not own.
-    pub upstream: SocketAddr,
     /// Live LAN gate policy.
     pub lan_policy: SharedLanPolicy,
     /// Extra origins accepted by the same-origin check (`GHP_ALLOW_ORIGINS`).
     pub allowed_origins: Vec<String>,
     /// A built UI directory, or `None` for the "not built" 503.
     pub ui_dir: Option<PathBuf>,
-    /// Accounts, sessions and keys. With it the daemon signs requests in and forwards the identity to Node (ADR-010).
+    /// Accounts, sessions and keys. With it the daemon signs requests in and serves the sign-in routes.
     pub state: Option<Arc<AppState>>,
-    /// The process engine, when the daemon owns it (`GP_PROCESS_OWNER=rust`): adds the live-update stream.
+    /// The process engine, when the daemon owns it: adds the live-update stream.
     pub host: Option<Arc<crate::host::ProcessHost>>,
-    /// The content owner, when the daemon has it (`GP_CONTENT_OWNER=rust`): adds the S5 routes.
+    /// The content owner, when the daemon has it: adds the S5 routes.
     pub content: Option<Arc<crate::content::ContentHost>>,
-    /// The ops owner, when the daemon has it (`GP_OPS_OWNER=rust`): adds the backup routes and the rest of the ops routes.
+    /// The ops owner, when the daemon has it: adds the backup routes and the rest of the ops routes.
     pub ops: Option<Arc<crate::ops_routes::OpsHost>>,
-    /// The panel owner, when the daemon has it (`GP_PANEL_OWNER=rust`, ADR-017): the rest of the routes, and no proxy.
+    /// The panel owner, when the daemon has it (ADR-017): the rest of the routes.
     pub panel: Option<Arc<crate::panel::PanelHost>>,
 }
 
 impl AppConfig {
-    /// Adds the shared state, turning on sign-in and identity forwarding.
+    /// Adds the shared state, turning on sign-in.
     pub fn with_state(mut self, state: Arc<AppState>) -> AppConfig {
         self.state = Some(state);
         self
@@ -71,13 +67,11 @@ impl AppConfig {
 
     /// Convenience for callers holding a plain policy.
     pub fn with_policy(
-        upstream: SocketAddr,
         policy: LanPolicy,
         allowed_origins: Vec<String>,
         ui_dir: Option<PathBuf>,
     ) -> AppConfig {
         AppConfig {
-            upstream,
             lan_policy: Arc::new(RwLock::new(policy)),
             allowed_origins,
             ui_dir,
@@ -97,23 +91,12 @@ async fn api_not_found() -> axum::response::Response {
 /// Builds the app. Serve it with `into_make_service_with_connect_info::<SocketAddr>()`.
 ///
 /// Order, outermost first: LAN gate, security headers, same-origin check, then routes. The security
-/// headers sit inside the LAN gate because the Node app gave LAN refusals none.
+/// headers sit inside the LAN gate so LAN refusals carry them too.
 pub fn build_app(config: AppConfig) -> Router {
-    let proxy_state = match &config.state {
-        Some(state) => ProxyState::with_identity(config.upstream, &state.secrets.proxy_key),
-        None => ProxyState::new(config.upstream),
-    };
-    // With the panel owner there is no Node app behind the daemon: unknown API paths answer as Node's last route did.
-    let api = if config.panel.is_some() {
-        Router::new()
-            .route("/api", any(api_not_found))
-            .route("/api/{*rest}", any(api_not_found))
-    } else {
-        Router::new()
-            .route("/api", any(proxy))
-            .route("/api/{*rest}", any(proxy))
-            .with_state(proxy_state)
-    };
+    // Every `/api` path the daemon does not answer is a JSON 404; the UI takes everything else.
+    let api = Router::new()
+        .route("/api", any(api_not_found))
+        .route("/api/{*rest}", any(api_not_found));
 
     let mut app = api.fallback_service(static_ui(config.ui_dir));
     if let Some(state) = config.state {
@@ -130,13 +113,9 @@ pub fn build_app(config: AppConfig) -> Router {
         if let Some(panel) = &config.panel {
             owned = owned.merge(crate::panel::routes(panel));
         }
-        let merged = owned.merge(app);
-        // With the panel owner nothing is proxied, so only the loopback rule of the gate applies.
-        let merged = if config.panel.is_some() {
-            merged.layer(from_fn(crate::routes::setup_gate_local))
-        } else {
-            merged.layer(from_fn_with_state(state.clone(), crate::routes::setup_gate))
-        };
+        let merged = owned
+            .merge(app)
+            .layer(from_fn(crate::routes::setup_gate_local));
         app = merged.layer(from_fn_with_state(state, attach_user));
     }
     app.layer(from_fn_with_state(
@@ -152,6 +131,7 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
     use super::*;
+    use std::net::SocketAddr;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::{TcpListener, TcpStream};
 
@@ -178,14 +158,7 @@ mod tests {
     }
 
     async fn app(policy: LanPolicy, ui: Option<PathBuf>) -> SocketAddr {
-        let upstream = serve(Router::new().fallback(|| async { "from-node" })).await;
-        serve(build_app(AppConfig::with_policy(
-            upstream,
-            policy,
-            Vec::new(),
-            ui,
-        )))
-        .await
+        serve(build_app(AppConfig::with_policy(policy, Vec::new(), ui))).await
     }
 
     fn get(path: &str) -> String {
@@ -193,42 +166,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn api_goes_to_the_proxy_with_security_headers() {
+    async fn unknown_api_path_is_a_json_404_with_security_headers() {
         let addr = app(LanPolicy::default(), None).await;
         let res = request(addr, &get("/api/anything")).await;
-        assert!(res.starts_with("HTTP/1.1 200"), "{res}");
-        assert!(res.contains("from-node"));
+        assert!(res.starts_with("HTTP/1.1 404"), "{res}");
+        assert!(res.contains(r#"{"error":"API route not found"}"#), "{res}");
         assert!(res.to_ascii_lowercase().contains("content-security-policy"));
-    }
-
-    #[tokio::test]
-    async fn with_state_the_app_forwards_no_identity_to_anonymous_callers() {
-        let dir = tempfile::tempdir().unwrap();
-        let dirs = gp_core::paths::DataDirs {
-            data_dir: dir.path().to_path_buf(),
-            secrets_dir: dir.path().join("secrets"),
-            ui_dir: None,
-        };
-        let state = Arc::new(AppState::open(dirs).unwrap());
-        let upstream = serve(
-            Router::new().fallback(|req: axum::extract::Request| async move {
-                let h = req.headers();
-                format!(
-                    "id={} key={}",
-                    h.contains_key("x-gp-identity"),
-                    h.contains_key("x-gp-proxy-key")
-                )
-            }),
-        )
-        .await;
-        let addr = serve(build_app(
-            AppConfig::with_policy(upstream, LanPolicy::default(), Vec::new(), None)
-                .with_state(state),
-        ))
-        .await;
-        let raw = "GET /api/x HTTP/1.1\r\nHost: localhost\r\nX-GP-Identity: {\"id\":\"x\"}\r\nConnection: close\r\n\r\n";
-        let res = request(addr, raw).await;
-        assert!(res.contains("id=false key=false"), "{res}");
     }
 
     #[tokio::test]

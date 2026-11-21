@@ -1,8 +1,7 @@
 #![allow(clippy::result_large_err)]
-//! The mod routes (Node's `src/server/routes/mods.js`): what is installed for a server, adding, turning off, removing, the
+//! The mod routes (Node.s `src/server/routes/mods.js`): what is installed for a server, adding, turning off, removing, the
 //! mod lock, updates. Admin only, as the Node mount is (ADR-013 item 8). Each change runs under the server's lease and needs the
-//! server stopped. Games the Rust port does not cover, the pack and share routes, and ARK's start-script ids are forwarded to
-//! the Node app through the proxy with the caller's identity.
+//! server stopped. A game the Rust port has no mods for is refused as unsupported (the list says so with `supported: false`).
 
 mod engine;
 pub(crate) mod list;
@@ -12,11 +11,10 @@ mod tests;
 mod upload;
 
 use std::future::Future;
-use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::body::to_bytes;
-use axum::extract::{ConnectInfo, DefaultBodyLimit, Path as AxPath, Request, State};
+use axum::extract::{DefaultBodyLimit, Path as AxPath, Request, State};
 use axum::response::Response;
 use axum::routing::{get, post, put};
 use axum::Router;
@@ -28,7 +26,6 @@ use serde_json::{json, Map, Value};
 
 use crate::content::ContentHost;
 use crate::identity::now_ms;
-use crate::proxy::{proxy, ProxyState};
 use crate::routes::{
     error_response, finish_admin, js_string, json_body, json_response, require_admin, Caller,
 };
@@ -47,12 +44,11 @@ const JSON_LIMIT: usize = 1024 * 1024;
 /// The lease's operation name, as Node's `runOperation` takes it.
 const LEASE_OP: &str = "changing mods";
 
-/// What the mod routes share: the host, the mod lock (one writer for the folder), the engine client and the proxy to Node.
+/// What the mod routes share: the host, the mod lock (one writer for the folder) and the engine client.
 struct Mods {
     host: Arc<ContentHost>,
     locks: Arc<ModLocks>,
     engine: Engine,
-    proxy: ProxyState,
 }
 
 type Shared = State<Arc<Mods>>;
@@ -61,14 +57,9 @@ type Shared = State<Arc<Mods>>;
 pub fn routes(host: Arc<ContentHost>) -> Router {
     let key = host.state.secrets.proxy_key.clone();
     let engine_port = env_u16("GP_INTERNAL_PORT", 8767);
-    let upstream = std::env::var("GP_UPSTREAM")
-        .ok()
-        .and_then(|v| v.parse::<SocketAddr>().ok())
-        .unwrap_or(SocketAddr::from(([127, 0, 0, 1], 8766)));
     let locks = Arc::new(ModLocks::new(host.dirs.data_dir.clone()));
     build(Arc::new(Mods {
         engine: Engine::new(engine_port, &key),
-        proxy: ProxyState::with_identity(upstream, &key),
         locks,
         host,
     }))
@@ -117,14 +108,12 @@ async fn gate(
     Ok(template_of(&server).map(|template| (server, template)))
 }
 
-/// Hands the request to the Node app, which answers it as it always has.
-async fn forward(mods: &Mods, req: Request) -> Response {
-    let peer = req
-        .extensions()
-        .get::<ConnectInfo<SocketAddr>>()
-        .map(|c| c.0)
-        .unwrap_or(SocketAddr::from(([127, 0, 0, 1], 0)));
-    proxy(State(mods.proxy.clone()), ConnectInfo(peer), req).await
+/// The refusal for a mod route on a game the Rust port has no mods for.
+fn unsupported_game() -> Response {
+    fail(&ModError::bad(
+        "unsupported",
+        "This game's mods can't be changed here.",
+    ))
 }
 
 /// Reads a JSON object body. Anything else, or none, is an empty object (Node's `req.body ?? {}`).
@@ -279,7 +268,6 @@ async fn list_handler(
     State(mods): Shared,
     AxPath(name): AxPath<String>,
     caller: Caller,
-    _req: Request,
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
@@ -306,11 +294,10 @@ async fn lock_handler(
     State(mods): Shared,
     AxPath(name): AxPath<String>,
     caller: Caller,
-    req: Request,
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let dirs = mods.host.dirs.clone();
@@ -347,11 +334,10 @@ async fn updates_handler(
     State(mods): Shared,
     AxPath(name): AxPath<String>,
     caller: Caller,
-    req: Request,
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let ctx = install_context(template, &server, &mods.host.dirs);
@@ -372,7 +358,7 @@ async fn upload_handler(
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let uploads = mods.host.dirs.data_dir.join("uploads").join("mods");
@@ -429,7 +415,7 @@ async fn install_handler(
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let body = body_of(req).await;
@@ -516,7 +502,7 @@ async fn update_handler(
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let body = body_of(req).await;
@@ -568,7 +554,7 @@ async fn workshop_handler(
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let id = js_string(body_of(req).await.get("id"));
@@ -614,7 +600,7 @@ async fn thunderstore_handler(
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let package = js_string(body_of(req).await.get("package"));
@@ -670,11 +656,14 @@ async fn enabled_handler(
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     if template.adapter == Adapter::ScriptIds {
-        return forward(&mods, req).await;
+        return fail(&ModError::bad(
+            "unsupported",
+            "This game's mods can't be turned on or off here.",
+        ));
     }
     let body = body_of(req).await;
     let (Some(Value::Bool(enabled)), Some(Value::String(id))) =
@@ -715,7 +704,7 @@ async fn remove_handler(
 ) -> Response {
     let (server, template) = match gate(&mods, &caller, &name).await {
         Ok(Some(found)) => found,
-        Ok(None) => return forward(&mods, req).await,
+        Ok(None) => return unsupported_game(),
         Err(res) => return res,
     };
     let body = body_of(req).await;

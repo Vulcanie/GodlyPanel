@@ -1,31 +1,25 @@
-//! Server creation and settings writes (S5 wave 9), answered by the daemon when it owns content (ADR-013).
+//! Server creation and settings writes (S5 wave 9), answered by the daemon (ADR-013).
 //!
-//! Ported here (the job polling route moved to the panel owner, `panel::jobs::creation`):
 //! - `POST /api/servers` for a game that has a pack. A port the form leaves out takes the first free one (`suggest`, Node's
-//!   `suggestParams`). The job runs in the daemon and its id starts with `rs_`. Anything else (a game without a pack) is
-//!   forwarded to Node unchanged.
-//! - `POST /api/servers/create/{jobId}/cancel` (new, not in Node): stops a running `rs_` job. Other ids are forwarded.
+//!   `suggestParams`). The job runs in the daemon. A body without a `templateId`, or a game without a pack, is refused with
+//!   Node's wording.
+//! - `POST /api/servers/create/{jobId}/cancel` (new, not in Node): stops a running job. An unknown job is `Unknown job.`.
 //! - `POST /api/server/{serverName}/auto-update` (Node's `routes/api.js`).
 //!
-//! Still answered by Node through the proxy: `GET /api/templates`, `GET /api/templates/{id}/suggest`, the update routes under
-//! `/api/control`, the config, ports, options and history routes, and the backup routes. A route that is not registered
-//! here reaches the proxy unchanged, so nothing answers 501.
+//! The job polling and the template list live in the panel owner (`panel::jobs::creation`, `panel::look::templates`).
 
 pub mod internal;
-mod loopback;
 pub mod services;
 pub mod suggest;
 
 use std::collections::HashMap;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use axum::body::{to_bytes, Body};
-use axum::extract::{ConnectInfo, Path, Request, State};
-use axum::http::Method;
+use axum::extract::{Path, Request, State};
 use axum::response::Response;
-use axum::routing::any;
+use axum::routing::post;
 use axum::Router;
 use gp_core::config::Config;
 use gp_core::paths::DataDirs;
@@ -39,55 +33,32 @@ use serde_json::{json, Map, Value};
 
 use crate::audit::one_line;
 use crate::content::ContentHost;
-use crate::proxy::{proxy, ProxyState};
 use crate::routes::{
     error_response, finish_admin, json_body, json_response, require_admin, truthy, Caller,
 };
 
 /// The request body limit of Node's `express.json()` (its default).
 const BODY_LIMIT: usize = 100 * 1024;
-/// The prefix of the job ids this daemon makes. Node's job ids never start with it.
-const JOB_PREFIX: &str = "rs_";
-
-/// The prefix on job ids: only when Node still owns part of the panel, so the proxy can tell whose job an id is.
-pub(crate) fn job_prefix() -> &'static str {
-    if std::env::var("GP_PANEL_OWNER").as_deref() != Ok("node") {
-        ""
-    } else {
-        JOB_PREFIX
-    }
-}
-/// Where Node listens when `GP_UPSTREAM` is not set (the same default godlyd uses).
-const DEFAULT_UPSTREAM: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8766);
 /// The route as Node's audit trail names it.
 const AUTO_UPDATE_ROUTE: &str = "/server/:serverName/auto-update";
 
 /// Packs this daemon can create a server from, by game id.
 pub type Packs = HashMap<String, Value>;
 
-/// What the routes need: the content host, the proxy to Node, the creation manager and the packs it creates from.
+/// What the routes need: the content host, the creation manager and the packs it creates from.
 struct Creation {
     host: Arc<ContentHost>,
-    upstream: ProxyState,
     manager: CreationManager,
     packs: Packs,
 }
 
-/// The creation and settings routes, merged in front of the proxy when the daemon owns content.
+/// The creation and settings routes, merged with the other content routes.
 pub fn routes(host: Arc<ContentHost>) -> Router {
-    let packs = load_packs();
-    let upstream = host
-        .upstream
-        .get()
-        .copied()
-        .unwrap_or_else(upstream_from_env);
-    routes_with(host, upstream, packs)
+    routes_with(host, load_packs())
 }
 
-/// The same routes, forwarding to `upstream` and creating only from `packs` (tests point these at a stub and a fixture).
-pub fn routes_with(host: Arc<ContentHost>, upstream: SocketAddr, packs: Packs) -> Router {
-    let proxy_state =
-        ProxyState::with_identity(upstream, &host.state.secrets.proxy_key.to_string());
+/// The same routes, creating only from `packs` (tests point these at a fixture).
+pub fn routes_with(host: Arc<ContentHost>, packs: Packs) -> Router {
     let _ = services::services(&host);
     let manager = host
         .creation
@@ -95,39 +66,25 @@ pub fn routes_with(host: Arc<ContentHost>, upstream: SocketAddr, packs: Packs) -
         .clone();
     let state = Arc::new(Creation {
         host,
-        upstream: proxy_state,
         manager,
         packs,
     });
     Router::new()
-        .route("/api/servers", any(servers))
-        .route("/api/servers/create/{jobId}/cancel", any(cancel))
-        .route("/api/server/{serverName}/auto-update", any(auto_update))
-        .route(
-            "/api/control/{serverName}/update/status",
-            any(update_status),
-        )
+        .route("/api/servers", post(servers))
+        .route("/api/servers/create/{jobId}/cancel", post(cancel))
+        .route("/api/server/{serverName}/auto-update", post(auto_update))
         .with_state(state)
 }
 
-/// `GP_UPSTREAM` as godlyd reads it, or the default when unset or not an address.
-fn upstream_from_env() -> SocketAddr {
-    std::env::var("GP_UPSTREAM")
-        .ok()
-        .filter(|v| !v.trim().is_empty())
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(DEFAULT_UPSTREAM)
-}
-
 /// The packs the daemon creates from: every shipped pack that runs on this platform. A pack folder that does not load
-/// leaves none, so every creation goes to Node, which still works.
+/// leaves none, so every creation is refused.
 pub(crate) fn load_packs() -> Packs {
     let dir = std::env::var("GP_GAMES_DIR")
         .ok()
         .filter(|v| !v.trim().is_empty())
         .map_or_else(|| PathBuf::from("games"), PathBuf::from);
     let Ok(loaded) = gp_games::load_all_packs(&dir) else {
-        tracing::warn!(dir = %dir.display(), "the game packs did not load; creation stays in Node");
+        tracing::warn!(dir = %dir.display(), "the game packs did not load; no server can be created");
         return Packs::new();
     };
     loaded
@@ -211,37 +168,8 @@ fn deps(host: &ContentHost) -> Deps {
     }
 }
 
-/// Hands a request to Node unchanged, with the identity the proxy adds.
-async fn forward(upstream: &ProxyState, req: Request) -> Response {
-    let peer = peer_of(&req);
-    proxy(State(upstream.clone()), ConnectInfo(peer), req).await
-}
-
-/// Node's answer for a request rebuilt from its parts and an already-read body.
-async fn forward_bytes(
-    upstream: &ProxyState,
-    parts: axum::http::request::Parts,
-    bytes: axum::body::Bytes,
-) -> Response {
-    let peer = parts
-        .extensions
-        .get::<ConnectInfo<SocketAddr>>()
-        .map_or(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0), |c| c.0);
-    let req = Request::from_parts(parts, Body::from(bytes));
-    proxy(State(upstream.clone()), ConnectInfo(peer), req).await
-}
-
-fn peer_of(req: &Request) -> SocketAddr {
-    req.extensions()
-        .get::<ConnectInfo<SocketAddr>>()
-        .map_or(SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 0), |c| c.0)
-}
-
-/// `POST /api/servers`: creates a pack game here; every other request goes to Node.
+/// `POST /api/servers`: creates a pack game here.
 async fn servers(State(st): State<Arc<Creation>>, caller: Caller, req: Request) -> Response {
-    if req.method() != Method::POST {
-        return forward(&st.upstream, req).await;
-    }
     if let Err(refused) = require_admin(&caller) {
         return finish_admin(
             &st.host.state,
@@ -252,27 +180,26 @@ async fn servers(State(st): State<Arc<Creation>>, caller: Caller, req: Request) 
             refused,
         );
     }
-    let (parts, body) = req.into_parts();
-    let Ok(bytes) = to_bytes(body, BODY_LIMIT).await else {
+    let Ok(bytes) = to_bytes(req.into_body(), BODY_LIMIT).await else {
         return error_response(413, "The request body is too large.", None);
     };
     let fields = json_body(&bytes);
-    let pack = fields
+    let Some(template_id) = fields
         .get("templateId")
         .and_then(Value::as_str)
-        .and_then(|id| st.packs.get(id).map(|p| (id.to_string(), p.clone())));
-    let Some((_, pack)) = pack else {
-        return forward_bytes(&st.upstream, parts, bytes).await;
+        .filter(|id| !id.is_empty())
+    else {
+        return error_response(400, "templateId is required.", None);
+    };
+    // Node's own wording for a template the creation service does not know.
+    let Some(pack) = st.packs.get(template_id).cloned() else {
+        return error_response(400, &format!("Unknown template: {template_id}"), None);
     };
     let mut params = fields.clone();
     params.remove("templateId");
     // Node's createServer: a port the form leaves out (or sends blank or zero) takes the first free one.
     let keys = plan_ports(&pack);
     if keys.iter().any(|key| !suggest::is_given(params.get(key))) {
-        let template_id = fields
-            .get("templateId")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
         let template = suggest::template_of_pack(template_id, &pack);
         match suggest::suggest(&st.host, &template).await {
             Ok(found) => suggest::fill_ports(&mut params, &keys, &found.ports),
@@ -376,10 +303,7 @@ async fn create(st: &Creation, pack: &Value, params: Map<String, Value>) -> Resp
         eula_accepted: flag("eulaAccepted"),
     };
     match st.manager.create(spec, req).await {
-        Ok(job) => json_response(
-            200,
-            &json!({ "success": true, "jobId": format!("{}{job}", job_prefix()) }),
-        ),
+        Ok(job) => json_response(200, &json!({ "success": true, "jobId": job })),
         Err(err) => creation_error(&err),
     }
 }
@@ -401,24 +325,12 @@ fn creation_error(err: &CreateError) -> Response {
     json_response(status, &Value::Object(body))
 }
 
-/// The job id without the prefix, when it is one of this daemon's.
-fn own_job(job_id: &str) -> Option<&str> {
-    job_id.strip_prefix(job_prefix())
-}
-
-/// `POST /api/servers/create/{jobId}/cancel`: stops one of this daemon's running jobs.
+/// `POST /api/servers/create/{jobId}/cancel`: stops one of the running creation jobs.
 async fn cancel(
     State(st): State<Arc<Creation>>,
     Path(job_id): Path<String>,
     caller: Caller,
-    req: Request,
 ) -> Response {
-    if req.method() != Method::POST {
-        return forward(&st.upstream, req).await;
-    }
-    let Some(inner) = own_job(&job_id) else {
-        return forward(&st.upstream, req).await;
-    };
     if let Err(refused) = require_admin(&caller) {
         return finish_admin(
             &st.host.state,
@@ -429,7 +341,9 @@ async fn cancel(
             refused,
         );
     }
-    let res = if st.manager.cancel(inner) {
+    let res = if st.manager.job(&job_id).is_none() {
+        error_response(404, "Unknown job.", None)
+    } else if st.manager.cancel(&job_id) {
         json_response(200, &json!({ "success": true }))
     } else {
         error_response(409, "That job isn't running.", None)
@@ -444,59 +358,13 @@ async fn cancel(
     )
 }
 
-/// `GET /api/control/{serverName}/update/status`: the newest game updates of a server and whether the newest can be rolled
-/// back. Read from the update history the daemon shares with Node. Administrators only here; any other caller, and every other
-/// method, goes to Node, which applies the per-server permissions.
-async fn update_status(
-    State(st): State<Arc<Creation>>,
-    Path(name): Path<String>,
-    caller: Caller,
-    req: Request,
-) -> Response {
-    if req.method() != Method::GET || require_admin(&caller).is_err() {
-        return forward(&st.upstream, req).await;
-    }
-    if st.host.servers.get(&name).await.is_none() {
-        return error_response(404, "Server not found", None);
-    }
-    let service = services::services(&st.host).update.clone();
-    let history = service.history_list(&name);
-    let latest = history.last().cloned().unwrap_or(Value::Null);
-    let newest_first: Vec<Value> = history.iter().rev().take(5).cloned().collect();
-    let rollback = service.rollback_state(&name).await;
-    let health = config_pointer_u64(&st.host, "/gameUpdates/healthTimeoutMin").unwrap_or(10);
-    json_response(
-        200,
-        &json!({
-            "history": newest_first,
-            "latest": latest,
-            "healthTimeoutMin": health,
-            "rollback": {
-                "available": rollback.available,
-                "reason": rollback.reason,
-                "backupId": rollback.backup_id,
-            },
-        }),
-    )
-}
-
-fn config_pointer_u64(host: &ContentHost, pointer: &str) -> Option<u64> {
-    services::config_of(&host.dirs)
-        .pointer(pointer)
-        .and_then(Value::as_u64)
-}
-
-/// `POST /api/server/{serverName}/auto-update`: turns the server's Steam-build auto-update on or off. Other methods on the
-/// path go to Node.
+/// `POST /api/server/{serverName}/auto-update`: turns the server's Steam-build auto-update on or off.
 async fn auto_update(
     State(st): State<Arc<Creation>>,
     Path(name): Path<String>,
     caller: Caller,
     req: Request,
 ) -> Response {
-    if req.method() != Method::POST {
-        return forward(&st.upstream, req).await;
-    }
     let state = st.host.state.clone();
     let res = match require_admin(&caller) {
         Err(refused) => refused,
@@ -547,7 +415,6 @@ mod tests {
     use axum::http::StatusCode;
     use gp_install::servers_store::ServerStore;
     use serde_json::json;
-    use tokio::net::TcpListener;
     use tower::ServiceExt;
 
     use crate::host::Feed;
@@ -585,18 +452,6 @@ mod tests {
             data,
             host,
         }
-    }
-
-    /// A stub Node: answers every request with "from-node" and the method it saw.
-    async fn stub_upstream() -> SocketAddr {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let addr = listener.local_addr().unwrap();
-        let app = Router::new()
-            .fallback(|req: Request| async move { format!("from-node {}", req.method()) });
-        tokio::spawn(async move {
-            axum::serve(listener, app).await.ok();
-        });
-        addr
     }
 
     fn admin() -> Auth {
@@ -641,28 +496,14 @@ mod tests {
         (status, String::from_utf8_lossy(&bytes).into_owned())
     }
 
-    fn app(fx: &Fixture, upstream: SocketAddr, packs: Packs) -> Router {
-        routes_with(fx.host.clone(), upstream, packs)
-    }
-
-    #[tokio::test]
-    async fn other_methods_are_forwarded_to_node() {
-        let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, Packs::new());
-        let (status, body) = text(
-            app.oneshot(request("GET", "/api/server/alpha/auto-update", "", None))
-                .await
-                .unwrap(),
-        )
-        .await;
-        assert_eq!(status, StatusCode::OK);
-        assert_eq!(body, "from-node GET");
+    fn app(fx: &Fixture, packs: Packs) -> Router {
+        routes_with(fx.host.clone(), packs)
     }
 
     #[tokio::test]
     async fn anonymous_callers_are_refused_before_anything_changes() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, Packs::new());
+        let app = app(&fx, Packs::new());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
@@ -682,7 +523,7 @@ mod tests {
     #[tokio::test]
     async fn a_server_without_an_update_is_refused() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, Packs::new());
+        let app = app(&fx, Packs::new());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
@@ -704,7 +545,7 @@ mod tests {
     #[tokio::test]
     async fn an_unknown_server_is_404_with_node_text() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, Packs::new());
+        let app = app(&fx, Packs::new());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
@@ -723,7 +564,7 @@ mod tests {
     #[tokio::test]
     async fn enabled_must_be_a_boolean() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, Packs::new());
+        let app = app(&fx, Packs::new());
         for body in [r#"{"enabled":"yes"}"#, "not json", "{}"] {
             let (status, reply) = text(
                 app.clone()
@@ -748,7 +589,7 @@ mod tests {
     #[tokio::test]
     async fn the_toggle_is_saved_in_nodes_settings_file() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, Packs::new());
+        let app = app(&fx, Packs::new());
         let (status, body) = text(
             app.clone()
                 .oneshot(request(
@@ -788,22 +629,28 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_game_without_a_pack_is_forwarded_to_node_with_its_body() {
+    async fn a_body_without_a_template_is_refused() {
         let fx = fixture().await;
-        let upstream = {
-            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-            let addr = listener.local_addr().unwrap();
-            let app = Router::new().fallback(|req: Request| async move {
-                let (_, body) = req.into_parts();
-                let bytes = read_body(body, 1 << 20).await.unwrap();
-                format!("node got {}", String::from_utf8_lossy(&bytes))
-            });
-            tokio::spawn(async move {
-                axum::serve(listener, app).await.ok();
-            });
-            addr
-        };
-        let app = app(&fx, upstream, packs());
+        let app = app(&fx, packs());
+        let (status, body) = text(
+            app.oneshot(request(
+                "POST",
+                "/api/servers",
+                r#"{"name":"x"}"#,
+                Some(admin()),
+            ))
+            .await
+            .unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body, r#"{"error":"templateId is required."}"#);
+    }
+
+    #[tokio::test]
+    async fn a_game_without_a_pack_is_refused_with_nodes_wording() {
+        let fx = fixture().await;
+        let app = app(&fx, packs());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
@@ -815,15 +662,15 @@ mod tests {
             .unwrap(),
         )
         .await;
-        assert_eq!(status, StatusCode::OK);
-        assert_eq!(body, r#"node got {"templateId":"valheim","name":"x"}"#);
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body, r#"{"error":"Unknown template: valheim"}"#);
     }
 
     #[tokio::test]
     async fn a_pack_game_without_its_ports_gets_free_ones_here() {
         let fx = fixture().await;
         std::fs::create_dir_all(fx.data.join("servers")).unwrap();
-        let app = app(&fx, stub_upstream().await, packs());
+        let app = app(&fx, packs());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
@@ -836,13 +683,13 @@ mod tests {
         )
         .await;
         assert_eq!(status, StatusCode::OK, "{body}");
-        assert!(body.contains("rs_suggested-"), "{body}");
+        assert!(body.contains("\"jobId\":\"suggested-"), "{body}");
     }
 
     #[tokio::test]
     async fn anonymous_creation_is_refused() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, packs());
+        let app = app(&fx, packs());
         let (status, _) = text(
             app.oneshot(request(
                 "POST",
@@ -860,7 +707,7 @@ mod tests {
     #[tokio::test]
     async fn a_line_break_in_the_form_is_refused_before_the_job_starts() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, packs());
+        let app = app(&fx, packs());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
@@ -881,7 +728,7 @@ mod tests {
     async fn a_creation_runs_as_a_job_that_polls_to_its_end() {
         let fx = fixture().await;
         std::fs::create_dir_all(fx.data.join("servers")).unwrap();
-        let app = app(&fx, stub_upstream().await, packs());
+        let app = app(&fx, packs());
         let (status, body) = text(
             app.clone()
                 .oneshot(request(
@@ -897,27 +744,19 @@ mod tests {
         assert_eq!(status, StatusCode::OK, "{body}");
         let started: Value = serde_json::from_str(&body).unwrap();
         let job_id = started["jobId"].as_str().unwrap().to_string();
-        assert!(job_id.starts_with("rs_fake-one-"), "{job_id}");
+        assert!(job_id.starts_with("fake-one-"), "{job_id}");
 
+        // The job poll is the panel owner's route; here the manager's snapshot stands in for it.
+        let manager = fx.host.creation.get().unwrap();
         let mut status_text = String::new();
         for _ in 0..200 {
-            let (_, body) = text(
-                app.clone()
-                    .oneshot(request(
-                        "GET",
-                        &format!("/api/servers/create/{job_id}"),
-                        "",
-                        Some(admin()),
-                    ))
-                    .await
-                    .unwrap(),
-            )
-            .await;
-            status_text = body;
-            if status_text.contains("\"status\":\"done\"")
-                || status_text.contains("\"status\":\"error\"")
-            {
-                break;
+            if let Some(snapshot) = manager.job(&job_id) {
+                status_text = serde_json::to_string(&snapshot).unwrap();
+                if status_text.contains("\"status\":\"done\"")
+                    || status_text.contains("\"status\":\"error\"")
+                {
+                    break;
+                }
             }
             tokio::time::sleep(std::time::Duration::from_millis(50)).await;
         }
@@ -943,27 +782,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn cancel_refuses_unknown_jobs_and_forwards_node_jobs() {
+    async fn cancel_refuses_unknown_jobs() {
         let fx = fixture().await;
-        let app = app(&fx, stub_upstream().await, packs());
-        let (status, body) = text(
-            app.clone()
-                .oneshot(request(
-                    "POST",
-                    "/api/servers/create/rs_ghost-9/cancel",
-                    "",
-                    Some(admin()),
-                ))
-                .await
-                .unwrap(),
-        )
-        .await;
-        assert_eq!(status, StatusCode::CONFLICT);
-        assert_eq!(body, r#"{"error":"That job isn't running."}"#);
+        let app = app(&fx, packs());
         let (status, body) = text(
             app.oneshot(request(
                 "POST",
-                "/api/servers/create/plain-9/cancel",
+                "/api/servers/create/ghost-9/cancel",
                 "",
                 Some(admin()),
             ))
@@ -971,8 +796,8 @@ mod tests {
             .unwrap(),
         )
         .await;
-        assert_eq!(status, StatusCode::OK);
-        assert_eq!(body, "from-node POST");
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert_eq!(body, r#"{"error":"Unknown job."}"#);
     }
 
     #[test]

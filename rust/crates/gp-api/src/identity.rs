@@ -33,19 +33,6 @@ pub struct Identity {
 }
 
 impl Identity {
-    /// The `x-gp-identity` header value the Node app reads.
-    pub fn header_json(&self) -> String {
-        json!({
-            "id": self.id,
-            "username": self.username,
-            "role": self.role,
-            "servers": self.servers,
-            "serverRoles": self.server_roles,
-            "sid": self.sid,
-        })
-        .to_string()
-    }
-
     /// The caller as the routes that return `user` show it.
     pub fn public_json(&self) -> Value {
         json!({ "id": self.id, "username": self.username, "role": self.role })
@@ -419,21 +406,5 @@ mod tests {
         assert!(set.contains("Max-Age=3599"), "{set}");
         let again = resolve(&st, &facts(Some(&cookie_pair(&set))), NOW + 2000);
         assert!(again.identity.is_some() && again.set_cookie.is_none());
-    }
-
-    #[test]
-    fn header_json_has_the_fields_node_reads() {
-        let id = Identity {
-            id: "u".into(),
-            username: "ann".into(),
-            role: "moderator".into(),
-            servers: Some(vec!["a".into()]),
-            server_roles: None,
-            sid: "s".into(),
-        };
-        let v: Value = serde_json::from_str(&id.header_json()).unwrap();
-        assert_eq!(v["servers"][0], "a");
-        assert!(v["serverRoles"].is_null());
-        assert_eq!(v["sid"], "s");
     }
 }

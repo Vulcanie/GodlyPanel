@@ -1,5 +1,4 @@
-//! The child processes of the stack (ADR-016 item 2, ADR-017), as specs for the supervisor: `godlyd` alone on the public port,
-//! with every owner flag on.
+//! The child processes of the stack (ADR-016 item 2, ADR-017), as specs for the supervisor: `godlyd` alone on the public port.
 
 use std::fmt;
 use std::fs;
@@ -11,8 +10,6 @@ use crate::supervisor::Spec;
 
 /// The panel port when the config says nothing (`http.port`).
 pub const DEFAULT_PORT: u16 = 8765;
-/// Where the Node API listened behind `godlyd` before 1.0. Still kept free, so a panel on it does not move under a running install.
-pub const UPSTREAM_PORT: u16 = 8766;
 /// godlyd's internal API (`GP_INTERNAL_PORT`, default 8767): not free for the public port.
 pub const INTERNAL_PORT: u16 = 8767;
 
@@ -47,7 +44,7 @@ impl fmt::Display for StackError {
         match self {
             StackError::PortReserved { port } => write!(
                 f,
-                "port {port} is used inside the rust stack (the API takes {UPSTREAM_PORT}, godlyd's internal API {INTERNAL_PORT}); choose another port"
+                "port {port} is used inside the rust stack (godlyd's internal API takes {INTERNAL_PORT}); choose another port"
             ),
         }
     }
@@ -75,7 +72,7 @@ pub fn read_configured_port(dir: &Path) -> u16 {
 
 /// The child specs, in start order: `godlyd` alone.
 pub fn build_specs(cfg: &StackConfig) -> Result<Vec<Spec>, StackError> {
-    if cfg.port == UPSTREAM_PORT || cfg.port == INTERNAL_PORT {
+    if cfg.port == INTERNAL_PORT {
         return Err(StackError::PortReserved { port: cfg.port });
     }
     Ok(vec![godlyd_spec(cfg)])
@@ -87,20 +84,6 @@ fn kv(key: &str, value: impl Into<String>) -> (String, String) {
 
 fn path_text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
-}
-
-/// The owner flags the rust stack turns on: every area, the panel included (ADR-017).
-fn owner_vars() -> Vec<(String, String)> {
-    [
-        "GP_PROCESS_OWNER",
-        "GP_CONTENT_OWNER",
-        "GP_OPS_OWNER",
-        "GP_INTEGRATIONS_OWNER",
-        "GP_PANEL_OWNER",
-    ]
-    .into_iter()
-    .map(|name| kv(name, "rust"))
-    .collect()
 }
 
 fn godlyd_spec(cfg: &StackConfig) -> Spec {
@@ -118,7 +101,6 @@ fn godlyd_spec(cfg: &StackConfig) -> Spec {
     if let Some(secrets) = &cfg.secrets_dir {
         env.push(kv("GHP_SECRETS_DIR", path_text(secrets)));
     }
-    env.extend(owner_vars());
     Spec {
         label: GODLYD_LABEL.to_string(),
         program: cfg.godlyd.clone(),
@@ -183,7 +165,7 @@ mod tests {
     }
 
     #[test]
-    fn rust_stack_is_godlyd_alone_on_the_public_port_with_every_owner() {
+    fn rust_stack_is_godlyd_alone_on_the_public_port() {
         let root = tempfile::tempdir().unwrap();
         let c = cfg(root.path(), 9100);
         let specs = build_specs(&c).unwrap();
@@ -196,7 +178,6 @@ mod tests {
         assert_eq!(godlyd.log_name, "godlyd.log");
         assert!(!godlyd.announces_ready);
         assert_eq!(get(godlyd, "GHP_PORT"), Some("9100"));
-        assert_eq!(get(godlyd, "GP_UPSTREAM"), None, "no Node behind it");
         assert_eq!(
             get(godlyd, "GHP_DATA_DIR"),
             Some(path_text(&c.data_dir).as_str())
@@ -208,25 +189,16 @@ mod tests {
             get(godlyd, "GHP_APP_EXE"),
             Some(path_text(&c.app_exe).as_str())
         );
-        for flag in [
-            "GP_PROCESS_OWNER",
-            "GP_CONTENT_OWNER",
-            "GP_OPS_OWNER",
-            "GP_INTEGRATIONS_OWNER",
-            "GP_PANEL_OWNER",
-        ] {
-            assert_eq!(get(godlyd, flag), Some("rust"), "{flag} on godlyd");
-        }
     }
 
     #[test]
     fn rust_stack_refuses_ports_it_needs_itself() {
         let root = tempfile::tempdir().unwrap();
-        for port in [8766, 8767] {
-            assert_eq!(
-                build_specs(&cfg(root.path(), port)),
-                Err(StackError::PortReserved { port })
-            );
-        }
+        assert_eq!(
+            build_specs(&cfg(root.path(), INTERNAL_PORT)),
+            Err(StackError::PortReserved {
+                port: INTERNAL_PORT
+            })
+        );
     }
 }

@@ -1,4 +1,4 @@
-//! The routes the daemon answers itself (ADR-010). Everything else goes on to the Node app through the proxy.
+//! The routes the daemon answers itself (ADR-010).
 #![allow(clippy::result_large_err)]
 
 pub(crate) mod auth;
@@ -23,7 +23,7 @@ use crate::identity::{header_str, Auth, Identity, RequestFacts};
 use crate::lan_only::normalise_ip;
 use crate::state::AppState;
 
-pub use setup::{loopback_guard, setup_gate, setup_gate_local};
+pub use setup::{loopback_guard, setup_gate_local};
 
 /// Who is asking and from where, taken from the request head.
 #[derive(Debug, Clone)]
@@ -243,7 +243,7 @@ fn record(audit: &AuditLog, kind: &str, level: &str, message: &str, pairs: &[(&s
     );
 }
 
-/// The routes this daemon owns. Merge them in front of the proxy catch-all.
+/// The routes this daemon owns. Merge them in front of the API catch-all.
 pub fn owned_routes(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/api/auth/login", post(auth::login))

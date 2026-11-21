@@ -4,7 +4,7 @@
 //
 // For each game it asks the panel for suggested settings (free ports), creates a server from them, follows the creation job to its end
 // and checks the server then appears in the server list. It prints one line per game and exits 1 if any game did not install.
-// Run it against a fresh install of the panel (the one under test: GP_CONTENT_OWNER=rust, or the Node owner for a comparison) and keep
+// Run it against a fresh install of the panel (the one under test) and keep
 // the output with the stage notes. Games that need a download agreed to first (SteamCMD, a zip release) answer 409; agree once in the
 // panel's own creation form, then run this again.
 //

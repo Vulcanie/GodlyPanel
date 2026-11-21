@@ -1,6 +1,6 @@
 //! Panel area: `GET /api/servers/create/:jobId`, the job-polling route of server creation (Node's `routes/api.js`). The creation
-//! manager lives in the content owner (`content_routes::creation`, shared through [`ContentHost::creation`]); this route answers
-//! the daemon's own jobs (ids starting with `rs_`) and every other id with Node's "Unknown job." (Node's job store is gone).
+//! manager lives in the content owner (`content_routes::creation`, shared through [`ContentHost::creation`]); an id it does not
+//! know is answered with Node's "Unknown job.".
 
 use std::sync::Arc;
 
@@ -20,22 +20,19 @@ pub fn routes(host: Arc<PanelHost>) -> Router {
         .with_state(host)
 }
 
-/// `GET /api/servers/create/:jobId`: the job's snapshot, with its id. Administrators only for the daemon's jobs.
+/// `GET /api/servers/create/:jobId`: the job's snapshot, with its id. Administrators only.
 async fn job(
     State(host): State<Arc<PanelHost>>,
     Path(job_id): Path<String>,
     caller: Caller,
 ) -> Response {
-    let Some(inner) = job_id.strip_prefix(crate::content_routes::creation::job_prefix()) else {
-        return error_response(404, "Unknown job.", None);
-    };
     if let Err(refused) = require_admin(&caller) {
         return refused;
     }
     let Some(manager) = host.content.creation.get() else {
         return error_response(404, "Unknown job.", None);
     };
-    let Some(snapshot) = manager.job(inner) else {
+    let Some(snapshot) = manager.job(&job_id) else {
         return error_response(404, "Unknown job.", None);
     };
     let Ok(Value::Object(mut body)) = serde_json::to_value(&snapshot) else {

@@ -1,4 +1,4 @@
-//! The mod routes against a stand-in process engine (leases and the stop check) and a stand-in Node app (what is forwarded).
+//! The mod routes against a stand-in process engine (leases and the stop check).
 //! The provider sources are covered by gp-mods' own stub-server tests; the Node suite covers the GitHub and Modrinth paths.
 
 #![allow(clippy::unwrap_used, clippy::expect_used)]
@@ -10,9 +10,9 @@ use std::sync::Arc;
 
 use axum::body::{to_bytes, Body};
 use axum::extract::{Request, State};
-use axum::http::{Method, StatusCode, Uri};
+use axum::http::{Method, StatusCode};
 use axum::response::Response;
-use axum::routing::{any, get, post};
+use axum::routing::{get, post};
 use axum::Router;
 use gp_core::paths::DataDirs;
 use gp_mods::ModLocks;
@@ -23,7 +23,6 @@ use super::{build, Mods};
 use crate::content::ContentHost;
 use crate::host::Feed;
 use crate::identity::{Auth, Identity};
-use crate::proxy::ProxyState;
 use crate::routes::json_response;
 use crate::state::AppState;
 
@@ -60,14 +59,6 @@ async fn fake_engine(state: FakeEngine) -> SocketAddr {
     serve(app).await
 }
 
-/// A stand-in Node app: it answers every path with the path it was given, so a test can see what was forwarded.
-async fn fake_node() -> SocketAddr {
-    let app = Router::new().fallback(any(|uri: Uri| async move {
-        json_response(200, &json!({ "proxied": uri.path() }))
-    }));
-    serve(app).await
-}
-
 async fn serve(app: Router) -> SocketAddr {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -85,7 +76,7 @@ struct Fixture {
     app: Router,
 }
 
-/// A daemon folder with a Minecraft server (folder mods), a server of a game with no mod support, and a fake engine and Node.
+/// A daemon folder with a Minecraft server (folder mods), a server of a game with no mod support, and a fake engine.
 async fn fixture() -> Fixture {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_path_buf();
@@ -115,11 +106,9 @@ async fn fixture() -> Fixture {
         busy: Arc::new(AtomicBool::new(false)),
     };
     let engine_addr = fake_engine(engine.clone()).await;
-    let node_addr = fake_node().await;
     let mods = Arc::new(Mods {
         locks: Arc::new(ModLocks::new(host.dirs.data_dir.clone())),
         engine: Engine::new(engine_addr.port(), &key),
-        proxy: ProxyState::with_identity(node_addr, &key),
         host: host.clone(),
     });
     Fixture {
@@ -248,11 +237,19 @@ async fn a_folder_game_lists_its_mods() {
 }
 
 #[tokio::test]
-async fn a_game_without_rust_support_is_forwarded_to_node() {
+async fn a_game_without_rust_support_is_listed_as_unsupported() {
     let fx = fixture().await;
     let (status, body) = get_json(&fx.app, "/api/server/Shooter/mods").await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, json!({ "proxied": "/api/server/Shooter/mods" }));
+    assert_eq!(body, json!({ "supported": false, "mods": [] }));
+    let (status, body) = post_json(
+        &fx.app,
+        "/api/server/Shooter/mods/remove",
+        json!({ "id": "x.jar" }),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["code"], "unsupported");
 }
 
 #[tokio::test]

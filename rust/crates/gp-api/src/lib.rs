@@ -1,4 +1,4 @@
-//! HTTP surface of the GodlyPanel daemon: middleware, reverse proxy to the Node app, static UI.
+//! HTTP surface of the GodlyPanel daemon: middleware, the routes it answers, static UI.
 
 pub mod access;
 pub mod audit;
@@ -14,7 +14,6 @@ pub mod internal_servers;
 pub mod lan_only;
 pub mod ops_routes;
 pub mod panel;
-pub mod proxy;
 pub mod router;
 pub mod routes;
 pub mod same_origin;
