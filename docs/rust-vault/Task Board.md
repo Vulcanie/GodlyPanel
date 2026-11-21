@@ -6,6 +6,7 @@ tags: [tasks]
 Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage detail lives in each stage note; plan in [[Roadmap]].
 
 ## Now
+- ◐ Everything still to test or build: [[Mass Checklist]]
 - ☑ Vault skeleton, roadmap, ADRs, stage notes, risk register
 - ☑ Inventory pass: services, routes/util/config, electron/scripts/packaging, tests/harness → [[Inventory Index]]
 - ☑ Wave 2 research: game Linux matrix (provisional, needs S10 verification) → [[Linux Game Matrix]]
@@ -16,10 +17,10 @@ Legend: ☐ todo · ◐ in progress · ☑ done. Update as stages move. Stage de
 - ☑ `GP_TEST_BINARY` in test harness (`1314867`) · ☑ route contract, generated + tested (`8feb134`) · ☑ data-folder contract (`6ec97b8`) · ☑ SSE events contract (`55ccfc7`) · ☑ test classification (`docs/contract/test-classification.md`) · ☑ golden fixtures (53 requests, `tests/fixtures/golden`, `node scripts/record-golden.mjs`; recorded on Windows, Linux CI run unverified) · ☑ in-process API tests converted to HTTP (23 of 39; the other 16 need Node-module seams, see test-classification.md) · ☑ `rust/` workspace + CI (gp-core, godlyd; `.github/workflows/rust.yml`; local builds use the GNU toolchain via `rustup override`)
 
 ## S1 Game packs
-- ☑ Schema draft: [[Game Pack Schema Draft]] (abiotic worked example) · ☑ Game-def survey (Haiku; [[game-defs-survey-a]], [[game-defs-survey-b]]) · ☐ schema v1 · ☐ converter · ☐ Node loader + argv launcher · ☐ parity suite · ☐ UI metadata decision
+- ☑ done: schema, converter, loaders, parity suite → [[S1 Game packs as data]]
 
 ## S2 Platform + Linux on Node
-- ☐ platform module · ☐ replace ~20 service call sites · ☐ SteamCMD Linux · ☐ systemd + packaging · ☐ Linux CI
+- ☑ done in code · ☐ Linux CI and native-Linux clean-VM run → [[S2 Platform layer and Linux on Node]]
 
 ## S7 Integrations
 - ☑ done in code: ADR-015, `gp-integrations`, daemon wiring, `GP_INTEGRATIONS_OWNER`; Rust owner 721/721, Node owner 718/718 · ☐ real test-guild slash-command sign-off (user) → [[S7 Integrations]]
