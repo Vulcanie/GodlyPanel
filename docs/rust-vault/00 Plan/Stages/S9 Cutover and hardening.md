@@ -74,3 +74,6 @@ Debug `godlyd` only, `node --test --test-concurrency=2 --test-timeout=120000`, o
 - `tests/unit`: 161/161.
 - `tests/api`: 714 tests, 712 pass. The one failure (`updateSafety` "proceedWithoutBackup": a stop that never took effect, update gave up after 90 s) reproduced with two copies of the file running at once (1 run in 3), not alone. Cause not pinned down (the stop most likely reached a server that had just been restarted by the failed-backup path and was still starting). Fix: `wait_until_stopped` now sends the stop again every `stop_retry` (10 s) while a server is still up; unit test `a_stop_that_was_lost_is_sent_again`. The other miss was the harness's 120 s per-file limit (the file takes 83 s alone; `npm test` has no per-file limit).
 - The earlier failures (sharedSaves "worlds in profile folder", golden port race) did not recur.
+
+### Rerun after the stop-retry fix
+`node --test --test-concurrency=2` over `tests/unit` + `tests/api` (no per-file limit), debug `godlyd`, no Node server: **885 tests, 885 pass, 0 fail, 0 cancelled.** This meets "all contract tests pass with no Node". Still open: the 2-week beta and the sign-offs listed above.
