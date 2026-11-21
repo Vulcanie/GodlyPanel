@@ -62,7 +62,7 @@ Open, for S10 or the beta: modpack upload extractor limits (zip bomb, symlinks);
 - SignPath signing is not in the new `release.yml` (see `docs/CODE_SIGNING.md`).
 
 ## Left for the user and the mass checklist (not verifiable here)
-- The 2-week beta with opt-in users, and the exit criterion "no data-loss or orphan-process bugs open".
+- The 2-week beta with opt-in users, and the exit criterion "no data-loss or orphan-process bugs open": procedure and log table in [[Runbook Beta and 1.0 release]]. The clock starts when the first `v1.0.0-beta.N` prerelease is published; nothing here can shorten it.
 - Real-guild sign-off for Discord, SMTP, S3 and tunnels; a packaged self-update from a real release.
 - Windows and Linux VM smoke runs of the packages (`shell.yml` jobs), the full API suite on Linux in CI, and the UI browser tests on Linux against `godlyd` (some use fake `.exe` games).
 - 100-server load and SSE fan-out measurements; a 24 h soak with `scripts/soak-process.mjs`.
