@@ -194,6 +194,9 @@ pub struct Tuning {
     /// How long the servers have to stop before the update is abandoned (Node: 90 s).
     pub stop_timeout: Duration,
     pub stop_poll: Duration,
+    /// How long a server may stay up before the stop is sent again. A stop that arrives while a server is still starting
+    /// can be lost; sending it again makes the wait recover instead of running to `stop_timeout`.
+    pub stop_retry: Duration,
     /// How long a restarted server has to come back online (`gameUpdates.healthTimeoutMin`, default 10 min).
     pub health_timeout: Duration,
     pub health_poll: Duration,
@@ -205,6 +208,7 @@ impl Default for Tuning {
             steam_timeout: steamcmd::DEFAULT_RUN_TIMEOUT,
             stop_timeout: Duration::from_secs(90),
             stop_poll: Duration::from_secs(2),
+            stop_retry: Duration::from_secs(10),
             health_timeout: Duration::from_secs(10 * 60),
             health_poll: Duration::from_secs(1),
         }
@@ -1190,6 +1194,7 @@ impl UpdateService {
     /// Polls until none of the group is running, or the stop timeout passes. Returns the ones still running.
     async fn wait_until_stopped(&self, group: &[String]) -> Vec<String> {
         let deadline = Instant::now() + self.tuning.stop_timeout;
+        let mut next_retry = Instant::now() + self.tuning.stop_retry;
         loop {
             let mut still = Vec::new();
             for member in group {
@@ -1199,6 +1204,14 @@ impl UpdateService {
             }
             if still.is_empty() || Instant::now() >= deadline {
                 return still;
+            }
+            if Instant::now() >= next_retry {
+                for member in &still {
+                    // The first stop may have reached the server before it could act on it; the error, if any, is what
+                    // the first attempt already reported.
+                    let _ = self.control.stop(member).await;
+                }
+                next_retry = Instant::now() + self.tuning.stop_retry;
             }
             tokio::time::sleep(self.tuning.stop_poll).await;
         }

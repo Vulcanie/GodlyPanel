@@ -255,6 +255,33 @@ async fn a_server_that_will_not_stop_aborts_and_runs_nothing() {
 }
 
 #[tokio::test]
+async fn a_stop_that_was_lost_is_sent_again() {
+    let tuning = Tuning {
+        stop_timeout: Duration::from_secs(5),
+        stop_retry: Duration::from_millis(100),
+        ..quick_tuning()
+    };
+    let h = harness_with("success", tuning, false, None).await;
+    valheim(&h, "vh").await;
+    h.control.set_running("vh", true);
+    h.control.stuck.lock().unwrap().insert("vh".to_string());
+
+    // The first stop is lost (the server ignores it); the second one, after the retry delay, works.
+    let control = h.control.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        control.stuck.lock().unwrap().remove("vh");
+    });
+    h.service.update("vh", restart_opts()).await.unwrap();
+    let stops = h.control.calls().iter().filter(|c| *c == "stop vh").count();
+    assert!(
+        stops >= 2,
+        "the stop was sent again, calls: {:?}",
+        h.control.calls()
+    );
+}
+
+#[tokio::test]
 async fn a_hung_steamcmd_run_times_out_and_rolls_back() {
     let tuning = Tuning {
         steam_timeout: Duration::from_secs(2),

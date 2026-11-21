@@ -39,7 +39,7 @@ Decisions in [[ADR-017 Panel ownership and cutover]]; briefs in [[S9 wave briefs
 | Performance baseline | release `godlyd` vs Node at S8, fresh data folder, no servers, same machine | startup 342 ms vs 1993 ms; idle working set 19.3 MB vs 62.3 MB; `GET /api/setup/status` 0.4 ms vs 0.61 ms average over 200 calls |
 | Docs | README, CONTRIBUTING, `docs/UPGRADING_TO_1_0.md`, `docs/linux-install.md`, CHANGELOG 1.0.0 entry | link check |
 
-The 100-server load test and SSE fan-out were not run here (no machine for it); they go to the mass checklist.
+Load baseline (`scripts/load-baseline.mjs`, release `godlyd`, 100 servers in `servers.json`, 3 running, 30 live-update clients): working set 23 MB idle and 24 MB with the clients; `GET /api/status` 1.16 ms average, 1.51 ms p95, 3.7 ms max; a status change reached all 30 clients within 2 ms of each other (the 18 s from the stop request includes the game's stop grace and the poll interval). No Node figure for this load (the Node app cannot run at HEAD); against the S8-era figures above it is the same order as the unloaded case.
 
 ## Security review (ADR-008)
 Fixed: `secrets.json` mode is restricted after every settings save; `godlyd` refuses to run as root unless `--allow-root` / `GHP_ALLOW_ROOT=1`.
@@ -72,5 +72,5 @@ Open, for S10 or the beta: modpack upload extractor limits (zip bomb, symlinks);
 Debug `godlyd` only, `node --test --test-concurrency=2 --test-timeout=120000`, one machine:
 - `cargo build -p godlyd`, `cargo test -p gp-api -p godlyd -p gp-shell-core` (all pass), `cargo clippy --workspace --exclude gp-shell --all-targets -D warnings`, `cargo fmt --all --check`: clean.
 - `tests/unit`: 161/161.
-- `tests/api`: 714 tests, 712 pass; the one failure (`updateSafety` "proceedWithoutBackup", a stop wait of 91 s under load) and the file-level timeout are load effects. The file alone with a 300 s limit: 20/20. (`npm test` has no per-file timeout.)
+- `tests/api`: 714 tests, 712 pass. The one failure (`updateSafety` "proceedWithoutBackup": a stop that never took effect, update gave up after 90 s) reproduced with two copies of the file running at once (1 run in 3), not alone. Cause not pinned down (the stop most likely reached a server that had just been restarted by the failed-backup path and was still starting). Fix: `wait_until_stopped` now sends the stop again every `stop_retry` (10 s) while a server is still up; unit test `a_stop_that_was_lost_is_sent_again`. The other miss was the harness's 120 s per-file limit (the file takes 83 s alone; `npm test` has no per-file limit).
 - The earlier failures (sharedSaves "worlds in profile folder", golden port race) did not recur.

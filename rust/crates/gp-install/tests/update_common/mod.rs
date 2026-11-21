@@ -325,6 +325,7 @@ pub fn quick_tuning() -> Tuning {
         steam_timeout: Duration::from_secs(60),
         stop_timeout: Duration::from_millis(300),
         stop_poll: Duration::from_millis(10),
+        stop_retry: Duration::from_secs(60),
         health_timeout: Duration::from_millis(300),
         health_poll: Duration::from_millis(10),
     }
