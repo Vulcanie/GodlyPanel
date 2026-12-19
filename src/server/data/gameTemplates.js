@@ -178,6 +178,8 @@ export const GAME_TEMPLATES = [
 			{ code: "LostIsland_WP", label: "Lost Island" },
 			{ code: "Fjordur_WP", label: "Fjordur" },
 			{ code: "Astraeos_WP", label: "Astraeos" },
+			{ code: "LostColony_WP", label: "Lost Colony" },
+			{ code: "Dragontopia_WP", label: "Dragontopia" },
 			{ code: "Genesis_WP", label: "Genesis: Part 1" },
 			{ code: "Gen2_WP", label: "Genesis: Part 2" },
 			{ code: "BobsMissions_WP", label: "Club ARK (Bob's Tavern)" },
