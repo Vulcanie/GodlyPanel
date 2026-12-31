@@ -77,7 +77,7 @@ pub fn is_whole_address(text: &str) -> bool {
     address_end(trimmed.as_bytes(), 0) == Some(trimmed.len())
 }
 
-/// A session name without an address typed into it: `GodlyHeroes( 50.82.40.142:7777 )` is `GodlyHeroes`, and a name that is only an
+/// A session name without an address typed into it: `GodlyHeroes( 203.0.113.10:7777 )` is `GodlyHeroes`, and a name that is only an
 /// address is empty. `None` when there was no address to take out.
 pub fn without_address(session: &str) -> Option<String> {
     if is_whole_address(session) {
@@ -207,12 +207,12 @@ mod tests {
 
     #[test]
     fn a_whole_address_is_one_host_and_port() {
-        assert!(is_whole_address("50.82.40.142:25569"));
+        assert!(is_whole_address("203.0.113.10:25569"));
         assert!(is_whole_address(" play.example.com:7777 "));
-        assert!(!is_whole_address("Heroes 50.82.40.142:7777"));
-        assert!(!is_whole_address("50.82.40.142"));
+        assert!(!is_whole_address("Heroes 203.0.113.10:7777"));
+        assert!(!is_whole_address("203.0.113.10"));
         assert!(
-            !is_whole_address("50.82.40.142:123456"),
+            !is_whole_address("203.0.113.10:123456"),
             "at most five digits"
         );
     }
@@ -220,10 +220,10 @@ mod tests {
     #[test]
     fn an_address_in_a_session_name_is_taken_out_with_its_brackets() {
         assert_eq!(
-            without_address("GodlyHeroes( 50.82.40.142:7777 )").as_deref(),
+            without_address("GodlyHeroes( 203.0.113.10:7777 )").as_deref(),
             Some("GodlyHeroes")
         );
-        assert_eq!(without_address("50.82.40.142:7777").as_deref(), Some(""));
+        assert_eq!(without_address("203.0.113.10:7777").as_deref(), Some(""));
         assert_eq!(without_address("Plain name"), None, "nothing to take out");
         assert_eq!(
             without_address("Hi play.example.com:7777 there").as_deref(),

@@ -773,8 +773,8 @@ mod tests {
     #[test]
     fn public_address_keeps_only_the_host() {
         assert_eq!(
-            normalise_public_address(" HTTP://50.82.40.142:8765/ "),
-            Some("50.82.40.142".into())
+            normalise_public_address(" HTTP://203.0.113.10:8765/ "),
+            Some("203.0.113.10".into())
         );
         assert_eq!(
             normalise_public_address("Play.Example.com "),

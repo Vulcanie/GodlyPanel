@@ -195,10 +195,10 @@ mod tests {
     #[test]
     fn shows_the_session_which_is_the_address_unless_one_was_set() {
         let text = post(
-            &[("BMC6", on("50.82.40.142:8030", "", "50.82.40.142:8030"))],
+            &[("BMC6", on("203.0.113.10:8030", "", "203.0.113.10:8030"))],
             "",
         );
-        assert!(text.contains("\u{2022} Session: `50.82.40.142:8030`"));
+        assert!(text.contains("\u{2022} Session: `203.0.113.10:8030`"));
         assert!(!text.contains("Address:"), "not said twice");
     }
 
@@ -207,12 +207,12 @@ mod tests {
         let text = post(
             &[(
                 "Ark-Ragnarok",
-                on("Ragnarok, PvE", "GodlyRagnarok", "50.82.40.142:7790"),
+                on("Ragnarok, PvE", "GodlyRagnarok", "203.0.113.10:7790"),
             )],
             "",
         );
         assert!(text.contains("\u{2022} Session: `Ragnarok, PvE`"));
-        assert!(text.contains("\u{2022} Address: `50.82.40.142:7790`"));
+        assert!(text.contains("\u{2022} Address: `203.0.113.10:7790`"));
     }
 
     #[test]
@@ -228,12 +228,12 @@ mod tests {
     fn an_offline_server_is_listed_as_offline_and_its_address_is_not_shown() {
         let down = ServerLine {
             online: false,
-            join_address: "50.82.40.142:1".into(),
+            join_address: "203.0.113.10:1".into(),
             ..ServerLine::default()
         };
         let text = post(&[("Down", down)], "");
         assert!(text.contains("\u{1f534} **Down** \u{2014} offline"));
-        assert!(!text.contains("50.82.40.142"));
+        assert!(!text.contains("203.0.113.10"));
     }
 
     #[test]
