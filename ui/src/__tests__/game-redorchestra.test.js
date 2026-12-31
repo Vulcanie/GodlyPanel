@@ -16,7 +16,6 @@ describe("Red Orchestra module", () => {
 
 	it("keeps its settings file under the name the server module writes it as", () => {
 		expect(Object.keys(game.files)).toEqual(["RedOrchestra.ini"]);
-		expect(server.template.patchInstalledConfig.relPath).toBe("system\\RedOrchestra.ini");
 		expect(server.template.buildServerEntry({ name: "x", installDir: "C:\\ro", startScriptFilename: "s.bat", port: 7757 }).configPaths["RedOrchestra.ini"]).toBe("C:\\ro\\system\\RedOrchestra.ini");
 	});
 

@@ -131,7 +131,7 @@ describe("Soulmask launch arguments", () => {
 		const parsed = parseLaunchArgs(withMods, def);
 		const by = Object.fromEntries(launchArgsEntries(parsed).map((e) => [e.key, e]));
 		expect(by.mod.value).toBe("3331511657,3325592770");
-		expect(serializeLaunchArgs(parsed, { [by.mod.id]: "3331511657" })).toContain('-mod="3331511657"');
+		expect(serializeLaunchArgs(parsed, { [by.mod.id]: "3331511657" })).toMatch(/-mod=3331511657(\s|$)/m);
 	});
 
 	it("offers every argument marked editable, whether or not it is on the line yet", () => {

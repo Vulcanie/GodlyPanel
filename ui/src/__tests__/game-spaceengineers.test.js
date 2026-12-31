@@ -107,7 +107,7 @@ describe("Space Engineers launch arguments", () => {
 		expect(out).toContain("-maxPlayers 12");
 		expect(out).toContain("-ip 192.168.1.20");
 		expect(out).toContain("-console");
-		expect(out).toContain('-path "%~dp0Data"');
+		expect(out).toContain("-path C:\\S\\space\\Data");
 		expect(out.split("\r\n").length).toBe(script.split("\r\n").length);
 	});
 

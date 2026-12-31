@@ -113,7 +113,7 @@ describe("Necesse launch arguments", () => {
 		expect(out).toContain('-world "Our Base"');
 		expect(out).toContain("-owner Alex");
 		expect(out).toContain("-jar Server.jar -nogui -localdir -mod .\\mods");
-		expect(out).toContain('-password "join1234"');
+		expect(out).toContain("-password join1234");
 		expect(out.split("\r\n").length).toBe(script.split("\r\n").length);
 	});
 

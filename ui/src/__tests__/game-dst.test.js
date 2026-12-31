@@ -92,7 +92,7 @@ describe("Don't Starve Together cluster.ini catalog", () => {
 
 describe("Don't Starve Together launch arguments", () => {
 	const def = game.launch;
-	const script = server.template.buildStartScript({ name: "Test", port: 8930, queryPort: 8933 });
+	const script = server.template.buildStartScript({ name: "Test", port: 8930, queryPort: 8933, installDir: "C:\\S\\dst" });
 
 	it("gives every argument a label, an explanation and a group", () => {
 		expect(def.args.length).toBeGreaterThan(10);
@@ -138,7 +138,7 @@ describe("Don't Starve Together launch arguments", () => {
 		const out = serializeLaunchArgs(parsed, { [by.port.id]: "8940", [by.steam_authentication_port.id]: "8942" });
 		expect(out).toContain(" -port 8940");
 		expect(out).toContain("-steam_authentication_port 8942");
-		expect(out).toContain('-persistent_storage_root "%~dp0data"');
+		expect(out).toContain("-persistent_storage_root C:\\S\\dst\\data");
 		expect(out).toContain("-shard Master");
 		expect(out.split("\r\n").length).toBe(script.split("\r\n").length);
 	});

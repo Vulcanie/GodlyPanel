@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { oldApp } from "./test-support/oldAppPlugin.js";
 
 // The panel serves the built interface itself (src/server/app.js reads ui/build), so the output folder keeps the name the
 // rest of the app, the packager and the browser tests already use.
@@ -9,7 +10,7 @@ import react from "@vitejs/plugin-react";
 const API = process.env.GHP_API || "http://127.0.0.1:8765";
 
 export default defineConfig({
-	plugins: [react()],
+	plugins: [oldApp(), react()],
 	server: {
 		port: 3000,
 		proxy: { "/api": { target: API, changeOrigin: false } },

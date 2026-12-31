@@ -181,7 +181,7 @@ describe("Minecraft (vanilla): launch arguments", () => {
 		expect(def.program.test('start /MIN "x" java -Xmx4G -jar server.jar --nogui')).toBe(true);
 	});
 
-	const script = server.template.buildStartScript({ name: "Test", maxMemoryGB: 4 });
+	const script = server.template.buildStartScript({ name: "Test", maxMemoryGB: 4, installDir: "C:\\S\\mc" });
 
 	it("reads the line the panel writes and leaves it byte-for-byte alone when nothing changes", () => {
 		const parsed = parseLaunchArgs(script, def);
@@ -196,7 +196,7 @@ describe("Minecraft (vanilla): launch arguments", () => {
 		const by = Object.fromEntries(launchArgsEntries(parsed).map((e) => [e.key, e]));
 		const out = serializeLaunchArgs(parsed, { [by.world.id]: "my_world", [by.bonusChest.id]: "true" });
 		expect(out).toMatch(/ --nogui --world my_world --bonusChest$/m);
-		expect(out).toContain('-Xmx4G -jar "%~dp0server.jar" --nogui');
+		expect(out).toContain("-Xmx4G -jar C:\\S\\mc\\server.jar --nogui");
 		expect(out.split("\r\n").length).toBe(script.split("\r\n").length);
 	});
 

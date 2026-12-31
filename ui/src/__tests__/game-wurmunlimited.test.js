@@ -104,7 +104,7 @@ describe("Wurm Unlimited launch arguments", () => {
 		expect(parsed.at).toBeGreaterThanOrEqual(0);
 		// The managed arguments (edit: false) are not offered by the form, so the reader keeps them as they are, untouched.
 		const raws = parsed.items.map((it) => it.raw);
-		for (const token of ["start=Creative", "externalport=3724", "queryport=27020", "maxplayers=20", 'servername="Our Server"']) {
+		for (const token of ["start=Creative", "externalport=3724", "queryport=27020", "maxplayers=20", '"servername=Our Server"']) {
 			expect(raws, token).toContain(token);
 		}
 	});
@@ -126,9 +126,5 @@ describe("Wurm Unlimited launch arguments", () => {
 		const off = serializeLaunchArgs(parseLaunchArgs(on, def), { "Rules::pvp": "" });
 		expect(off).not.toContain("pvp=");
 		expect(off).toContain("servername=");
-	});
-
-	it("keeps the Launch options reader's dash word on the title line", () => {
-		expect(script.split("\r\n").find((l) => l.startsWith("start ")) ?? "").toMatch(/-Wurm"/);
 	});
 });

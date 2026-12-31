@@ -134,7 +134,7 @@ describe("Insurgency: Sandstorm: launch arguments", () => {
 		const parsed = parseLaunchArgs(script, def);
 		expect(parsed.at).toBeGreaterThanOrEqual(0);
 		expect(serializeLaunchArgs(parsed, {})).toBe(script);
-		expect(script).toMatch(/ -Port=25940 -QueryPort=25942 -log -hostname="Test" -GSLTToken=TOK\r\n$/);
+		expect(script).toMatch(/ -Port=25940 -QueryPort=25942 -log -hostname=Test -GSLTToken=TOK\r\n$/);
 	});
 
 	it("every argument the form offers for the line is explained", () => {

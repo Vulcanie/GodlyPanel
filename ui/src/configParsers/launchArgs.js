@@ -43,10 +43,13 @@ function match(raw, arg, def, next) {
 	return { value: unquote(next.raw), used: 2, quoted: next.raw.includes('"') };
 }
 
+// What makes a line the launch line and not just a mention of the program: `-name`, `--name`, `+name` or `name=value`.
+const HAS_ARGUMENT = /\s(?:--?\w|\+\w|\w+=)/;
+
 export function parseLaunchArgs(text, def) {
 	const eol = text.includes("\r\n") ? "\r\n" : "\n";
 	const lines = text.split(/\r\n|\n/);
-	const at = lines.findIndex((l) => !/^\s*(rem\b|::|@?echo\b|set\b)/i.test(l) && def.program.test(l) && /\s[-+]\w/.test(l));
+	const at = lines.findIndex((l) => !/^\s*(rem\b|::|@?echo\b|set\b)/i.test(l) && def.program.test(l) && HAS_ARGUMENT.test(l));
 	if (at === -1) return { lines, eol, at: -1, prefix: "", items: [], def };
 
 	const found = def.program.exec(lines[at]);

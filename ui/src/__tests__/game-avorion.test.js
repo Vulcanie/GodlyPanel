@@ -193,7 +193,7 @@ describe("Avorion launch arguments", () => {
 		const out = serializeLaunchArgs(parsed, { [by.port.id]: "27100", [by["server-name"].id]: "Our Base", [by.difficulty.id]: "1" });
 		expect(out).toContain("--port 27100");
 		expect(out).toContain('--server-name "Our Base"');
-		expect(out).toContain('--galaxy-name "Our_Galaxy" --datapath galaxy');
+		expect(out).toContain("--galaxy-name Our_Galaxy --datapath galaxy");
 		expect(out.split("\r\n").length).toBe(script.split("\r\n").length);
 	});
 

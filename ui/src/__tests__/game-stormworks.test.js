@@ -66,7 +66,7 @@ describe("Stormworks: launch arguments", () => {
 		const parsed = parseLaunchArgs(script, def);
 		const by = Object.fromEntries(launchArgsEntries(parsed).map((e) => [e.key, e]));
 		const out = serializeLaunchArgs(parsed, { [by.server_dir.id]: "D:\\Other" });
-		expect(out).toContain('server.exe +server_dir "D:\\Other"');
+		expect(out).toContain("server.exe +server_dir D:\\Other");
 		expect(out.split("\r\n").length).toBe(script.split("\r\n").length);
 	});
 

@@ -11,7 +11,7 @@ import { parseLaunchArgs, launchArgsEntries, serializeLaunchArgs } from "../conf
 const FILE = "server-config.json";
 const file = reforger.files[FILE];
 const settings = Object.entries(file.settings);
-const params = { name: "Test", sessionName: "My Server", serverPassword: "secret1", adminPassword: "adminpw99", port: 2001, queryPort: 17877, instanceSlug: "main" };
+const params = { name: "Test", sessionName: "My Server", serverPassword: "secret1", adminPassword: "adminpw99", port: 2001, queryPort: 17877, instanceSlug: "main", installDir: "C:\\S\\ar" };
 
 describe("Arma Reforger module", () => {
 	it("has the shape the interface expects, and the type its template uses", () => {
@@ -201,13 +201,13 @@ describe("Arma Reforger: launch arguments", () => {
 		expect(serializeLaunchArgs(parsed, {})).toBe(script);
 		const by = Object.fromEntries(launchArgsEntries(parsed).map((e) => [e.key, e]));
 		expect(by.maxFPS.value).toBe("60");
-		expect(by.profile.value).toBe("%~dp0profile");
+		expect(by.profile.value).toBe("C:\\S\\ar\\profile");
 		// -config is explained but not offered in the form (the panel always writes it).
 		expect(by.config).toBeUndefined();
 		const explained = new Set(def.args.filter((a) => a.edit !== false).map(keyOf));
 		for (const entry of launchArgsEntries(parsed)) expect(explained.has(entry.key), entry.key).toBe(true);
 		// The only thing the form does not read is -config and its path, which it keeps as they are.
-		expect(parsed.items.filter((i) => !i.arg).map((i) => i.raw)).toEqual(["-config", '".\\Configs\\server-config.json"']);
+		expect(parsed.items.filter((i) => !i.arg).map((i) => i.raw)).toEqual(["-config", '.\\Configs\\server-config.json']);
 		// -config is the only argument the panel owns that the form hides.
 		expect(def.args.filter((a) => a.edit === false).map((a) => a.flag)).toEqual(["-config"]);
 	});
@@ -219,7 +219,7 @@ describe("Arma Reforger: launch arguments", () => {
 		const out = serializeLaunchArgs(parsed, { [by.maxFPS.id]: "90", [by.logLevel.id]: "warning", [by.noThrow.id]: "true", [by.logStats.id]: "5000" });
 		expect(out).toContain("-maxFPS 90");
 		expect(out).not.toContain("-maxFPS 60");
-		expect(out).toMatch(/-config "\.\\Configs\\server-config\.json" -profile "%~dp0profile" -maxFPS 90 -logLevel warning -noThrow -logStats 5000$/m);
+		expect(out).toMatch(/-config \.\\Configs\\server-config\.json -profile C:\\S\\ar\\profile -maxFPS 90 -logLevel warning -noThrow -logStats 5000$/m);
 		expect(out.split("\r\n").length).toBe(script.split("\r\n").length);
 		// Taking a switch off again gives the original line.
 		const again = parseLaunchArgs(out, def);

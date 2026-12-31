@@ -14,7 +14,7 @@ describe("Unturned module", () => {
 		expect(game.type).toBe(server.template.type);
 		expect(game.title).toBe("Unturned");
 		expect(Object.keys(game.files)).toEqual(FILES);
-		const entry = server.template.buildServerEntry({ installDir: "C:\\x", startScriptFilename: "s.bat", instanceSlug: "a" });
+		const entry = server.template.buildServerEntry({ installDir: "C:\\x", startScriptFilename: "s.bat", instanceSlug: "a", sessionName: "My Server" });
 		expect(Object.keys(entry.configPaths)).toEqual(Object.keys(game.files));
 		expect(game.guide.name).toBe("Unturned");
 		for (const name of FILES) expect(game.guide.files[name], name).toBeTruthy();
@@ -140,7 +140,7 @@ describe("Unturned Commands.dat", () => {
 
 describe("Unturned WorkshopDownloadConfig.json", () => {
 	const file = game.files["WorkshopDownloadConfig.json"];
-	const text = server.template.buildExtraFiles({ instanceSlug: "x", modIds: ["1753134636", "1753131903"] })[0].content;
+	const text = server.template.buildExtraFiles({ instanceSlug: "x", sessionName: "My Server", mods: "1753134636,1753131903" })[0].content;
 
 	it("is read as JSON, and explains every key the game writes", () => {
 		expect(file.parser).toBe("json");

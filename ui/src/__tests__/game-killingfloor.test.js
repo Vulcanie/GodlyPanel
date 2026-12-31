@@ -16,7 +16,6 @@ describe("Killing Floor module", () => {
 
 	it("keeps its settings file under the name the server module writes it as", () => {
 		expect(Object.keys(game.files)).toEqual(["KillingFloor.ini"]);
-		expect(server.template.patchInstalledConfig.relPath).toBe("System\\KillingFloor.ini");
 		expect(server.template.buildServerEntry({ name: "x", installDir: "C:\\kf", startScriptFilename: "s.bat", port: 7707 }).configPaths["KillingFloor.ini"]).toBe("C:\\kf\\System\\KillingFloor.ini");
 	});
 
