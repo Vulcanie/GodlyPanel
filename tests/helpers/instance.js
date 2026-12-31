@@ -205,7 +205,19 @@ function godlydBinary() {
  * @param {boolean}  [options.ipc]      give the daemon the desktop shell's stdio channel (ADR-016); messages it sends are
  *   collected in `messages`, and `send(message)` replies to it
  */
-export async function startInstance({ servers = [], config = {}, admin = true, prepare, env = {}, ipc = false } = {}) {
+export async function startInstance(options = {}) {
+	// A port that was free when it was picked can be taken by the time the daemon binds it, when test files run side by
+	// side. That says nothing about the panel, so it gets another pair.
+	for (let attempt = 1; ; attempt += 1) {
+		try {
+			return await startOnce(options);
+		} catch (err) {
+			if (attempt >= 3 || !/cannot listen on/.test(err.message)) throw err;
+		}
+	}
+}
+
+async function startOnce({ servers = [], config = {}, admin = true, prepare, env = {}, ipc = false }) {
 	const dir = tempDir("api");
 	const port = await freePort();
 	prepare?.(dir);

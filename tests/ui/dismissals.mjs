@@ -31,6 +31,8 @@ try {
 		await page.getByLabel(/username/i).fill("admin");
 		await page.getByLabel(/password/i).fill("TestAdmin!2345");
 		await page.getByRole("button", { name: /sign in|log in/i }).click();
+		// Signing in can take longer than any fixed pause on a slow machine, so wait for the page it leads to.
+		await page.getByRole("heading", { name: "Dashboard", level: 1 }).waitFor({ timeout: 30_000 });
 		await page.waitForLoadState("networkidle");
 		await page.waitForTimeout(1200);
 	};
@@ -41,6 +43,7 @@ try {
 	const errors = [];
 	page.on("pageerror", (e) => errors.push(e.message));
 	await signIn(page);
+	await page.getByText(/Setup: \d+ of \d+ done/).first().waitFor({ timeout: 15_000 }).catch(() => {});
 	check("a new panel shows the setup list", await listShown(page));
 
 	await page.getByRole("button", { name: "Don't show again" }).click();
