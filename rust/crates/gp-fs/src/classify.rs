@@ -7,7 +7,7 @@ use crate::error::FsError;
 /// manager. `.jar` is deliberately absent: mods are jars.
 pub const LAUNCHER_EXTENSIONS: &[&str] = &[
     ".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".exe", ".com", ".scr", ".msi",
-    ".lnk", ".dll",
+    ".lnk", ".dll", ".sh", ".so",
 ];
 
 /// The trash folder at the top of a server's folder.
@@ -120,6 +120,14 @@ mod tests {
         assert!(is_launcher_name("sub/folder/start.cmd"));
         assert!(is_launcher_name("sub\\start.cmd"));
         assert!(is_launcher_name(".bat"));
+    }
+
+    /// On Linux a shell script and a shared library are code a server loads.
+    #[test]
+    fn linux_programs_are_launchers_too() {
+        for name in ["run.sh", "RUN.SH", "linux64/steamclient.so"] {
+            assert!(is_launcher_name(name), "{name}");
+        }
     }
 
     #[test]

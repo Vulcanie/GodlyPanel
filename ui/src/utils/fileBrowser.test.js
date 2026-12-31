@@ -212,7 +212,7 @@ describe("fileBrowser", () => {
 
 	describe("isLauncherName", () => {
 		it("is true for every launcher type, in any letter case", () => {
-			for (const name of ["start.bat", "run.CMD", "x.ps1", "a.vbs", "a.vbe", "a.js", "a.jse", "a.wsf", "a.exe", "a.com", "a.scr", "a.msi", "a.lnk", "a.dll"]) {
+			for (const name of ["start.bat", "run.CMD", "x.ps1", "a.vbs", "a.vbe", "a.js", "a.jse", "a.wsf", "a.exe", "a.com", "a.scr", "a.msi", "a.lnk", "a.dll", "run.sh", "lib.so"]) {
 				expect(isLauncherName(name)).toBe(true);
 			}
 		});

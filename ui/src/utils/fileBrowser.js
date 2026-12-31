@@ -5,7 +5,7 @@
 
 // The file types Windows runs when double-clicked or started by a script. The server refuses to save these for anyone but an
 // administrator, so the panel warns before an upload that is sure to be refused. Keep this list in step with the server's.
-const LAUNCHER_EXTENSIONS = [".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".exe", ".com", ".scr", ".msi", ".lnk", ".dll"];
+const LAUNCHER_EXTENSIONS = [".bat", ".cmd", ".ps1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".exe", ".com", ".scr", ".msi", ".lnk", ".dll", ".sh", ".so"];
 
 const ROOT_LABEL = "Server folder";
 const FALLBACK_ERROR = "That didn't work. Try again.";
