@@ -84,14 +84,11 @@ What runs where:
 
 The API tests start the real `godlyd` on a throwaway data folder (`cargo build -p godlyd` in `rust/` first, or point
 `GP_GODLYD` at a binary), so no Node.js server is involved. The game servers they start are small stand-in programs
-(`tests/helpers/fakeGame.js`). Off Windows, `tests/helpers/winEmulation.js` still puts stand-ins for `tasklist`,
-`taskkill`, PowerShell and `tar` (`tests/helpers/winshim`) on the `PATH` for the few tests that start the daemon with
-Windows behaviour. A test that is only meaningful against the real tools says so with `windowsOnly("why")` and shows
-up as skipped elsewhere. Running the whole API suite on Linux is not yet part of CI (see the S9 stage note).
-
-`node scripts/test-files.mjs windows` lists the files CI always runs on a real Windows machine (they start stand-in game
-programs, read the process list, or are marked `windowsOnly`). Run just those with
-`node --test $(node scripts/test-files.mjs windows)`.
+(`tests/helpers/fakeGame.js`). Windows CI runs the whole suite. The panel behaves as the system it was built for, so
+the files that need Windows behaviour from it (starting a `.bat` server, the firewall, self-update) do not pass on
+Linux; `scripts/test-files.mjs` lists them, and `node --test $(node scripts/test-files.mjs linux)` runs the rest.
+A new test that only works on Windows has to be added to that list. A single test that is only meaningful against the
+real tools says so with `windowsOnly("why")` and shows up as skipped elsewhere.
 
 **Browser tests** run one file at a time: `node tests/ui/workspace.mjs`. They start the panel against a throwaway folder
 and drive the built interface in Chrome. `tests/ui/_chrome.mjs` finds the browser: `GP_CHROME` if you set it, else the

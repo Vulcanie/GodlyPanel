@@ -49,20 +49,19 @@ jobs:
 
   # Where the suite runs, and why:
   #
-  #   Linux   everything in tests/unit and tests/api. The Windows programs the test games rely on are stood in for by
-  #           tests/helpers/winshim, so the panel's own code runs unchanged. Quick and wide.
-  #   Windows only the tests whose point is the real tools (scripts/test-files.mjs windows); pushes to main and
-  #           releases run everything here too.
-  #   Browser the interface in a real browser, on Linux.
+  #   Windows everything in tests/unit and tests/api.
+  #   Linux   the files that also pass there (scripts/test-files.mjs linux). The panel behaves as the system it was
+  #           built for, so tests that need it to act as on Windows cannot run here.
+  #   Browser the interface in a real browser, on Windows.
   shards:
-    name: tests, Linux (part ${{ matrix.shard }} of 4)
+    name: tests, Linux (part ${{ matrix.shard }} of 2)
     needs: daemon
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -79,7 +78,7 @@ jobs:
           chmod +x bin/godlyd
           export GP_GODLYD="$PWD/bin/godlyd"
           # (The flags have to come before the files, so this is `npm test` written out.)
-          node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/4 $(node scripts/test-files.mjs)
+          node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/2 $(node scripts/test-files.mjs linux)
 
   windows:
     name: tests, Windows (part ${{ matrix.shard }} of 2)
@@ -101,14 +100,11 @@ jobs:
         with:
           name: godlyd-windows-latest
           path: bin
-      - name: Run the tests that need real Windows
+      - name: Run this part of the suite
         shell: bash
-        env:
-          # A pull request runs only the tests that need Windows; main and releases run the whole suite here as well.
-          WHICH: ${{ github.event_name == 'pull_request' && 'windows' || 'all' }}
         run: |
           export GP_GODLYD="$PWD/bin/godlyd.exe"
-          node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/2 $(node scripts/test-files.mjs "$WHICH")
+          node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/2 $(node scripts/test-files.mjs)
 
   # The interface's own unit tests (vitest), and a check that the guides in docs/ match the help text they are built from.
   ui-unit:
@@ -160,10 +156,12 @@ jobs:
 
   # The interface in a real browser, as an administrator and as a moderator: every server tab, settings,
   # sign-in, the update card, creating servers. Three machines at once.
+  # On Windows for the same reason as the suite above: the screens these drive start servers and read the games on offer,
+  # which the panel does as the system it was built for. The runner's own Chrome is found by tests/ui/_chrome.mjs.
   ui:
     name: browser tests (${{ matrix.name }})
     needs: [ui-build, daemon]
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -192,23 +190,13 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: godlyd-ubuntu-latest
+          name: godlyd-windows-latest
           path: bin
 
-      # The Chrome that comes with the runner, or else the Chromium that playwright-core downloads. The tests find
-      # it through GP_CHROME (see tests/ui/_chrome.mjs, which also knows where playwright keeps its own).
-      - name: Find a browser
-        run: |
-          if [ -x /usr/bin/google-chrome ]; then
-            echo "GP_CHROME=/usr/bin/google-chrome" >> "$GITHUB_ENV"
-          else
-            npx playwright-core install --with-deps chromium
-          fi
-
       - name: Run the browser tests
+        shell: bash
         run: |
-          chmod +x bin/godlyd
-          export GP_GODLYD="$PWD/bin/godlyd"
+          export GP_GODLYD="$PWD/bin/godlyd.exe"
           failed=""
           for suite in ${{ matrix.suites }}; do
             echo "::group::$suite"

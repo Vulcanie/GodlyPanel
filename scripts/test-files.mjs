@@ -1,24 +1,24 @@
 // Lists the unit and API test files, one per line, for CI to hand to `node --test`.
 //
-//   node scripts/test-files.mjs          every file (what the Linux machines run)
-//   node scripts/test-files.mjs windows  only the files that need the real Windows tools
+//   node scripts/test-files.mjs          every file (what the Windows machines run)
+//   node scripts/test-files.mjs linux    the files that also pass on Linux
 //
-// Most of the suite runs against stand-ins for the Windows programs the panel calls (tests/helpers/winshim), so it
-// can run on a fast Linux machine. The files listed for "windows" are the ones where that stand-in is the weak
-// point, and a real Windows machine is the only honest check: they start or find stand-in game programs, read
-// the process list, run zip files through Windows' tar, or are marked as needing Windows. The rule is a text
-// match, so a new test that uses those helpers joins the Windows run without anyone remembering to add it.
+// The panel is a compiled program that behaves as the system it was built for. The stand-ins for Windows programs
+// (tests/helpers/winshim) fool the tests' own side but not the panel, so the files that need it to act as on Windows
+// (start a server from its .bat, open the firewall, update itself) run only on Windows. A file not listed below runs
+// on both.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const NEEDS_REAL_WINDOWS = [
-	/makeFakeGame|runStandIn|killFakeGames|sweepProcessesUnder|copyNodeWithoutConsole/, // programs that really run and are really found
-	/windowsOnly\(|onWindows|process\.platform/, // marked as needing Windows
-	/checkProcess|tar\.exe|System32/, // asks Windows tools directly
-];
+const WINDOWS_ONLY = `
+	autostart backupMinecraft backupSkip backups creation discordBot exportBundle files filesDaemon foreignProcess golden handover hang lifecycle manage metrics minecraftOps mods network playerAdmin ports rconRotation recovery recoveryLoop recoveryOff removal schedules selfUpdate servers sharedSaves signedUpdates updateSafety visibility
+`
+	.trim()
+	.split(/\s+/)
+	.map((name) => `tests/api/${name}.test.js`);
 
 export function testFiles(kind = "all") {
 	const files = ["unit", "api"].flatMap((dir) =>
@@ -29,11 +29,10 @@ export function testFiles(kind = "all") {
 			.map((f) => path.posix.join("tests", dir, f)),
 	);
 	if (kind === "all") return files;
-	if (kind !== "windows") throw new Error(`Unknown kind "${kind}" (all or windows).`);
-	return files.filter((f) => {
-		const text = fs.readFileSync(path.join(root, f), "utf8");
-		return NEEDS_REAL_WINDOWS.some((pattern) => pattern.test(text));
-	});
+	if (kind !== "linux") throw new Error(`Unknown kind "${kind}" (all or linux).`);
+	const gone = WINDOWS_ONLY.filter((f) => !files.includes(f));
+	if (gone.length) throw new Error(`Listed as Windows-only but not there: ${gone.join(", ")}`);
+	return files.filter((f) => !WINDOWS_ONLY.includes(f));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
