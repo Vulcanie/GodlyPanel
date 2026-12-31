@@ -115,31 +115,41 @@ pub fn classify(roots: &[String], running: Vec<ProcInfo>) -> Found {
     }
 }
 
-/// Takes out of `owned` the programs started on another game port: servers sharing one install folder and program name
-/// (ARK maps) are told apart by `-Port=`. Applied to ARK, and to a server whose own launch line declares its port that way.
+/// Takes out of `owned` the programs started on another port: servers sharing one install folder and program name (ARK
+/// maps) are told apart by `Port=` or, for ARK, `RCONPort=`. The game port applies to ARK and to a server whose own launch
+/// line declares it; an ARK entry from an older panel may record only the RCON port.
 pub fn keep_port(mut found: Found, entry: &ServerEntry) -> Found {
-    let Some(port) = entry.port else {
-        return found;
-    };
-    let mine = format!("-port={port}");
-    let declared = entry.launch.as_ref().is_some_and(|l| {
-        l.args
-            .iter()
-            .flat_map(|a| a.split_whitespace())
-            .chain(l.argv.iter().map(String::as_str))
-            .any(|a| a.eq_ignore_ascii_case(&mine))
+    let ark = entry.kind == "ark";
+    let game = entry.port.filter(|port| {
+        ark || entry.launch.as_ref().is_some_and(|l| {
+            l.args
+                .iter()
+                .flat_map(|a| a.split_whitespace())
+                .chain(l.argv.iter().map(String::as_str))
+                .any(|a| a.eq_ignore_ascii_case(&format!("-port={port}")))
+        })
     });
-    if !declared && entry.kind != "ark" {
+    let wanted: Vec<(&str, u16)> = [
+        ("port=", game),
+        ("rconport=", entry.rcon_port.filter(|_| ark)),
+    ]
+    .into_iter()
+    .filter_map(|(key, port)| port.map(|p| (key, p)))
+    .collect();
+    if wanted.is_empty() {
         return found;
     }
     let elsewhere = |p: &ProcInfo| {
         p.command_line.as_deref().is_some_and(|line| {
-            line.split_whitespace().any(|a| {
-                let a = a.trim_matches('"').to_ascii_lowercase();
-                a.strip_prefix("-port=")
-                    .and_then(|n| n.parse::<u16>().ok())
-                    .is_some_and(|n| n != port)
-            })
+            line.split(|c: char| c.is_whitespace() || c == '?' || c == '"')
+                .any(|a| {
+                    let a = a.trim_start_matches('-').to_ascii_lowercase();
+                    wanted.iter().any(|(key, port)| {
+                        a.strip_prefix(key)
+                            .and_then(|n| n.parse::<u16>().ok())
+                            .is_some_and(|n| n != *port)
+                    })
+                })
         })
     };
     let (theirs, owned): (Vec<_>, Vec<_>) = found.owned.into_iter().partition(elsewhere);
@@ -182,6 +192,24 @@ mod tests {
 
     fn sep(p: &str) -> String {
         p.replace('/', MAIN_SEPARATOR_STR)
+    }
+
+    /// Older ARK entries record no game port, only the RCON port, which the start line carries too.
+    #[test]
+    fn an_entry_without_a_game_port_is_told_apart_by_its_rcon_port() {
+        let root = sep("/srv/ark");
+        let exe = sep("/srv/ark/Server.exe");
+        let mine = proc(1, &exe, Some("Server.exe Map_A?listen?RCONPort=26000 -log"));
+        let theirs = proc(2, &exe, Some("Server.exe Map_B -RCONPort=26001 -log"));
+        let plain = proc(3, &exe, Some("Server.exe Map_C -log"));
+        let entry: ServerEntry =
+            serde_json::from_str(r#"{"name":"A","type":"ark","rconPort":26000}"#).unwrap();
+        let found = keep_port(classify(&[root], vec![mine, theirs, plain]), &entry);
+        assert_eq!(
+            found.owned.iter().map(|p| p.pid).collect::<Vec<_>>(),
+            [1, 3]
+        );
+        assert_eq!(found.foreign.iter().map(|p| p.pid).collect::<Vec<_>>(), [2]);
     }
 
     /// Two maps run one program from one folder. Only the game port on the command line tells them apart.
