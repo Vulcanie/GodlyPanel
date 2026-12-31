@@ -251,7 +251,11 @@ fn named(name: &str) -> String {
 }
 
 /// The form's values checked the way Node checks them, then the creation handed to the manager.
-async fn create(st: &Creation, pack: &Value, params: Map<String, Value>) -> Response {
+async fn create(st: &Creation, pack: &Value, mut params: Map<String, Value>) -> Response {
+    // The form sends every field: a blank upload id is no upload.
+    if params.get("uploadId").and_then(Value::as_str) == Some("") {
+        params.remove("uploadId");
+    }
     // An upload id is one the panel handed out (`modpack-<digits>-<8 hex>`), never a path.
     if let Some(id) = params.get("uploadId") {
         if !id.as_str().is_some_and(is_modpack_upload_id) {
@@ -684,6 +688,26 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::OK, "{body}");
         assert!(body.contains("\"jobId\":\"suggested-"), "{body}");
+    }
+
+    /// The create form always sends `uploadId`, blank for a game without a modpack upload.
+    #[tokio::test]
+    async fn a_blank_upload_id_means_no_upload() {
+        let fx = fixture().await;
+        std::fs::create_dir_all(fx.data.join("servers")).unwrap();
+        let app = app(&fx, packs());
+        let (status, body) = text(
+            app.oneshot(request(
+                "POST",
+                "/api/servers",
+                r#"{"templateId":"fakegame","name":"Blank","port":25565,"uploadId":""}"#,
+                Some(admin()),
+            ))
+            .await
+            .unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
     }
 
     #[tokio::test]
