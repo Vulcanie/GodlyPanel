@@ -96,7 +96,8 @@ try {
 	check("a short one is flagged and can't be saved", (await edit.getByText("At least 8 characters.").first().isVisible()) && (await edit.getByRole("button", { name: "Save" }).isDisabled()));
 	await edit.getByLabel("Set a new password (optional)").fill("Friend-New-Pass-2");
 	await edit.getByRole("button", { name: "Save" }).click();
-	await settle();
+	// The dialog closes once the panel has saved. Hashing a password takes longer than a fixed pause allows for.
+	await edit.waitFor({ state: "hidden", timeout: 30_000 }).catch(() => {});
 	check("their old password stops working and the new one works", !(await canSignIn("friend-one", "Friend-Start-Pass-1")) && (await canSignIn("friend-one", "Friend-New-Pass-2")));
 
 	check("no script errors during any of it", errors.length === 0, errors.join(" | "));

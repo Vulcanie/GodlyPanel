@@ -99,8 +99,9 @@ try {
 	check("the backups tab says what is backed up", await visible(page, "ConanSandbox"));
 	await shot(page, "2-backups");
 	await page.getByRole("button", { name: "Back up now" }).click();
-	await page.getByText(/Stopping the server|Copying files|Backing up/).first().waitFor({ timeout: 20_000 }).catch(() => {});
-	check("a backup shows its progress", (await visible(page, "Stopping the server")) || (await visible(page, "Copying files")) || (await visible(page, "Backing up")) || (await visible(page, "Backup started")));
+	// What the wait saw is the answer: a small server's backup can be over before a second look.
+	const progress = await page.getByText(/Stopping the server|Copying files|Backing up|Backup started/).first().waitFor({ timeout: 20_000 }).then(() => true, () => false);
+	check("a backup shows its progress", progress);
 	await page.getByText(/^Manual$/).first().waitFor({ timeout: 90_000 }).catch(() => {});
 	check("and then it is listed", await visible(page, "Manual"));
 	await shot(page, "2b-backups-done");
