@@ -13,6 +13,7 @@ use gp_games::{
 use serde_json::{json, Map, Value};
 
 const GOLDEN: &str = include_str!("golden/render.json");
+const RUST_ONLY_LINUX: [&str; 2] = ["valheim", "minecraft-modpack"];
 const GEN_TOKEN: &str = "GENTOKEN1234567890";
 /// The generator's NASTY: `a b "q" \ end\`.
 const NASTY: &str = "a b \"q\" \\ end\\";
@@ -225,7 +226,12 @@ fn every_case_renders_like_node() {
         let golden_cases = entry["cases"].as_object().unwrap();
         let mut produced: Vec<String> = Vec::new();
         for os in ["windows", "linux"] {
-            if !entry["problems"].as_array().unwrap().is_empty() || !supports_os(&pack.value, os) {
+            // Linux launches added after the Node app was removed: there is no Node output for them (see linux_launch.rs).
+            let rust_only = os == "linux" && RUST_ONLY_LINUX.contains(&pack.id.as_str());
+            if rust_only
+                || !entry["problems"].as_array().unwrap().is_empty()
+                || !supports_os(&pack.value, os)
+            {
                 continue;
             }
             for (label, mut params) in param_sets(&pack.value) {

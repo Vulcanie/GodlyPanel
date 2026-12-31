@@ -75,6 +75,29 @@ SteamAppId = "892970"
 [launch.windows]
 exe = "valheim_server.exe"
 
+# The native server Steam installs on Linux.
+[launch.linux]
+exe = "valheim_server.x86_64"
+args = [
+  "-nographics",
+  "-batchmode",
+  "-name",
+  "{sessionName}",
+  "-port",
+  "{port}",
+  "-world",
+  "{slug}",
+  "-savedir",
+  "{installDir}/saves",
+  "-logFile",
+  "{installDir}/valheim_server.log",
+  "-password",
+  "{serverPassword}",
+]
+
+[launch.linux.env]
+LD_LIBRARY_PATH = "{installDir}/linux64"
+
 [[backup]]
 path = "saves"
 label = "Worlds and player data"

@@ -75,6 +75,11 @@ args = [
   '{installDir}\start.ps1',
 ]
 
+# NeoForge, Forge and ServerPackCreator packs ship run.sh; memory is set in user_jvm_args.txt.
+[launch.linux]
+exe = "sh"
+args = ["{installDir}/run.sh", "--nogui"]
+
 [[config_file]]
 kind = "lines"
 path = "eula.txt"
