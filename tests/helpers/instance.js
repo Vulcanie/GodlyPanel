@@ -52,7 +52,9 @@ export function removeDir(dir) {
 // Windows may hand the same just-released port to another file's probe before the first has used it, and a test then fails with
 // the port taken. So each test process takes ports from a slice of the range of its own, found by trying to bind them.
 const SLICE = 200;
-let nextPort = 20000 + (process.pid % 150) * SLICE + Math.floor(Math.random() * 20);
+// 140 slices, so that every start stays below the 49000 at which freePort goes back to 20000: a slice past it would
+// send several processes to 20000 together.
+let nextPort = 20000 + (process.pid % 140) * SLICE + Math.floor(Math.random() * 20);
 const canBind = (port) =>
 	new Promise((resolve) => {
 		const probe = net.createServer();
