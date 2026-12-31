@@ -89,8 +89,14 @@ describe("the community view", () => {
 	});
 
 	it("turns on with a temporary link: the small server starts, the tunnel connects, there is an address", async () => {
-		assert.equal((await api.put("/api/community", { port })).status, 200);
-		const r = await api.post("/api/community/enable");
+		let r;
+		for (let attempt = 1; attempt <= 3; attempt += 1) {
+			assert.equal((await api.put("/api/community", { port })).status, 200);
+			r = await api.post("/api/community/enable");
+			// The port was free when it was picked, but test files run side by side and another can have taken it since.
+			if (r.status === 200 || !/in use by something else/.test(r.json?.error ?? "")) break;
+			port = await freePort();
+		}
 		assert.equal(r.status, 200, JSON.stringify(r.json));
 		let status;
 		for (let i = 0; i < 40; i += 1) {
