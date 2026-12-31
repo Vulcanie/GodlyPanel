@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-base]
   pull_request:
   # The release workflow runs the same tests, in parallel with building the packages.
   workflow_call:
