@@ -46,6 +46,16 @@ sudo apt update
 sudo apt install lib32gcc-s1 lib32stdc++6 ca-certificates
 ```
 
+## Windows-only servers (ARK: Survival Ascended)
+
+ARK has no Linux server, so the panel downloads the Windows one and runs it under Wine (tested with Debian 13's Wine 10.0). Install Wine yourself; the panel never installs system packages:
+
+```bash
+sudo apt install wine wine64 wine32:i386
+```
+
+Each install keeps its own Wine prefix in `.wine` inside the server folder. Allow about 12 to 20 GB of memory for each map.
+
 ## Firewall
 
 The panel does not change firewall rules on Linux; open the ports yourself.
@@ -59,7 +69,7 @@ The panel does not change firewall rules on Linux; open the ports yourself.
 - Servers are started directly as background processes (own process group); Stop sends SIGTERM, then SIGKILL after the grace period. They are not children of the panel: restarting the panel does not stop them.
 - No server windows and no firewall-rule button. Use the console and log views.
 - Updates are verified (signed) and applied by the panel: a new tarball is unpacked next to the old one and swapped in on restart. Your data stays.
-- Games whose server only runs on Windows are hidden from the Create list.
+- Games whose server only runs on Windows are hidden from the Create list, except those run under Wine (ARK).
 
 ## Uninstall
 
