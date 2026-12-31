@@ -24,19 +24,9 @@
 			"tokenSaved": "boolean",
 			"cloudflared": {
 				"found": "boolean",
-				"source": "string",
 				"installing": "boolean",
 				"installLog": [],
 				"installError": "null"
-			},
-			"detectedTunnel": {
-				"tunnel": "string",
-				"credentialsFile": "string",
-				"hostnames": [
-					"string"
-				],
-				"credentialsFound": "boolean",
-				"configFile": "string"
 			},
 			"listener": {
 				"running": "boolean",

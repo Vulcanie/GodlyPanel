@@ -58,9 +58,16 @@ export function normalize(value, ctx, key = "") {
 	return value;
 }
 
-/** Tailscale's details are only there on a machine that has it installed, so they are no part of the shape. */
+/** What is only there on a machine with Tailscale or a Cloudflare tunnel set up is no part of the shape. */
 function anyMachine(body) {
-	return body?.tailscale ? { ...body, tailscale: { installed: body.tailscale.installed } } : body;
+	if (!body || typeof body !== "object" || Array.isArray(body)) return body;
+	const { detectedTunnel, ...out } = body;
+	if (out.tailscale) out.tailscale = { installed: out.tailscale.installed };
+	if (out.cloudflared) {
+		const { source, ...cloudflared } = out.cloudflared;
+		out.cloudflared = cloudflared;
+	}
+	return out;
 }
 
 /**
