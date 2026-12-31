@@ -126,7 +126,19 @@ pub(crate) async fn receive(
             return Err(Fail::plain(400, "Send the file as \"file\"."));
         }
 
-        let target = prepare(&root, dir.as_deref(), is_admin, &file_name)?;
+        let target = match prepare(&root, dir.as_deref(), is_admin, &file_name) {
+            Ok(target) => target,
+            Err(refused) => {
+                // Answering while the file is still being sent closes the connection, and the sender sees a network
+                // failure instead of the reason. So the rest is read first; the request's own size limit still applies.
+                let _ = drain(&mut field).await;
+                drop(field);
+                while let Ok(Some(mut rest)) = multipart.next_field().await {
+                    let _ = drain(&mut rest).await;
+                }
+                return Err(refused);
+            }
+        };
         let mut part = Part::create(&target.dir_abs).await?;
         let size = match copy(&mut field, &mut part).await {
             Ok(size) => size,

@@ -145,6 +145,13 @@ describe("the file manager routes", () => {
 		assert.deepEqual(tempUploads(), []);
 	});
 
+	it("still answers 409 when the refused file is large enough to be on its way while the name is checked", async () => {
+		const r = await upload("upload?dir=docs", "photo.txt", "x".repeat(20 * 1024 * 1024));
+		assert.equal(r.status, 409);
+		assert.equal(r.body.code, "exists");
+		assert.deepEqual(tempUploads(), []);
+	});
+
 	it("refuses an upload with no file, with 400 bad_input", async () => {
 		const r = await api.fetch(url("upload?dir=docs"), { method: "POST", headers: { Cookie: admin } });
 		assert.equal(r.status, 400);

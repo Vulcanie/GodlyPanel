@@ -21,16 +21,7 @@
 			"addresses": [],
 			"allowCgnat": "boolean",
 			"tailscale": {
-				"installed": "boolean",
-				"state": "string",
-				"running": "boolean",
-				"ips": [
-					"string"
-				],
-				"dnsName": "string",
-				"shortName": "string",
-				"tailnet": "string",
-				"peers": "number"
+				"installed": "boolean"
 			}
 		}
 	}

@@ -24,7 +24,7 @@ function dirForms(dir) {
 }
 
 // Anything volatile in a value is replaced by a placeholder; the rest is kept exactly, so a changed field still shows up.
-const VOLATILE_KEY = /(At|Time|Ms|Sec|Seconds|Ts|Timestamp|Epoch|uptime|pid|port)$/i;
+const VOLATILE_KEY = /(At|Time|Ms|Sec|Seconds|Ts|Timestamp|Epoch|uptime|pid|port|freeBytes)$/i;
 const ISO = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?/g;
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const TOKEN = /[A-Za-z0-9_-]{32,}/g;
@@ -56,6 +56,11 @@ export function normalize(value, ctx, key = "") {
 		return out;
 	}
 	return value;
+}
+
+/** Tailscale's details are only there on a machine that has it installed, so they are no part of the shape. */
+function anyMachine(body) {
+	return body?.tailscale ? { ...body, tailscale: { installed: body.tailscale.installed } } : body;
 }
 
 /**
@@ -208,7 +213,7 @@ export async function record(panel) {
 		results.push({
 			name: step.name,
 			request,
-			response: { status: res.status, headers: pickHeaders(res.headers), body: step.mode === "shape" ? shapeOf(body) : body },
+			response: { status: res.status, headers: pickHeaders(res.headers), body: step.mode === "shape" ? shapeOf(anyMachine(body)) : body },
 		});
 	}
 	return results;
