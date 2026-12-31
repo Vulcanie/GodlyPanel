@@ -237,15 +237,21 @@ async fn poll_rcon(engine: &Engine, entry: &ServerEntry) -> Result<Reading, Stri
 /// Node's `pollGamedig`. The three gamedig families this crate answers stand in for the library: Valve's A2S (Icarus, Conan
 /// Exiles, Valheim, Enshrouded, 7 Days to Die), Palworld's REST API and Minecraft's Server List Ping. Any other protocol is an
 /// error, as gamedig would give one.
+/// The port a status query goes to: the entry's own query port, else the game port (Valheim: the one above it).
+fn query_port_of(protocol: &str, query: Option<u16>, game: Option<u16>) -> Option<u16> {
+    query.or_else(|| match protocol {
+        "valheim" => game.and_then(|port| port.checked_add(1)),
+        _ => game,
+    })
+}
+
 async fn poll_gamedig(engine: &Engine, entry: &ServerEntry) -> Result<Reading, String> {
     let protocol = entry
         .query_protocol
         .as_deref()
         .filter(|p| !p.is_empty())
         .unwrap_or(&entry.kind);
-    let port = entry
-        .query_port
-        .or(entry.port)
+    let port = query_port_of(protocol, entry.query_port, entry.port)
         .ok_or_else(|| "no query port or game port is set".to_string())?;
     let host = host_of(entry);
     let password = entry.rcon_password.clone().unwrap_or_default();
@@ -844,6 +850,15 @@ mod tests {
         let value = serde_json::to_value(&stat).unwrap();
         assert_eq!(value["cpuPercent"], 3.2);
         assert_eq!(value["ramMB"], 512);
+    }
+
+    /// Valheim answers status queries on the port above its game port (the Node app's gamedig added that itself).
+    #[test]
+    fn valheim_is_queried_one_port_above_the_game_port() {
+        assert_eq!(query_port_of("valheim", None, Some(8042)), Some(8043));
+        assert_eq!(query_port_of("valheim", Some(9000), Some(8042)), Some(9000));
+        assert_eq!(query_port_of("icarus", None, Some(8042)), Some(8042));
+        assert_eq!(query_port_of("valheim", None, None), None);
     }
 
     #[test]

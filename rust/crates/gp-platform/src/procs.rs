@@ -51,6 +51,10 @@ fn snapshot() -> Option<System> {
 }
 
 fn info_of(process: &sysinfo::Process) -> Option<ProcInfo> {
+    // A thread is part of a program, not one of its own.
+    if process.thread_kind().is_some() {
+        return None;
+    }
     // A zombie is already dead; it only waits for its parent to collect it.
     if matches!(process.status(), ProcessStatus::Zombie) {
         return None;
@@ -173,6 +177,22 @@ mod tests {
         assert!(list_processes().iter().any(|p| p.pid == me));
         assert!(find_by_name(&info.name).iter().any(|p| p.pid == me));
         assert_eq!(image_name_of(me).as_deref(), Some(info.name.as_str()));
+    }
+
+    /// Linux lists every thread beside its process; counting them multiplies a server's memory and matches.
+    #[test]
+    fn threads_are_not_listed_as_programs() {
+        let (hold, wait) = std::sync::mpsc::channel::<()>();
+        let worker = std::thread::spawn(move || wait.recv());
+        let me = process(std::process::id()).expect("own process is listed");
+        let mine: Vec<u32> = list_processes()
+            .into_iter()
+            .filter(|p| p.exe == me.exe)
+            .map(|p| p.pid)
+            .collect();
+        drop(hold);
+        let _ = worker.join();
+        assert_eq!(mine, [std::process::id()]);
     }
 
     #[test]
