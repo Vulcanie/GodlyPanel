@@ -8,6 +8,8 @@ use std::path::{Component, Path, MAIN_SEPARATOR, MAIN_SEPARATOR_STR};
 
 use gp_platform::ProcInfo;
 
+use crate::entry::ServerEntry;
+
 /// Running programs with the server's name, split by whose they are.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Found {
@@ -113,6 +115,39 @@ pub fn classify(roots: &[String], running: Vec<ProcInfo>) -> Found {
     }
 }
 
+/// Takes out of `owned` the programs started on another game port: servers sharing one install folder and program name
+/// (ARK maps) are told apart by `-Port=`. Applied to ARK, and to a server whose own launch line declares its port that way.
+pub fn keep_port(mut found: Found, entry: &ServerEntry) -> Found {
+    let Some(port) = entry.port else {
+        return found;
+    };
+    let mine = format!("-port={port}");
+    let declared = entry.launch.as_ref().is_some_and(|l| {
+        l.args
+            .iter()
+            .flat_map(|a| a.split_whitespace())
+            .chain(l.argv.iter().map(String::as_str))
+            .any(|a| a.eq_ignore_ascii_case(&mine))
+    });
+    if !declared && entry.kind != "ark" {
+        return found;
+    }
+    let elsewhere = |p: &ProcInfo| {
+        p.command_line.as_deref().is_some_and(|line| {
+            line.split_whitespace().any(|a| {
+                let a = a.trim_matches('"').to_ascii_lowercase();
+                a.strip_prefix("-port=")
+                    .and_then(|n| n.parse::<u16>().ok())
+                    .is_some_and(|n| n != port)
+            })
+        })
+    };
+    let (theirs, owned): (Vec<_>, Vec<_>) = found.owned.into_iter().partition(elsewhere);
+    found.owned = owned;
+    found.foreign.extend(theirs);
+    found
+}
+
 /// The server's own programs among `all` (one process listing shared by a whole poll cycle). `process_name` is the image name
 /// the entry records; an entry without one has nothing to look for.
 pub fn find_in(process_name: &str, roots: &[String], all: &[ProcInfo]) -> Found {
@@ -147,6 +182,24 @@ mod tests {
 
     fn sep(p: &str) -> String {
         p.replace('/', MAIN_SEPARATOR_STR)
+    }
+
+    /// Two maps run one program from one folder. Only the game port on the command line tells them apart.
+    #[test]
+    fn a_program_on_another_port_is_another_servers() {
+        let root = sep("/srv/ark");
+        let exe = sep("/srv/ark/Server.exe");
+        let mine = proc(1, &exe, Some("Server.exe Map_A -Port=8000 -log"));
+        let theirs = proc(2, &exe, Some("Server.exe Map_B -port=8012 -log"));
+        let plain = proc(3, &exe, None);
+        let entry: ServerEntry =
+            serde_json::from_str(r#"{"name":"A","type":"ark","port":8000}"#).unwrap();
+        let found = keep_port(classify(&[root], vec![mine, theirs, plain]), &entry);
+        assert_eq!(
+            found.owned.iter().map(|p| p.pid).collect::<Vec<_>>(),
+            [1, 3]
+        );
+        assert_eq!(found.foreign.iter().map(|p| p.pid).collect::<Vec<_>>(), [2]);
     }
 
     #[test]

@@ -21,7 +21,7 @@ use crate::entry::ServerEntry;
 use crate::intent::{Desired, IntentStore};
 use crate::logs;
 use crate::ops::Ops;
-use crate::ownership::{classify, Found};
+use crate::ownership::{classify, keep_port, Found};
 use crate::pids::PidRegistry;
 use crate::store::ServerStore;
 
@@ -591,7 +591,7 @@ impl Engine {
             .iter()
             .map(|r| r.to_string_lossy().into_owned())
             .collect();
-        tokio::task::spawn_blocking(move || {
+        let found = tokio::task::spawn_blocking(move || {
             // A listing that failed is "unknown", not "nothing is running": see `Found::owned_running`.
             gp_platform::try_find_by_name(name.trim()).map_or_else(
                 || Found {
@@ -605,7 +605,8 @@ impl Engine {
         .unwrap_or_else(|_| Found {
             unknown: true,
             ..Found::default()
-        })
+        });
+        keep_port(found, entry)
     }
 
     async fn terminate(pid: u32, force: bool) {

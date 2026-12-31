@@ -29,7 +29,7 @@ use tracing::{info, warn};
 use crate::control::Engine;
 use crate::entry::ServerEntry;
 use crate::now_ms;
-use crate::ownership::find_in;
+use crate::ownership::{find_in, keep_port};
 use crate::state::{roots_of, shared_snapshot, ProcessSnapshot};
 use crate::store::lock;
 
@@ -324,7 +324,7 @@ async fn poll_process(entry: &ServerEntry, snapshot: &ProcessSnapshot) -> Result
     let Some(all) = snapshot.listing().await else {
         return Ok(Reading::default());
     };
-    let found = find_in(name, &roots_of(entry), all.as_slice());
+    let found = keep_port(find_in(name, &roots_of(entry), all.as_slice()), entry);
     Ok(Reading {
         online: !found.owned.is_empty(),
         ..Reading::default()

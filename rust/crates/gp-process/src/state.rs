@@ -13,7 +13,7 @@ use tokio::sync::Mutex;
 
 use crate::control::Engine;
 use crate::entry::ServerEntry;
-use crate::ownership::{find_in, Found};
+use crate::ownership::{find_in, keep_port, Found};
 use crate::poll;
 
 /// How long one process listing answers every question asked in the meantime. Node uses 1.5 s; the poller asks for 2 s.
@@ -128,7 +128,7 @@ async fn found_for(
     snapshot: Option<&ProcessSnapshot>,
 ) -> Found {
     match (snapshot, entry.process_name.as_deref()) {
-        (Some(shared), Some(name)) => shared.find(name, &roots_of(entry)).await,
+        (Some(shared), Some(name)) => keep_port(shared.find(name, &roots_of(entry)).await, entry),
         _ => engine.find_processes(entry).await,
     }
 }
