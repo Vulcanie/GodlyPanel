@@ -23,6 +23,8 @@ description = "ARK: Survival Ascended dedicated server. All maps share one Steam
 [install]
 steam_app_id = "2430930"
 store_app_id = "2399830"
+# Linux hosts download the Windows files and run them under Wine.
+linux_depot = "windows"
 shared = true
 layout_root = ""
 
@@ -118,6 +120,29 @@ args_if = [
 
 [launch.windows]
 exe = "ArkAscendedServer.exe"
+
+# There is no Linux server: the Windows one runs under Wine (tested with Debian's wine 10.0). Needs the `wine` package.
+[launch.linux]
+exe = "wine"
+args = [
+  "{installDir}/ShooterGame/Binaries/Win64/ArkAscendedServer.exe",
+  "{mapCode}?SessionName={sessionName}{serverPw}?RCONEnabled=True?RCONPort={rconPort}?AltSaveDirectoryName={saveDir}Save?MaxPlayers=10?ClusterId={clusterId}",
+  "-RCONPort={rconPort}",
+  "-ServerAdminPassword={rconPassword}",
+  "-Port={port}",
+  "-QueryPort={queryPort}",
+  "-server",
+  "-ForceRespawnDinos",
+  "-log",
+  "-NoBattlEye",
+  "-NoSteamClient",
+  "-ClusterDirOverride={installDir}/ClusterStorage",
+  "-ForceAllowCaveFlyers",
+]
+
+[launch.linux.env]
+WINEPREFIX = "{installDir}/.wine"
+WINEDEBUG = "-all"
 
 [[backup]]
 path = "ShooterGame/Saved/Config/WindowsServer"

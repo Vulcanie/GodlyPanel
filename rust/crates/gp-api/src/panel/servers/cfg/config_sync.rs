@@ -208,15 +208,18 @@ fn slug_of(server: &Value) -> Option<String> {
 /// reads, and the config paths into its folder. Returned as the patch to store on the server.
 pub(crate) fn asa_config_sync(install_dir: &str, slug: &str) -> Value {
     let root = install_dir.trim_end_matches(['\\', '/']);
-    let dir = format!("{root}\\{CONFIG_FOLDER}\\{slug}");
+    // The install folder's own separator: a Linux host's paths start at `/`.
+    let sep = if root.starts_with('/') { "/" } else { "\\" };
+    let settings = ASA_SETTINGS.replace('\\', sep);
+    let dir = format!("{root}{sep}{CONFIG_FOLDER}{sep}{slug}");
     let mut live = Map::new();
     let mut config_paths = Map::new();
     for name in ASA_FILES {
         live.insert(
             name.to_string(),
-            json!(format!("{root}\\{ASA_SETTINGS}\\{name}")),
+            json!(format!("{root}{sep}{settings}{sep}{name}")),
         );
-        config_paths.insert(name.to_string(), json!(format!("{dir}\\{name}")));
+        config_paths.insert(name.to_string(), json!(format!("{dir}{sep}{name}")));
     }
     json!({
         "configSync": { "dir": dir, "live": live },
@@ -313,6 +316,16 @@ mod tests {
         assert_eq!(sanitise("The Island!!"), "The-Island");
         assert_eq!(sanitise("--a  b--"), "a-b");
         assert_eq!(sanitise("!!!"), "");
+    }
+
+    #[test]
+    fn asa_paths_on_a_linux_host_use_forward_slashes() {
+        let value = asa_config_sync("/srv/ark/", "Ragnarok");
+        assert_eq!(
+            value.pointer("/configSync/dir").and_then(Value::as_str),
+            Some("/srv/ark/GodlyPanelConfigs/Ragnarok")
+        );
+        assert!(!value.to_string().contains('\\'), "{value}");
     }
 
     #[test]

@@ -241,6 +241,8 @@ pub struct AppJob {
     pub mod_name: Option<String>,
     /// Ask SteamCMD to verify the files (Node always does).
     pub validate: bool,
+    /// Fetch the Windows files on another system (a Windows-only server run under Wine).
+    pub windows_files: bool,
 }
 
 impl AppJob {
@@ -253,6 +255,7 @@ impl AppJob {
             branch: None,
             mod_name: None,
             validate: true,
+            windows_files: false,
         }
     }
 }
@@ -260,6 +263,10 @@ impl AppJob {
 /// The argument list for an install or update (Node: `serverCreationService.js:353-364`, `updateService.js:181-191`).
 pub fn app_update_args(job: &AppJob) -> Vec<String> {
     let mut args = Vec::new();
+    if job.windows_files {
+        args.push("+@sSteamCmdForcePlatformType".to_string());
+        args.push("windows".to_string());
+    }
     if let Some(dir) = &job.install_dir {
         args.push("+force_install_dir".to_string());
         args.push(dir.to_string_lossy().into_owned());
@@ -870,6 +877,12 @@ mod tests {
                 "validate",
                 "+quit"
             ]
+        );
+        let mut wine = AppJob::new(JobKind::Install, 2430930, None);
+        wine.windows_files = true;
+        assert_eq!(
+            app_update_args(&wine)[..2],
+            ["+@sSteamCmdForcePlatformType", "windows"]
         );
         let update = AppJob::new(JobKind::Update, 90, None);
         assert_eq!(

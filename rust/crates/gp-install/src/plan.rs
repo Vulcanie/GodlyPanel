@@ -650,6 +650,14 @@ pub fn pack_entry(
         entry.insert("updateAppId".into(), app.clone());
     }
     entry.insert("autoUpdate".into(), Value::Bool(false));
+    if CURRENT_OS == "linux"
+        && install
+            .and_then(|i| i.get("linux_depot"))
+            .and_then(Value::as_str)
+            == Some("windows")
+    {
+        entry.insert("steamPlatform".into(), Value::String("windows".into()));
+    }
     if let Some(mode) = game
         .and_then(|g| g.get("window_mode"))
         .filter(|v| truthy(Some(v)))
@@ -696,6 +704,12 @@ pub fn process_name(pack: &Value, plan: &PackPlan) -> String {
             .unwrap_or_default()
             .to_string(),
     };
+    // Under Wine the running program is the Windows one, named by the first argument.
+    if CURRENT_OS == "linux" && plan.exe_template == "wine" {
+        if let Some(program) = plan.launch.argv.first() {
+            return program.rsplit('/').next().unwrap_or_default().to_string();
+        }
+    }
     // A Minecraft pack on Linux is started through its shell script, which hands over to Java.
     let kind = pack
         .get("game")

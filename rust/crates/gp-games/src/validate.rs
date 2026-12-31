@@ -439,6 +439,11 @@ pub fn validate_pack(pack: &Value) -> Vec<String> {
                 ck.bad.push(format!("install.{k} must be a string"));
             }
         }
+        let depot = get(install, "linux_depot");
+        if depot.is_some() && str_of(depot) != Some("windows") {
+            ck.bad
+                .push("install.linux_depot must be \"windows\"".to_string());
+        }
         let eb = get(install, "estimated_bytes");
         if eb.is_some() && !as_integer(eb).is_some_and(|n| n > 0.0) {
             ck.bad

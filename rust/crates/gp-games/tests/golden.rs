@@ -13,7 +13,7 @@ use gp_games::{
 use serde_json::{json, Map, Value};
 
 const GOLDEN: &str = include_str!("golden/render.json");
-const RUST_ONLY_LINUX: [&str; 2] = ["valheim", "minecraft-modpack"];
+const RUST_ONLY_LINUX: [&str; 3] = ["valheim", "minecraft-modpack", "ark-asa"];
 const GEN_TOKEN: &str = "GENTOKEN1234567890";
 /// The generator's NASTY: `a b "q" \ end\`.
 const NASTY: &str = "a b \"q\" \\ end\\";

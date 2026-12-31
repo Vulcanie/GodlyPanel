@@ -890,6 +890,7 @@ impl UpdateService {
         );
         job.branch = branch_of(&server);
         job.mod_name = text_of(&server, "updateMod");
+        job.windows_files = text_of(&server, "steamPlatform").as_deref() == Some("windows");
         let mut run_options = JobOptions::new(self.tuning.steam_timeout);
         run_options.run.cancel = opts.cancel.clone();
         {

@@ -277,6 +277,8 @@ pub enum InstallSource {
         app_id: u32,
         branch: Option<String>,
         mod_name: Option<String>,
+        /// The pack's Linux server is its Windows one (run under Wine).
+        linux_takes_windows: bool,
     },
     /// A file or zip from the maker's website.
     Web(WebSpec),
@@ -328,6 +330,10 @@ impl ServerSpec {
                         .and_then(|i| i.get("branch"))
                         .and_then(Value::as_str)
                         .map(str::to_string),
+                    linux_takes_windows: install
+                        .and_then(|i| i.get("linux_depot"))
+                        .and_then(Value::as_str)
+                        == Some("windows"),
                     mod_name: install
                         .and_then(|i| i.get("update_mod"))
                         .and_then(Value::as_str)
@@ -1094,6 +1100,7 @@ async fn install_phase(inner: &Arc<Inner>, job: &Job) -> Result<(), Stop> {
             app_id,
             branch,
             mod_name,
+            linux_takes_windows,
         } => {
             set_status(inner, &job.id, "installing");
             job.log.line(&format!(
@@ -1107,6 +1114,7 @@ async fn install_phase(inner: &Arc<Inner>, job: &Job) -> Result<(), Stop> {
                 branch: branch.clone(),
                 mod_name: mod_name.clone(),
                 validate: true,
+                windows_files: *linux_takes_windows && CURRENT_OS == "linux",
             };
             inner
                 .steam

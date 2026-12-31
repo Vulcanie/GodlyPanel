@@ -50,6 +50,31 @@ fn snapshot() -> Option<System> {
     Some(sys)
 }
 
+/// A program running under Wine: its Windows file name and its command line with Unix paths. `loader` is the file name of
+/// the real program (`wine64`), `cmd` its arguments, the first being the Windows path (`Z:\\...` is the Unix root).
+fn wine_program(loader: &str, cmd: &[String]) -> Option<(String, String)> {
+    if !matches!(
+        loader,
+        "wine" | "wine64" | "wine-preloader" | "wine64-preloader"
+    ) {
+        return None;
+    }
+    let first = cmd.first()?.replace('\\', "/");
+    if !first.to_ascii_lowercase().ends_with(".exe") {
+        return None;
+    }
+    let name = first.rsplit('/').next()?.to_string();
+    let path = first
+        .strip_prefix("Z:")
+        .or_else(|| first.strip_prefix("z:"))
+        .unwrap_or(&first);
+    let line = std::iter::once(path)
+        .chain(cmd.iter().skip(1).map(String::as_str))
+        .collect::<Vec<_>>()
+        .join(" ");
+    Some((name, line))
+}
+
 fn info_of(process: &sysinfo::Process) -> Option<ProcInfo> {
     // A thread is part of a program, not one of its own.
     if process.thread_kind().is_some() {
@@ -75,6 +100,15 @@ fn info_of(process: &sysinfo::Process) -> Option<ProcInfo> {
             .map(|a| a.to_string_lossy().into_owned())
             .collect();
         (!parts.is_empty()).then(|| parts.join(" "))
+    };
+    let args: Vec<String> = process
+        .cmd()
+        .iter()
+        .map(|a| a.to_string_lossy().into_owned())
+        .collect();
+    let (name, command_line) = match wine_program(&name, &args) {
+        Some((windows_name, line)) => (windows_name, Some(line)),
+        None => (name, command_line),
     };
     Some(ProcInfo {
         pid: process.pid().as_u32(),
@@ -193,6 +227,27 @@ mod tests {
         drop(hold);
         let _ = worker.join();
         assert_eq!(mine, [std::process::id()]);
+    }
+
+    /// Under Wine the program is Wine's loader; the server is named by its first argument, a `Z:` path.
+    #[test]
+    fn a_program_under_wine_is_known_by_its_windows_name() {
+        let cmd = [
+            "Z:\\srv\\a\\Win64\\Server.exe".to_string(),
+            "Map?x=1".to_string(),
+        ];
+        assert_eq!(
+            wine_program("wine64", &cmd),
+            Some((
+                "Server.exe".to_string(),
+                "/srv/a/Win64/Server.exe Map?x=1".to_string()
+            ))
+        );
+        assert_eq!(wine_program("java", &cmd), None);
+        assert_eq!(
+            wine_program("wine64", &["/usr/lib/wine/wineserver64".to_string()]),
+            None
+        );
     }
 
     #[test]

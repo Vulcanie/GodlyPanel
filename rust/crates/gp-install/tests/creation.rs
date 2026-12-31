@@ -307,6 +307,7 @@ fn steam_spec(app_id: u32) -> ServerSpec {
             app_id,
             branch: None,
             mod_name: None,
+            linux_takes_windows: false,
         },
         pack: None,
         entry,
@@ -1032,6 +1033,7 @@ async fn shared_install_reuses_the_sibling_folder_and_is_never_removed() {
         app_id: 2430930,
         branch: None,
         mod_name: None,
+        linux_takes_windows: false,
     };
     let id = h
         .manager
