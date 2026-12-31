@@ -14,7 +14,10 @@ use serde_json::{json, Value};
 use tokio::fs;
 
 use super::managed::{self, file_error_response, write_managed};
-use super::{admin_and_server, history_file, history_files, is_running, roots_of, CfgHost};
+use super::{
+    admin_and_server, history_file, history_files, is_running, launch_from_script, roots_of,
+    store_launch, CfgHost,
+};
 use crate::panel::PanelHost;
 use crate::routes::{error_response, json_response, Caller};
 
@@ -341,9 +344,16 @@ pub(super) async fn restore(
             Some("server_running"),
         );
     }
+    let launch = match launch_from_script(&server, &file, content.trim_start_matches('\u{feff}')) {
+        Ok(launch) => launch,
+        Err(refused) => return *refused,
+    };
     let roots = roots_of(&host.panel).await;
     match write_managed(&host.panel, &file, &content, RESTORED_SOURCE, &roots).await {
-        Ok(()) => json_response(200, &json!({ "success": true })),
+        Ok(()) => match store_launch(&host.panel, &server, launch).await {
+            Ok(()) => json_response(200, &json!({ "success": true })),
+            Err(failed) => *failed,
+        },
         Err(err) => file_error_response(err, &format!("the {key} file")),
     }
 }

@@ -148,6 +148,56 @@ fn launch_options_file(host: &CfgHost, server: &Value) -> Option<String> {
     str_field(server, "startScriptPath").map(str::to_string)
 }
 
+/// A pack server starts from the launch stored in its record, not from its script, so saving the script has to carry the
+/// arguments across. `Ok(None)` when `target` is not such a script; an error when no line in it starts the program.
+pub(crate) fn launch_from_script(
+    server: &Value,
+    target: &str,
+    text: &str,
+) -> Result<Option<Value>, Box<Response>> {
+    let Some(launch) = server.get("launch").filter(|l| l["fromPack"] == true) else {
+        return Ok(None);
+    };
+    if str_field(server, "startScriptPath") != Some(target) {
+        return Ok(None);
+    }
+    let exe = launch["exe"].as_str().unwrap_or_default();
+    let Some(args) = gp_games::script_args(text, exe) else {
+        let name = exe.rsplit(['/', '\\']).next().unwrap_or(exe);
+        return Err(Box::new(error_response(
+            400,
+            &format!("The panel couldn't find the line that starts {name}, so nothing was saved. Keep that line and change only what follows the program's name."),
+            None,
+        )));
+    };
+    let mut next = launch.clone();
+    next["args"] = json!(args);
+    Ok(Some(next))
+}
+
+/// Stores the launch [`launch_from_script`] made, once the script is on disk.
+pub(crate) async fn store_launch(
+    host: &PanelHost,
+    server: &Value,
+    launch: Option<Value>,
+) -> Result<(), Box<Response>> {
+    let Some(launch) = launch else {
+        return Ok(());
+    };
+    host.content
+        .servers
+        .update(&name_of(server), json!({ "launch": launch }))
+        .await
+        .map(|_| ())
+        .map_err(|err| {
+            Box::new(error_response(
+                500,
+                &format!("The script was saved, but the server's start settings weren't: {err}"),
+                None,
+            ))
+        })
+}
+
 /// The record's `configPaths` object, when it has one (a JavaScript truthy object).
 fn config_map(server: &Value) -> Option<&serde_json::Map<String, Value>> {
     server.get("configPaths").and_then(Value::as_object)
@@ -256,6 +306,10 @@ async fn config_post(
         Some(Value::String(text)) => text.clone(),
         Some(other) => other.to_string(),
     };
+    let launch = match launch_from_script(&server, &target, content.trim_start_matches(BOM)) {
+        Ok(launch) => launch,
+        Err(refused) => return *refused,
+    };
     let roots = roots_of(&host.panel).await;
     let had_mark = matches!(read_managed(&target, &roots), Ok(text) if text.starts_with(BOM));
     let text = if had_mark && !content.starts_with(BOM) {
@@ -264,10 +318,13 @@ async fn config_post(
         content.to_string()
     };
     match write_managed(&host.panel, &target, &text, "settings editor", &roots).await {
-        Ok(()) => json_response(
-            200,
-            &json!({ "success": true, "message": format!("{label} saved successfully!") }),
-        ),
+        Ok(()) => match store_launch(&host.panel, &server, launch).await {
+            Ok(()) => json_response(
+                200,
+                &json!({ "success": true, "message": format!("{label} saved successfully!") }),
+            ),
+            Err(failed) => *failed,
+        },
         Err(err) => file_error_response(err, &format!("the config for {}", name_of(&server))),
     }
 }

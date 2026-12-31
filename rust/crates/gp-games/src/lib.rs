@@ -21,6 +21,7 @@ pub use js::{Params, Val, Values};
 pub use launch::{Launch, LaunchFile};
 pub use load::{load_all_packs, LoadError, Pack};
 pub use pack::{parse_pack, PackError};
+mod script;
 pub use profile::{Broadcast, PlayersParse, Profile, ProfileError, Profiles, RconDialect};
 pub use render::{
     build_config_files, build_entry_fields, build_install_steps, build_launch, build_stop,
@@ -28,4 +29,5 @@ pub use render::{
     EntryFields, OsRandom, PackConfigFile, PackInstallStep, PackLaunch, PackStop, RandomSource,
     RenderError,
 };
+pub use script::{script_args, start_script};
 pub use validate::{validate_pack, BUILTINS, SCHEMA_VERSION, WEB_RESOLVERS};

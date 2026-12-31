@@ -1537,6 +1537,7 @@ async fn configure_phase(
             let plan =
                 plan::plan_pack(pack, &job.params, &install_root, CURRENT_OS).map_err(failed)?;
             write_config_files(pack, &plan, &layout, dir, job)?;
+            write_start_script(pack, &plan, &layout, &install_root, dir, job)?;
             warnings.extend(plan.warnings.iter().cloned());
             let entry = plan::pack_entry(
                 pack,
@@ -1591,6 +1592,48 @@ fn write_config_files(
         job.log
             .line(&format!("Writing config file: {}", target.display()));
     }
+    Ok(())
+}
+
+/// The script the entry names: the launch written out, for the Launch options page and for starting by hand.
+fn write_start_script(
+    pack: &Value,
+    plan: &PackPlan,
+    layout: &str,
+    install_root: &Path,
+    dir: &Path,
+    job: &Job,
+) -> Result<(), Stop> {
+    let Some(name) = pack
+        .get("entry")
+        .and_then(|e| e.get("start_script"))
+        .and_then(Value::as_str)
+    else {
+        return Ok(());
+    };
+    let rel = if layout.is_empty() {
+        name.to_string()
+    } else {
+        format!("{layout}/{name}")
+    };
+    let cwd = Path::new(&plan.launch.cwd)
+        .strip_prefix(install_root)
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let text = gp_games::start_script(
+        &job.name,
+        &plan.exe_template,
+        &cwd,
+        &plan.launch.env,
+        &plan.launch.argv,
+    );
+    let target = SafePath::resolve(dir, &rel).map_err(failed)?.into_abs();
+    if let Some(parent) = target.parent() {
+        fs::create_dir_all(parent).map_err(failed)?;
+    }
+    fs::write(&target, text).map_err(failed)?;
+    job.log
+        .line(&format!("Writing start script: {}", target.display()));
     Ok(())
 }
 

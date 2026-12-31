@@ -5,11 +5,18 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Router;
+use gp_api::content::ContentHost;
+use gp_api::host::ProcessHost;
+use gp_api::integrations::IntegrationsHost;
 use gp_api::lan_only::LanPolicy;
+use gp_api::ops_routes::OpsHost;
+use gp_api::panel::PanelHost;
 use gp_api::router::{build_app, AppConfig};
 use gp_api::state::AppState;
 use gp_auth::users::NewUser;
 use gp_core::paths::DataDirs;
+use gp_games::Profiles;
+use gp_install::servers_store::ServerStore;
 use serde_json::{json, Value};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -415,4 +422,102 @@ async fn admin_routes_need_sign_in_and_unknown_api_paths_are_not_found() {
             "{path}"
         );
     }
+}
+
+/// The harness with the panel's own routes, over a stored server list.
+async fn panel_harness(servers: Value) -> Harness {
+    let dir = tempfile::tempdir().unwrap();
+    let dirs = DataDirs::new(dir.path().join("data"), dir.path().join("secrets"), None);
+    let state = Arc::new(AppState::open(dirs.clone()).unwrap());
+    let hash = gp_auth::password::hash("correct horse battery").unwrap();
+    let ann = NewUser {
+        username: "ann".into(),
+        password_hash: hash,
+        role: "admin".into(),
+        servers: Value::Null,
+    };
+    state.users_write().create(ann, |_| true).unwrap();
+    let store = dirs.data_dir.join("servers.json");
+    std::fs::write(
+        &store,
+        json!({"schemaVersion": 1, "servers": servers}).to_string(),
+    )
+    .unwrap();
+    let games = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("..")
+        .join("games");
+    let profiles = Arc::new(Profiles::load(&games.join("runtime").join("profiles.toml")).unwrap());
+    let servers = ServerStore::open(store).await.unwrap();
+    let process = ProcessHost::new(state.clone(), profiles);
+    let content = ContentHost::new(state.clone(), dirs, servers, process.feed.clone());
+    let ops = OpsHost::open(content.clone(), process.clone(), &games)
+        .await
+        .unwrap();
+    let integrations = IntegrationsHost::open(ops.clone()).unwrap();
+    let panel = PanelHost::new(state.clone(), content, process, ops, integrations);
+    let addr = serve(build_app(
+        AppConfig::with_policy(LanPolicy::default(), Vec::new(), None)
+            .with_state(state.clone())
+            .with_panel(panel),
+    ))
+    .await;
+    Harness {
+        _dir: dir,
+        state,
+        addr,
+    }
+}
+
+#[tokio::test]
+async fn saved_launch_options_change_how_a_pack_server_starts() {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().join("srv");
+    std::fs::create_dir_all(&folder).unwrap();
+    let script = folder.join("Start_Valheim.bat");
+    let line = |args: &str| {
+        format!("@echo off\r\ncd /d \"%~dp0\"\r\nstart /MIN \"V\" valheim_server.exe {args}\r\n")
+    };
+    std::fs::write(&script, line("-port 2456")).unwrap();
+    let entry = json!({
+        "name": "V", "type": "valheim", "installDir": folder, "startScriptPath": script,
+        "launch": {"exe": folder.join("valheim_server.exe"), "args": "-port 2456", "cwd": folder, "fromPack": true},
+    });
+    let h = panel_harness(json!([entry])).await;
+    let cookie = sign_in(&h).await;
+    let store = h.state.dirs.data_dir.join("servers.json");
+    let save = |content: String| json!({"fileName": "Launch options", "content": content});
+    let stored_args = || {
+        let doc: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();
+        doc["servers"][0]["launch"]["args"].clone()
+    };
+
+    let edited = line("-port 2500 -name \"My World\" -motd \"50%% off\"");
+    let r = send(
+        h.addr,
+        "POST",
+        "/api/config/V",
+        Some(&cookie),
+        Some(&save(edited)),
+    )
+    .await;
+    assert_eq!(r.status, 200, "{}", r.body);
+    assert_eq!(
+        stored_args(),
+        json!("-port 2500 -name \"My World\" -motd \"50% off\"")
+    );
+
+    let before = std::fs::read_to_string(&script).unwrap();
+    let broken = "@echo off\r\necho nothing to start\r\n".to_string();
+    let r = send(
+        h.addr,
+        "POST",
+        "/api/config/V",
+        Some(&cookie),
+        Some(&save(broken)),
+    )
+    .await;
+    assert_eq!(r.status, 400, "{}", r.body);
+    assert_eq!(std::fs::read_to_string(&script).unwrap(), before);
 }

@@ -1385,3 +1385,29 @@ fn a_job_id_comes_from_the_panel_only() {
         .unwrap();
     h.join().unwrap();
 }
+
+#[tokio::test]
+async fn a_pack_server_gets_the_start_script_its_entry_names() {
+    let h = plain_harness(SteamMode::Succeed).await;
+    let mut spec = steam_spec(896660);
+    spec.pack = Some(json!({
+        "game": {"id": "valheim", "name": "Valheim", "type": "valheim", "method": "process"},
+        "launch": {"exe": "server.exe", "cwd": "bin", "args": ["-port", "{port}", "-motd", "50% off"]},
+        "entry": {"start_script": "Start_Server.bat"},
+        "port": [{"key": "port", "label": "Game port", "default": 2456}],
+    }));
+    let id = h
+        .manager
+        .create(spec, request("Alpha", ports(2456, 2458), steam_consent()))
+        .await
+        .unwrap();
+    let snap = wait_done(&h.manager, &id).await;
+    assert_eq!(snap.status, "done", "{:?}", snap.error);
+
+    let entry = read_json(&h.store_file())["servers"][0].clone();
+    let script = fs::read_to_string(entry["startScriptPath"].as_str().unwrap()).unwrap();
+    assert_eq!(
+        script,
+        "@echo off\r\ncd /d \"%~dp0bin\"\r\nstart /MIN \"Alpha\" server.exe -port 2456 -motd \"50%% off\"\r\n"
+    );
+}

@@ -36,6 +36,7 @@
 				"estimated_bytes": { "type": "integer", "minimum": 1 },
 				"branch": { "type": "string" },
 				"update_mod": { "type": "string" },
+				"linux_depot": { "const": "windows" },
 				"web": { "$ref": "#/definitions/installWeb" }
 			}
 		},
@@ -224,7 +225,9 @@
 			"additionalProperties": false,
 			"properties": {
 				"exe": { "$ref": "#/definitions/relPath" },
-				"args": { "$ref": "#/definitions/stringList" }
+				"args": { "$ref": "#/definitions/stringList" },
+				"args_if": { "type": "array", "items": { "$ref": "#/definitions/argsIf" } },
+				"env": { "type": "object", "additionalProperties": { "type": "string" } }
 			}
 		},
 		"entry": {
