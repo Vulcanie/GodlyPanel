@@ -682,7 +682,7 @@ pub fn pack_entry(
 }
 
 /// `processNameOf`: the game's `process_name`, else the exe's file name; on Linux without the `.exe`.
-fn process_name(pack: &Value, plan: &PackPlan) -> String {
+pub fn process_name(pack: &Value, plan: &PackPlan) -> String {
     let name = match pack
         .get("game")
         .and_then(|g| g.get("process_name"))
@@ -698,6 +698,14 @@ fn process_name(pack: &Value, plan: &PackPlan) -> String {
     };
     if CURRENT_OS == "linux" && name.len() >= 4 && name.to_ascii_lowercase().ends_with("exe") {
         if let Some(stem) = name.get(..name.len() - 4) {
+            // A native build keeps an extension of its own (`valheim_server.x86_64`): the running program has that name.
+            let program = plan.exe_template.rsplit('/').next().unwrap_or_default();
+            if program
+                .strip_prefix(stem)
+                .is_some_and(|rest| rest.starts_with('.'))
+            {
+                return program.to_string();
+            }
             return stem.to_string();
         }
     }
