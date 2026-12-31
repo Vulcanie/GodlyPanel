@@ -56,5 +56,8 @@ fn valheim_runs_the_native_server() {
 fn a_modpack_runs_its_own_run_script() {
     let launch = linux_launch("minecraft-modpack");
     assert_eq!(launch.exe, "sh");
-    assert_eq!(launch.args, ["/srv/s/run.sh", "--nogui"]);
+    assert_eq!(
+        launch.args,
+        ["/srv/s/run.sh", "--nogui", "--universe", "/srv/s/"]
+    );
 }

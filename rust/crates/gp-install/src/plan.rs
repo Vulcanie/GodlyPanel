@@ -696,6 +696,14 @@ pub fn process_name(pack: &Value, plan: &PackPlan) -> String {
             .unwrap_or_default()
             .to_string(),
     };
+    // A Minecraft pack on Linux is started through its shell script, which hands over to Java.
+    let kind = pack
+        .get("game")
+        .and_then(|g| g.get("type"))
+        .and_then(Value::as_str);
+    if CURRENT_OS == "linux" && name == "sh" && kind == Some("minecraft") {
+        return "java".to_string();
+    }
     if CURRENT_OS == "linux" && name.len() >= 4 && name.to_ascii_lowercase().ends_with("exe") {
         if let Some(stem) = name.get(..name.len() - 4) {
             // A native build keeps an extension of its own (`valheim_server.x86_64`): the running program has that name.
