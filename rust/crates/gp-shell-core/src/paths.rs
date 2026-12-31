@@ -222,11 +222,20 @@ pub fn resolve_secrets_dir(env: &Env, data: &DataDir) -> Option<PathBuf> {
     }
 }
 
-/// The folder with the bundled resources. `GHP_RESOURCE_ROOT` wins; else `resources` beside the executable.
+/// The folder with the bundled resources. `GHP_RESOURCE_ROOT` wins; else `resources` beside the executable; else, for an
+/// installed payload (`bin/` next to `app/`), the folder above the executable's.
 pub fn resolve_resource_root(env: &Env) -> PathBuf {
-    env.var("GHP_RESOURCE_ROOT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| env.exe_dir().join("resources"))
+    if let Some(root) = env.var("GHP_RESOURCE_ROOT") {
+        return PathBuf::from(root);
+    }
+    let exe_dir = env.exe_dir();
+    let beside = exe_dir.join("resources");
+    match exe_dir.parent() {
+        Some(payload) if !beside.is_dir() && payload.join("app").join("games").is_dir() => {
+            payload.to_path_buf()
+        }
+        _ => beside,
+    }
 }
 
 /// True when the folder exists (or can be made) and a probe file can be written in it.
@@ -245,6 +254,20 @@ fn is_writable(dir: &Path) -> bool {
 #[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resource_root_of_an_installed_payload_is_the_folder_above_bin() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(root.path().join("app/games")).unwrap();
+        std::fs::create_dir_all(root.path().join("bin")).unwrap();
+        let env = env(
+            Platform::Linux,
+            &root.path().join("bin/godlystack"),
+            &[],
+            &[],
+        );
+        assert_eq!(resolve_resource_root(&env), root.path());
+    }
 
     fn env(platform: Platform, exe: &Path, args: &[&str], vars: &[(&str, &str)]) -> Env {
         Env {

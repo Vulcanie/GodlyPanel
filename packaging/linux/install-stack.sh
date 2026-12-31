@@ -3,7 +3,7 @@
 # it,. Run as root from the unpacked folder. Use --user for a per-user install with no root.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-src=$(cd "$here/.." && pwd)
+src=$(cd "$here/../.." && pwd)
 [ -x "$src/bin/godlystack" ] || { echo "Run this from the unpacked GodlyPanel folder (bin/godlystack is missing)." >&2; exit 1; }
 
 if [ "${1:-}" = "--user" ]; then

@@ -86,6 +86,16 @@ fn path_text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
+/// godlyd reads `games/` from its working directory. An installed payload keeps it in `app/`.
+fn godlyd_cwd(cfg: &StackConfig) -> PathBuf {
+    let payload = cfg.resource_root.join("app");
+    if payload.join("games").is_dir() {
+        payload
+    } else {
+        cfg.app_dir.clone()
+    }
+}
+
 fn godlyd_spec(cfg: &StackConfig) -> Spec {
     let mut env = vec![
         kv("GHP_DATA_DIR", path_text(&cfg.data_dir)),
@@ -106,7 +116,7 @@ fn godlyd_spec(cfg: &StackConfig) -> Spec {
         program: cfg.godlyd.clone(),
         args: Vec::new(),
         env,
-        cwd: Some(cfg.app_dir.clone()),
+        cwd: Some(godlyd_cwd(cfg)),
         log_name: GODLYD_LOG.to_string(),
         // godlyd has no ready message yet: it counts as ready once it is running.
         announces_ready: false,
@@ -137,6 +147,20 @@ mod tests {
             .iter()
             .find(|(k, _)| k == key)
             .map(|(_, v)| v.as_str())
+    }
+
+    #[test]
+    fn godlyd_starts_in_the_payload_app_folder_when_there_is_one() {
+        let root = tempfile::tempdir().unwrap();
+        let mut c = cfg(root.path(), 8765);
+        assert_eq!(build_specs(&c).unwrap()[0].cwd, Some(c.app_dir.clone()));
+        c.resource_root = root.path().to_path_buf();
+        fs::create_dir_all(root.path().join("app/games")).unwrap();
+        c.app_dir = root.path().join("bin");
+        assert_eq!(
+            build_specs(&c).unwrap()[0].cwd,
+            Some(root.path().join("app"))
+        );
     }
 
     #[test]
