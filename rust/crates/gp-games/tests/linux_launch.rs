@@ -58,6 +58,6 @@ fn a_modpack_runs_its_own_run_script() {
     assert_eq!(launch.exe, "sh");
     assert_eq!(
         launch.args,
-        ["/srv/s/run.sh", "--nogui", "--universe", "/srv/s/"]
+        ["/srv/s/run.sh", "--nogui", "--universe", "/srv/s/."]
     );
 }

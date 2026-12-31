@@ -78,8 +78,9 @@ args = [
 # NeoForge, Forge and ServerPackCreator packs ship run.sh; memory is set in user_jvm_args.txt.
 [launch.linux]
 exe = "sh"
-# --universe names the default world folder; it puts the server's folder on the command line so the panel can tell it is running.
-args = ["{installDir}/run.sh", "--nogui", "--universe", "{installDir}/"]
+# --universe names the default world folder; it puts the server's folder on the command line so the panel can tell it is
+# running. Minecraft refuses the folder written plainly, hence the trailing "/.".
+args = ["{installDir}/run.sh", "--nogui", "--universe", "{installDir}/."]
 
 [[config_file]]
 kind = "lines"

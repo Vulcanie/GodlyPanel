@@ -65,6 +65,6 @@ fn a_modpack_can_be_recognised_while_it_runs() {
     }
     let plan =
         gp_install::plan::plan_pack(&pack.value, &raw, Path::new("/srv/s"), "linux").unwrap();
-    assert_eq!(plan.launch.args, "/srv/s/run.sh --nogui --universe /srv/s/");
+    assert_eq!(plan.launch.args, "/srv/s/run.sh --nogui --universe /srv/s/.");
     assert_eq!(gp_install::plan::process_name(&pack.value, &plan), "java");
 }
