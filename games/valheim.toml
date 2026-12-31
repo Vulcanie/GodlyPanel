@@ -77,7 +77,7 @@ exe = "valheim_server.exe"
 
 # The native server Steam installs on Linux.
 [launch.linux]
-exe = "valheim_server.x86_64"
+exe = "./valheim_server.x86_64"
 args = [
   "-nographics",
   "-batchmode",

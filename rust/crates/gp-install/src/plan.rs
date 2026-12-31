@@ -190,7 +190,10 @@ fn on_path(name: &str, os: &str) -> Option<String> {
 /// `underRoot`/`path.join(root, ...rel.split("/"))`: `rel` (forward slashes) under `base`.
 pub fn join_rel(base: &Path, rel: &str) -> PathBuf {
     let mut out = base.to_path_buf();
-    for part in rel.split(['/', '\\']).filter(|s| !s.is_empty()) {
+    for part in rel
+        .split(['/', '\\'])
+        .filter(|s| !s.is_empty() && *s != ".")
+    {
         out.push(part);
     }
     out

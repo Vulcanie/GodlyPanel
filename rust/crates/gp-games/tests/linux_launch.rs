@@ -35,7 +35,7 @@ fn linux_launch(id: &str) -> gp_games::PackLaunch {
 #[test]
 fn valheim_runs_the_native_server() {
     let launch = linux_launch("valheim");
-    assert_eq!(launch.exe, "valheim_server.x86_64");
+    assert_eq!(launch.exe, "./valheim_server.x86_64");
     assert!(
         launch.args.contains(&"/srv/s/saves".to_string()),
         "{:?}",
