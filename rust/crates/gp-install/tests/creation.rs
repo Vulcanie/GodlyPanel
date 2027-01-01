@@ -1386,28 +1386,64 @@ fn a_job_id_comes_from_the_panel_only() {
     h.join().unwrap();
 }
 
-#[tokio::test]
-async fn a_pack_server_gets_the_start_script_its_entry_names() {
-    let h = plain_harness(SteamMode::Succeed).await;
+fn script_spec(shared: bool, sibling: Option<PathBuf>) -> ServerSpec {
     let mut spec = steam_spec(896660);
+    spec.shared = shared;
+    spec.sibling_dir = sibling;
     spec.pack = Some(json!({
         "game": {"id": "valheim", "name": "Valheim", "type": "valheim", "method": "process"},
         "launch": {"exe": "server.exe", "cwd": "bin", "args": ["-port", "{port}", "-motd", "50% off"]},
         "entry": {"start_script": "Start_Server.bat"},
         "port": [{"key": "port", "label": "Game port", "default": 2456}],
     }));
-    let id = h
-        .manager
-        .create(spec, request("Alpha", ports(2456, 2458), steam_consent()))
-        .await
-        .unwrap();
-    let snap = wait_done(&h.manager, &id).await;
-    assert_eq!(snap.status, "done", "{:?}", snap.error);
+    spec
+}
 
-    let entry = read_json(&h.store_file())["servers"][0].clone();
-    let script = fs::read_to_string(entry["startScriptPath"].as_str().unwrap()).unwrap();
+/// The script is the panel's own file: not the name the pack gives, which a game may ship under, and one per server,
+/// because servers that share an install share its folder.
+#[tokio::test]
+async fn a_pack_server_gets_a_start_script_of_its_own() {
+    let h = plain_harness(SteamMode::Succeed).await;
+    let mut sibling = None;
+    for (name, port) in [("Alpha", 2456), ("Beta", 2466), ("beta!", 2476)] {
+        let id = h
+            .manager
+            .create(
+                script_spec(true, sibling.clone()),
+                request(name, ports(port, port + 2), steam_consent()),
+            )
+            .await
+            .unwrap();
+        let snap = wait_done(&h.manager, &id).await;
+        assert_eq!(snap.status, "done", "{:?}", snap.error);
+        let servers = read_json(&h.store_file())["servers"].clone();
+        let first = servers[0]["installDir"].as_str().unwrap();
+        sibling = Some(PathBuf::from(first.trim_end_matches(['/', '\\'])));
+    }
+
+    let servers = read_json(&h.store_file())["servers"].clone();
+    let scripts: Vec<PathBuf> = (0..3)
+        .map(|i| PathBuf::from(servers[i]["startScriptPath"].as_str().unwrap()))
+        .collect();
+    let names: Vec<_> = scripts.iter().map(|p| p.file_name().unwrap()).collect();
     assert_eq!(
-        script,
-        "@echo off\r\ncd /d \"%~dp0bin\"\r\nstart /MIN \"Alpha\" server.exe -port 2456 -motd \"50%% off\"\r\n"
+        names,
+        [
+            "GodlyPanel_alpha.bat",
+            "GodlyPanel_beta.bat",
+            "GodlyPanel_beta_2.bat"
+        ]
     );
+    for (script, (name, port)) in
+        scripts
+            .iter()
+            .zip([("Alpha", 2456), ("Beta", 2466), ("beta!", 2476)])
+    {
+        let title = name.replace('!', "");
+        assert_eq!(
+            fs::read_to_string(script).unwrap(),
+            format!("@echo off\r\ncd /d \"%~dp0bin\"\r\nstart /MIN \"{title}\" server.exe -port {port} -motd \"50%% off\"\r\n")
+        );
+    }
+    assert!(!scripts[0].with_file_name("Start_Server.bat").exists());
 }

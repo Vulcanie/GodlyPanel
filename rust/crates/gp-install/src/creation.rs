@@ -1537,9 +1537,9 @@ async fn configure_phase(
             let plan =
                 plan::plan_pack(pack, &job.params, &install_root, CURRENT_OS).map_err(failed)?;
             write_config_files(pack, &plan, &layout, dir, job)?;
-            write_start_script(pack, &plan, &layout, &install_root, dir, job)?;
+            let script = write_start_script(pack, &plan, &layout, &install_root, dir, job)?;
             warnings.extend(plan.warnings.iter().cloned());
-            let entry = plan::pack_entry(
+            let mut entry = plan::pack_entry(
                 pack,
                 &plan,
                 &job.params,
@@ -1548,6 +1548,12 @@ async fn configure_phase(
                 &steam_exe.to_string_lossy(),
             )
             .map_err(failed)?;
+            if let Some(script) = script {
+                entry.insert(
+                    "startScriptPath".into(),
+                    Value::String(script.to_string_lossy().into_owned()),
+                );
+            }
             run_pack_steps(
                 inner,
                 job,
@@ -1595,7 +1601,9 @@ fn write_config_files(
     Ok(())
 }
 
-/// The script the entry names: the launch written out, for the Launch options page and for starting by hand.
+/// The server's start script: the launch written out, for the Launch options page and for starting by hand. Written
+/// when the pack's entry has one, under a name of the panel's own: the pack's name may be a file the game ships
+/// (`startdedicated.bat`), and servers that share an install would otherwise share one script.
 fn write_start_script(
     pack: &Value,
     plan: &PackPlan,
@@ -1603,18 +1611,36 @@ fn write_start_script(
     install_root: &Path,
     dir: &Path,
     job: &Job,
-) -> Result<(), Stop> {
-    let Some(name) = pack
+) -> Result<Option<PathBuf>, Stop> {
+    if pack
         .get("entry")
         .and_then(|e| e.get("start_script"))
-        .and_then(Value::as_str)
-    else {
-        return Ok(());
+        .is_none()
+    {
+        return Ok(None);
+    }
+    let slug = match slugify(&job.name) {
+        slug if slug.is_empty() => "server".to_string(),
+        slug => slug,
     };
-    let rel = if layout.is_empty() {
-        name.to_string()
-    } else {
-        format!("{layout}/{name}")
+    // Two names can give one slug, so the first free number is taken.
+    let mut number = 1;
+    let target = loop {
+        let file = if number == 1 {
+            format!("GodlyPanel_{slug}.bat")
+        } else {
+            format!("GodlyPanel_{slug}_{number}.bat")
+        };
+        let rel = if layout.is_empty() {
+            file
+        } else {
+            format!("{layout}/{file}")
+        };
+        let target = SafePath::resolve(dir, &rel).map_err(failed)?.into_abs();
+        if !target.exists() {
+            break target;
+        }
+        number += 1;
     };
     let cwd = Path::new(&plan.launch.cwd)
         .strip_prefix(install_root)
@@ -1627,14 +1653,13 @@ fn write_start_script(
         &plan.launch.env,
         &plan.launch.argv,
     );
-    let target = SafePath::resolve(dir, &rel).map_err(failed)?.into_abs();
     if let Some(parent) = target.parent() {
         fs::create_dir_all(parent).map_err(failed)?;
     }
     fs::write(&target, text).map_err(failed)?;
     job.log
         .line(&format!("Writing start script: {}", target.display()));
-    Ok(())
+    Ok(Some(target))
 }
 
 /// The pack's install steps and launch. A pack that cannot run its steps (or waits for a generated secret) keeps its
