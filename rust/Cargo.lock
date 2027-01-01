@@ -668,7 +668,7 @@ dependencies = [
 
 [[package]]
 name = "godlyctl"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "gp-auth",
  "gp-core",
@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "godlyd"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "axum",
  "gp-api",
@@ -692,7 +692,7 @@ dependencies = [
 
 [[package]]
 name = "gp-api"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -738,7 +738,7 @@ dependencies = [
 
 [[package]]
 name = "gp-archive"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "flate2",
  "proptest",
@@ -750,7 +750,7 @@ dependencies = [
 
 [[package]]
 name = "gp-auth"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "base64 0.22.1",
  "bcrypt",
@@ -767,7 +767,7 @@ dependencies = [
 
 [[package]]
 name = "gp-backup"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "axum",
  "chrono",
@@ -795,7 +795,7 @@ dependencies = [
 
 [[package]]
 name = "gp-bundle"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "getrandom 0.2.17",
  "gp-archive",
@@ -806,7 +806,7 @@ dependencies = [
 
 [[package]]
 name = "gp-core"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "serde",
  "serde_json",
@@ -815,7 +815,7 @@ dependencies = [
 
 [[package]]
 name = "gp-fs"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "proptest",
  "tempfile",
@@ -823,7 +823,7 @@ dependencies = [
 
 [[package]]
 name = "gp-games"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "getrandom 0.3.4",
  "regex",
@@ -835,7 +835,7 @@ dependencies = [
 
 [[package]]
 name = "gp-install"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "axum",
  "chrono",
@@ -859,7 +859,7 @@ dependencies = [
 
 [[package]]
 name = "gp-integrations"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "axum",
  "chrono",
@@ -877,7 +877,7 @@ dependencies = [
 
 [[package]]
 name = "gp-mods"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "axum",
  "futures-util",
@@ -895,7 +895,7 @@ dependencies = [
 
 [[package]]
 name = "gp-net"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "axum",
  "futures-util",
@@ -911,7 +911,7 @@ dependencies = [
 
 [[package]]
 name = "gp-ops"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "chrono",
  "gp-store",
@@ -926,7 +926,7 @@ dependencies = [
 
 [[package]]
 name = "gp-platform"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "sysinfo",
  "tempfile",
@@ -934,7 +934,7 @@ dependencies = [
 
 [[package]]
 name = "gp-process"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "gp-core",
  "gp-games",
@@ -951,7 +951,7 @@ dependencies = [
 
 [[package]]
 name = "gp-protocols"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "base64 0.22.1",
  "http-body-util",
@@ -964,7 +964,7 @@ dependencies = [
 
 [[package]]
 name = "gp-sched"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -979,7 +979,7 @@ dependencies = [
 
 [[package]]
 name = "gp-shell-core"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "serde",
  "serde_json",
@@ -990,7 +990,7 @@ dependencies = [
 
 [[package]]
 name = "gp-store"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "gp-core",
  "serde",
@@ -1000,7 +1000,7 @@ dependencies = [
 
 [[package]]
 name = "gp-update"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "base64 0.22.1",
  "chrono",
