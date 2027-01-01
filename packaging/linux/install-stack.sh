@@ -21,6 +21,8 @@ fi
 dest=/opt/godlypanel
 id -u godlypanel >/dev/null 2>&1 || useradd --system --create-home --home-dir /var/lib/godlypanel --shell /usr/sbin/nologin godlypanel
 mkdir -p "$dest" /var/lib/godlypanel /etc/godlypanel
+# A running program can't be written over. Stopping the panel leaves game servers running (KillMode=process).
+if systemctl is-active --quiet godlypanel; then systemctl stop godlypanel; fi
 cp -a "$src/." "$dest/"
 chown -R root:root "$dest"
 chown -R godlypanel:godlypanel /var/lib/godlypanel /etc/godlypanel
