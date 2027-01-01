@@ -49,8 +49,10 @@ jobs:
           $tmp = "dist/zip-work"; Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
           New-Item -ItemType Directory $tmp | Out-Null
           Copy-Item rust/shell/target/release/GodlyPanel.exe $tmp
-          Copy-Item dist/stage $tmp/resources -Recurse
+          # Laid out like the installer (tauri.conf.json): the staged files sit beside GodlyPanel.exe.
+          Copy-Item dist/stage/* $tmp -Recurse
           # The 0.x updater takes a package only with this file in it (tests/unit/releaseZip.test.js). Nothing reads it.
+          New-Item -ItemType Directory -Force "$tmp/resources" | Out-Null
           Set-Content "$tmp/resources/app.asar" "Stand-in for the Electron archive of 0.x; this app has none."
           New-Item -ItemType Directory "$tmp/data" | Out-Null; Copy-Item data/portable.txt "$tmp/data/"
           Compress-Archive -Path "$tmp/*" -DestinationPath "$out/GodlyPanel-$v-win.zip"
@@ -136,6 +138,30 @@ jobs:
             test -x /gp/godlypanel/bin/godlystack && test -x /gp/godlypanel/bin/godlyd
             test ! -e /gp/godlypanel/node
           '
+
+  smoke-windows-zip:
+    name: Smoke Windows 11 (portable zip)
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: shell-windows, path: pkg }
+      - name: Unzip, start, check the panel answers
+        shell: pwsh
+        run: |
+          $zip = (Get-ChildItem pkg/*-win.zip | Select-Object -First 1).FullName
+          $dir = "$env:RUNNER_TEMP\portable"
+          Expand-Archive $zip $dir
+          $p = Start-Process "$dir\GodlyPanel.exe" -ArgumentList "--hidden" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try { Invoke-WebRequest http://127.0.0.1:8765/api/platform -UseBasicParsing | Out-Null; $ok = $true; break } catch { Start-Sleep 1 }
+          }
+          Stop-Process -Id $p.Id -Force
+          if (-not $ok) {
+            Get-ChildItem "$dir\data\logs" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName -Tail 20 }
+            throw "the unzipped panel did not answer on 8765"
+          }
 
   smoke-windows:
     name: Smoke Windows 11 (silent install)
