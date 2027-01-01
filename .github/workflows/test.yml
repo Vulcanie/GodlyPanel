@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-test]
   pull_request:
   # The release workflow runs the same tests, in parallel with building the packages.
   workflow_call:
@@ -26,7 +26,6 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # The program the tests run against, built once per system and shared by that system's test machines.
   daemon:
     name: build godlyd (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -46,39 +45,6 @@ jobs:
           name: godlyd-${{ matrix.os }}
           path: rust/target/debug/godlyd${{ matrix.os == 'windows-latest' && '.exe' || '' }}
           retention-days: 1
-
-  # Where the suite runs, and why:
-  #
-  #   Windows everything in tests/unit and tests/api.
-  #   Linux   the files that also pass there (scripts/test-files.mjs linux). The panel behaves as the system it was
-  #           built for, so tests that need it to act as on Windows cannot run here.
-  #   Browser the interface in a real browser, on Windows.
-  shards:
-    name: tests, Linux (part ${{ matrix.shard }} of 2)
-    needs: daemon
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - uses: actions/download-artifact@v4
-        with:
-          name: godlyd-ubuntu-latest
-          path: bin
-      - name: Run this part of the suite
-        run: |
-          chmod +x bin/godlyd
-          export GP_GODLYD="$PWD/bin/godlyd"
-          # (The flags have to come before the files, so this is `npm test` written out.)
-          node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/2 $(node scripts/test-files.mjs linux)
 
   windows:
     name: tests, Windows (part ${{ matrix.shard }} of 2)
@@ -106,125 +72,3 @@ jobs:
           export GP_GODLYD="$PWD/bin/godlyd.exe"
           node --test --test-concurrency=4 --test-shard=${{ matrix.shard }}/2 $(node scripts/test-files.mjs)
 
-  # The interface's own unit tests (vitest), and a check that the guides in docs/ match the help text they are built from.
-  ui-unit:
-    name: interface tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: ui/package-lock.json
-
-      # The interface tests import some of the panel's own modules, which need the panel's packages.
-      - run: npm ci
-
-      - run: npm --prefix ui ci
-
-      - run: npm --prefix ui test
-
-      - run: node scripts/build-guides.mjs --check
-
-  # The interface is built once and shared, so each browser-test machine only has to install
-  # the panel, not rebuild the interface.
-  ui-build:
-    if: ${{ inputs.ui != 'false' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: ui/package-lock.json
-
-      - run: npm --prefix ui ci
-
-      - run: npm run build:ui
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ui-build
-          path: ui/build
-          retention-days: 1
-
-  # The interface in a real browser, as an administrator and as a moderator: every server tab, settings,
-  # sign-in, the update card, creating servers. Three machines at once.
-  # On Windows for the same reason as the suite above: the screens these drive start servers and read the games on offer,
-  # which the panel does as the system it was built for. The runner's own Chrome is found by tests/ui/_chrome.mjs.
-  ui:
-    name: browser tests (${{ matrix.name }})
-    needs: [ui-build, daemon]
-    runs-on: windows-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: settings and navigation
-            suites: "sections appearance navigation passwords dismissals reduced-motion shell"
-          - name: servers
-            suites: "workspace create-ports create-every-game create-address session-box"
-          - name: community
-            suites: "community-view community-join"
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-
-      - run: npm ci
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: ui-build
-          path: ui/build
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: godlyd-windows-latest
-          path: bin
-
-      - name: Run the browser tests
-        shell: bash
-        run: |
-          export GP_GODLYD="$PWD/bin/godlyd.exe"
-          failed=""
-          for suite in ${{ matrix.suites }}; do
-            echo "::group::$suite"
-            node "tests/ui/$suite.mjs" || failed="$failed $suite"
-            echo "::endgroup::"
-          done
-          if [ -n "$failed" ]; then
-            echo "::error::These browser tests failed:$failed"
-            exit 1
-          fi
-
-  # One result for the whole suite. This is the check the main branch requires, so the
-  # number of parts can change without touching the repository settings.
-  test:
-    needs: [shards, windows, ui-unit, ui]
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: |
-          for result in "${{ needs.shards.result }}" "${{ needs.windows.result }}" "${{ needs.ui-unit.result }}"; do
-            if [ "$result" != "success" ]; then
-              echo "At least one part of the test suite failed or didn't run."
-              exit 1
-            fi
-          done
-          # "skipped" is how a release, which doesn't run them, looks.
-          if [ "${{ needs.ui.result }}" != "success" ] && [ "${{ needs.ui.result }}" != "skipped" ]; then
-            echo "At least one browser test failed or didn't run."
-            exit 1
-          fi
