@@ -66,6 +66,37 @@ const MAX_PORT: i64 = 65535;
 
 /// A future that can be stored and awaited from any task.
 pub type BoxFut<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+/// What a pack needs beyond its own files and install steps. The panel supplies it: a modpack server is built from an
+/// uploaded zip, with scripts the panel ships.
+pub trait PackExtras: Send + Sync {
+    /// Refuses a request before anything is made.
+    fn check(&self, _pack_id: &str, _params: &Map<String, Value>) -> Result<(), String> {
+        Ok(())
+    }
+    /// Finishes the new server's folder, and answers what the person should be warned about.
+    fn finish(
+        &self,
+        _pack_id: String,
+        _params: Map<String, Value>,
+        _install_dir: PathBuf,
+        _log: Log,
+    ) -> BoxFut<'_, Result<Vec<String>, String>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+}
+
+/// For a panel with nothing to add.
+pub struct NoExtras;
+
+impl PackExtras for NoExtras {}
+
+/// The pack's id, or nothing for a game that is not a pack.
+fn pack_id(pack: Option<&Value>) -> &str {
+    pack.and_then(|p| p.pointer("/game/id"))
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+}
+
 /// A line sink for the job log (and SteamCMD's output).
 pub type Log = Arc<dyn Fn(&str) + Send + Sync>;
 
@@ -517,6 +548,8 @@ impl CreationConfig {
 
 /// The collaborators of a [`CreationManager`].
 pub struct Deps {
+    /// What a pack needs beyond its own files and steps.
+    pub extras: Arc<dyn PackExtras>,
     pub store: Arc<ServerStore>,
     pub steam: Arc<dyn SteamRunner>,
     pub downloader: Arc<dyn Downloader>,
@@ -578,6 +611,7 @@ struct JobRecord {
 
 struct Inner {
     config: CreationConfig,
+    extras: Arc<dyn PackExtras>,
     store: Arc<ServerStore>,
     steam: Arc<dyn SteamRunner>,
     downloader: Arc<dyn Downloader>,
@@ -691,6 +725,7 @@ impl CreationManager {
                 downloader: deps.downloader,
                 signature: deps.signature,
                 msi: deps.msi,
+                extras: deps.extras,
                 windows: deps.windows,
                 jobs: StdMutex::new(HashMap::new()),
                 reservations: Mutex::new(Reservations::default()),
@@ -811,6 +846,10 @@ impl CreationManager {
                 "A Minecraft server can only be created once you accept Mojang's EULA (https://aka.ms/MinecraftEULA). Tick the box to accept it.",
             ));
         }
+        inner
+            .extras
+            .check(pack_id(spec.pack.as_ref()), &req.params)
+            .map_err(CreateError::invalid)?;
 
         let install_dir = if reusing {
             spec.sibling_dir.clone().unwrap_or_default()
@@ -1539,6 +1578,13 @@ async fn configure_phase(
             write_config_files(pack, &plan, &layout, dir, job)?;
             let script = write_start_script(pack, &plan, &layout, &install_root, dir, job)?;
             warnings.extend(plan.warnings.iter().cloned());
+            let finished = inner.extras.finish(
+                pack_id(Some(pack)).to_string(),
+                job.params.clone(),
+                dir.to_path_buf(),
+                job.log.callback(),
+            );
+            warnings.extend(finished.await.map_err(failed)?);
             let mut entry = plan::pack_entry(
                 pack,
                 &plan,

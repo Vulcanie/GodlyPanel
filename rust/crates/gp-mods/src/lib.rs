@@ -11,6 +11,7 @@ pub mod detect;
 pub mod error;
 pub mod installer;
 pub mod lock;
+pub mod modpack;
 mod net;
 pub mod placement;
 pub mod record;

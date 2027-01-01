@@ -1,0 +1,17 @@
+###
+# REMEMBER:
+#   Escape \ and : in your Java path on Windows with another \
+#   Example:
+#     From: C:\Program Files\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\java.exe
+#     To:   C\:\\Program Files\\Eclipse Adoptium\\jdk-17.0.9.9-hotspot\\bin\\java.exe
+#   More on escape characters at https://en.wikipedia.org/wiki/Escape_character
+#
+# MINECRAFT_VERSION, MODLOADER and MODLOADER_VERSION were auto-detected from
+#   the uploaded modpack's manifest.json. Changing them may break the server.
+# JAVA_ARGS are arguments to pass to the JVM. A good default for a modded
+#   server is 4-6GB; raise it if the pack is heavy or you see memory warnings.
+# RESTART true/false enables/disables automatically restarting the server
+#   should it crash. Left off by default to avoid crash-loop restarts.
+# Variables are not reloaded between automatic restarts. If you've made
+#   changes and want them to take effect, stop the server and re-run it.
+###

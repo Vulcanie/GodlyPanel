@@ -217,6 +217,7 @@ async fn harness(mode: SteamMode, downloader: Arc<dyn Downloader>) -> Harness {
             refresh: None,
         },
         Deps {
+            extras: Arc::new(gp_install::creation::NoExtras),
             store: store.clone(),
             steam: steam.clone(),
             downloader,

@@ -9,6 +9,7 @@
 //! The job polling and the template list live in the panel owner (`panel::jobs::creation`, `panel::look::templates`).
 
 pub mod internal;
+mod modded;
 pub mod services;
 pub mod suggest;
 
@@ -164,6 +165,9 @@ fn deps(host: &ContentHost) -> Deps {
         downloader: Arc::new(NetDownloader::new()),
         signature: Arc::new(PowerShellSignature),
         msi: Arc::new(MsiexecUnpacker),
+        extras: Arc::new(modded::Extras {
+            dirs: host.dirs.clone(),
+        }),
         windows: cfg!(windows),
     }
 }

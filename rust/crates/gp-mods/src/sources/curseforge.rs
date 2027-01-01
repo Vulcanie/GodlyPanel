@@ -19,7 +19,7 @@ const RELATION_REQUIRED: u64 = 3;
 const HASH_SHA1: u64 = 1;
 /// The loader ids CurseForge filters files by. A loader not listed here is not sent, so nothing is filtered by it.
 const LOADER_TYPES: [(&str, u32); 4] = [("forge", 1), ("fabric", 4), ("quilt", 5), ("neoforge", 6)];
-const HOSTS: [&str; 5] = [
+pub(crate) const HOSTS: [&str; 5] = [
     "curseforge.com",
     "www.curseforge.com",
     "api.curseforge.com",

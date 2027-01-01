@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const WINDOWS_ONLY = `
-	autostart backupMinecraft backupSkip backups creation discordBot exportBundle files filesDaemon foreignProcess golden handover hang lifecycle manage metrics minecraftOps mods network playerAdmin ports rconRotation recovery recoveryLoop recoveryOff removal schedules selfUpdate servers sharedSaves signedUpdates updateSafety visibility
+	autostart backupMinecraft backupSkip backups creation discordBot exportBundle files filesDaemon foreignProcess golden handover hang lifecycle manage metrics minecraftOps modpackCreate mods network playerAdmin ports rconRotation recovery recoveryLoop recoveryOff removal schedules selfUpdate servers sharedSaves signedUpdates updateSafety visibility
 `
 	.trim()
 	.split(/\s+/)

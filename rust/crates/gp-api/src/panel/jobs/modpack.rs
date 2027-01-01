@@ -29,7 +29,7 @@ const UPLOAD_LIMIT: u64 = 500 * 1024 * 1024;
 const MAX_UNPACKED_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 const MAX_ENTRIES: usize = 50_000;
 /// The modloaders the creation takes.
-const SUPPORTED_FAMILIES: [&str; 3] = ["neoforge", "forge", "fabric"];
+pub(crate) const SUPPORTED_FAMILIES: [&str; 3] = ["neoforge", "forge", "fabric"];
 /// An upload cut off before it arrived is removed after an hour; an unused unpacked one after a day.
 const INCOMING_TTL: Duration = Duration::from_secs(60 * 60);
 const UPLOAD_TTL: Duration = Duration::from_secs(24 * 60 * 60);
@@ -196,19 +196,20 @@ fn inspect(source: &Path, uploads: &Path) -> Result<Summary, String> {
         mc_version: manifest.mc_version,
         family: manifest.family,
         loader_version: manifest.loader_version,
-        mod_count: manifest.files,
+        mod_count: manifest.files.len(),
         has_overrides: overrides_present,
         pack_name: manifest.pack_name,
     })
 }
 
 /// What the manifest says, as the upload answer needs it.
-struct Manifest {
-    mc_version: Value,
-    family: String,
-    loader_version: String,
-    files: usize,
-    overrides: String,
+pub(crate) struct Manifest {
+    pub(crate) mc_version: Value,
+    pub(crate) family: String,
+    pub(crate) loader_version: String,
+    /// The mods, as (project id, file id).
+    pub(crate) files: Vec<(u64, u64)>,
+    pub(crate) overrides: String,
     pack_name: Value,
 }
 
@@ -282,7 +283,7 @@ fn entry_is_inside(name: &str) -> bool {
 }
 
 /// Node's `parseManifest`: the CurseForge manifest, with its primary modloader split into family and version.
-fn parse_manifest(extract_dir: &Path) -> Result<Manifest, String> {
+pub(crate) fn parse_manifest(extract_dir: &Path) -> Result<Manifest, String> {
     let path = extract_dir.join("manifest.json");
     if !path.exists() {
         return Err(
@@ -331,7 +332,12 @@ fn parse_manifest(extract_dir: &Path) -> Result<Manifest, String> {
     let files = manifest
         .get("files")
         .and_then(Value::as_array)
-        .map_or(0, Vec::len);
+        .map_or_else(Vec::new, |files| {
+            files
+                .iter()
+                .filter_map(|f| Some((f.get("projectID")?.as_u64()?, f.get("fileID")?.as_u64()?)))
+                .collect()
+        });
     let pack_name = match manifest.get("name") {
         Some(Value::String(s)) if !s.is_empty() => Value::from(s.as_str()),
         _ => Value::Null,
