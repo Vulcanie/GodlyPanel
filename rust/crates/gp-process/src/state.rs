@@ -162,6 +162,14 @@ pub async fn is_server_running(
     running || engine.pids.live_pid(&entry.name).is_some()
 }
 
+/// Is there anything that a new start would duplicate? Looks for the server's program itself, whatever the last status said: a
+/// status reads offline while a game is still loading, while its RCON is shut, before the first poll and when a poll could not
+/// list what is running. A lookup that fails here counts as running.
+pub async fn has_program(engine: &Engine, entry: &ServerEntry) -> bool {
+    engine.find_processes(entry).await.owned_running()
+        || engine.pids.live_pid(&entry.name).is_some()
+}
+
 /// Has this server really finished stopping? Stricter than "not running": it is for waiting on a stop before files are copied or
 /// the server is started again, where a game still writing its save is as bad as one still up.
 ///

@@ -296,7 +296,7 @@ impl Supervisor {
                 continue;
             }
             if self.poller.status(&server.name).is_some_and(|s| s.online)
-                || self.engine.pids.live_pid(&server.name).is_some()
+                || state::has_program(&self.engine, server).await
             {
                 continue;
             }

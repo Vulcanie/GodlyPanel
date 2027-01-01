@@ -17,6 +17,7 @@ use gp_process::entry::ServerEntry;
 use gp_process::lifecycle::{
     start_and_wait, stop_and_wait, wait_until_online, wait_until_stopped, Waits,
 };
+use gp_process::state::has_program;
 use serde_json::{json, Map, Value};
 
 use super::options::require;
@@ -118,8 +119,7 @@ async fn start(host: &ServersHost, name: &str) -> Response {
         Err(err) => return busy(&err.name, &err.op),
     };
     let poller = host.panel.process.poller.clone();
-    let online = poller.status(name).is_some_and(|s| s.online);
-    if online && engine.find_processes(&entry).await.owned_running() {
+    if has_program(&engine, &entry).await {
         return error_response(409, &format!("{name} is already running."), None);
     }
     host.panel.process.supervisor.reset_recovery(name);
@@ -192,8 +192,7 @@ async fn restart(host: &ServersHost, name: &str) -> Response {
         Err(err) => return busy(&err.name, &err.op),
     };
     let poller = host.panel.process.poller.clone();
-    let online = poller.status(name).is_some_and(|s| s.online);
-    if !(online && engine.find_processes(&entry).await.owned_running()) {
+    if !has_program(&engine, &entry).await {
         return error_response(
             409,
             &format!("{name} isn't running, so there is nothing to restart. Use Start."),
