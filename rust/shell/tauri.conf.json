@@ -18,8 +18,8 @@
     "resources": { "../../dist/stage/": "./" },
     "windows": { "nsis": { "installMode": "both", "languages": ["English"] } },
     "linux": {
-      "deb": { "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"], "section": "utils" },
-      "rpm": { "release": "1" }
+      "deb": { "depends": ["libwebkit2gtk-4.1-0", "libgtk-3-0"], "section": "utils", "postInstallScript": "../../packaging/linux/postinst.sh" },
+      "rpm": { "release": "1", "postInstallScript": "../../packaging/linux/postinst.sh" }
     }
   },
   "plugins": {
