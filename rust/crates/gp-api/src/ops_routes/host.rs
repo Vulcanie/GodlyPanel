@@ -18,7 +18,8 @@ use gp_backup::restore::{restore_backup, RealFiles, RestoreRequest, RestoreResul
 use gp_backup::specs::Env;
 use gp_backup::types::BackupError;
 use gp_process::activity::Activity;
-use gp_process::ops::Ops;
+use gp_process::ops::{OpEvent, Ops};
+use serde_json::json;
 use tokio::sync::broadcast::error::RecvError;
 
 use super::adapters::{
@@ -93,7 +94,18 @@ impl OpsHost {
             events.clone(),
         ));
         let engine = process.engine.clone();
-        let locks = Ops::new(None);
+        // Announced like the engine's own jobs, so the screen holds back the buttons that would be refused.
+        let locks = {
+            let (hub, engine_ops) = (process.hub.clone(), engine.ops.clone());
+            Ops::new(Some(Arc::new(move |e: OpEvent| {
+                let operation = engine_ops.current(&e.server_name).or(e.operation);
+                hub.broadcast_all(&json!({
+                    "type": "server_operation",
+                    "serverName": e.server_name,
+                    "operation": operation,
+                }));
+            })))
+        };
         let _ = process.extra_ops.set(locks.clone());
         Ok(Arc::new(OpsHost {
             env: Env::from_process(Some(dirs.data_dir.clone())),

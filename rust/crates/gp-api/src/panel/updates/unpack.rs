@@ -387,7 +387,11 @@ mod tests {
     #[test]
     fn a_whole_package_needs_its_program() {
         let dir = tempfile::tempdir().unwrap();
-        let zip = make_zip(dir.path(), "full.zip", &[("resources/bin/godlyd.exe", b"d")]);
+        let zip = make_zip(
+            dir.path(),
+            "full.zip",
+            &[("resources/bin/godlyd.exe", b"d")],
+        );
         let stage = dir.path().join("stage-f");
         let err = unpack_and_check(&zip, &stage, "full", "1.2.3", None).unwrap_err();
         assert!(err.contains("has no"), "{err}");

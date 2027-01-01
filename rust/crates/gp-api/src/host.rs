@@ -211,7 +211,7 @@ pub struct ProcessHost {
     pub leases: Leases,
     pub feed: Arc<Feed>,
     /// Lock table of the ops host (backups, restores); merged into the snapshot so Node sees those jobs.
-    pub extra_ops: OnceLock<Ops>,
+    pub extra_ops: Arc<OnceLock<Ops>>,
     settings: SettingsStore,
 }
 
@@ -238,13 +238,18 @@ impl ProcessHost {
         let feed = Arc::new(Feed::default());
         let data = state.dirs.data_dir.clone();
 
+        let extra_ops: Arc<OnceLock<Ops>> = Arc::new(OnceLock::new());
         let ops = {
-            let hub = hub.clone();
+            let (hub, extra) = (hub.clone(), extra_ops.clone());
             Ops::new(Some(Arc::new(move |e: OpEvent| {
+                // A stop or a start made during a backup ends while the backup still holds the server.
+                let operation = e
+                    .operation
+                    .or_else(|| extra.get().and_then(|ops| ops.current(&e.server_name)));
                 hub.broadcast_all(&json!({
                     "type": "server_operation",
                     "serverName": e.server_name,
-                    "operation": e.operation,
+                    "operation": operation,
                 }));
             })))
         };
@@ -289,7 +294,7 @@ impl ProcessHost {
             hub,
             leases: Leases::default(),
             feed,
-            extra_ops: OnceLock::new(),
+            extra_ops,
         });
         let cut = host.hub.clone();
         let _ = host
