@@ -117,7 +117,8 @@ try {
 	await post("/api/users", {}).catch(() => {});
 	await page.getByTestId("user-menu").click();
 	await page.getByTestId("sign-out").click();
-	await settle();
+	// Signing out takes a round trip to the panel, which a fixed pause can be shorter than on a busy machine.
+	await page.getByLabel(/username/i).first().waitFor({ timeout: 15_000 }).catch(() => {});
 	check("signing out shows the login form", await page.getByLabel(/username/i).count() > 0);
 	await signIn();
 	await settle();

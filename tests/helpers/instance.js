@@ -54,7 +54,9 @@ export function removeDir(dir) {
 const SLICE = 200;
 // 140 slices, so that every start stays below the 49000 at which freePort goes back to 20000: a slice past it would
 // send several processes to 20000 together.
-let nextPort = 20000 + (process.pid % 140) * SLICE + Math.floor(Math.random() * 20);
+// Windows numbers processes in fours, which left only 35 of the slices in use there.
+const pid = process.platform === "win32" ? process.pid / 4 : process.pid;
+let nextPort = 20000 + (pid % 140) * SLICE + Math.floor(Math.random() * 20);
 const canBind = (port) =>
 	new Promise((resolve) => {
 		const probe = net.createServer();
@@ -200,7 +202,7 @@ function godlydBinary() {
  *   servers.json; a function gets the instance's folder, for entries that point into it
  * @param {object}   [options.config]   merged over the minimal test config
  * @param {boolean}  [options.admin]    create the admin (and a guest) account
- * @param {(dir: string) => void} [options.prepare]  runs before boot, e.g. to make files
+ * @param {(dir: string, port: number) => void} [options.prepare]  runs before boot, e.g. to make files
  * @param {object}   [options.env]      extra environment for the daemon
  * @param {boolean}  [options.ipc]      give the daemon the desktop shell's stdio channel (ADR-016); messages it sends are
  *   collected in `messages`, and `send(message)` replies to it
@@ -220,7 +222,7 @@ export async function startInstance(options = {}) {
 async function startOnce({ servers = [], config = {}, admin = true, prepare, env = {}, ipc = false }) {
 	const dir = tempDir("api");
 	const port = await freePort();
-	prepare?.(dir);
+	prepare?.(dir, port);
 
 	const list = typeof servers === "function" ? servers(dir) : servers;
 	fs.writeFileSync(path.join(dir, "servers.json"), JSON.stringify({ schemaVersion: 1, servers: list }));
@@ -249,7 +251,9 @@ async function startOnce({ servers = [], config = {}, admin = true, prepare, env
 		fs.closeSync(daemonLogFd);
 	};
 	const messages = [];
+	let starts = 0;
 	const startDaemon = () => {
+		starts += 1;
 		daemonLogFd = fs.openSync(logPath, "a");
 		daemon = spawn(godlydBinary(), [], {
 			env: { ...process.env, ...daemonEnv, ...env, ...(ipc ? { GHP_SHELL_IPC: "stdio" } : {}), GHP_DATA_DIR: dir, GHP_PORT: String(port) },
@@ -282,8 +286,12 @@ async function startOnce({ servers = [], config = {}, admin = true, prepare, env
 
 	const waitReady = async (url) => {
 		for (let i = 0; i < 80; i += 1) {
+			if (daemon.exitCode !== null) return false;
 			try {
-				if ((await fetch(`${url}/api/setup/status`)).ok) return true;
+				// An answer on the port is not enough: it may be another test's panel, with this daemon about to give up.
+				// The daemon says it is listening only once it holds its ports.
+				const bound = (fs.readFileSync(logPath, "utf8").match(/internal API listening/g) ?? []).length >= starts;
+				if (bound && (await fetch(`${url}/api/setup/status`)).ok) return true;
 			} catch {
 				// not listening yet
 			}

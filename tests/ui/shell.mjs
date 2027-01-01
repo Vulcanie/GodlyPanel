@@ -197,7 +197,8 @@ try {
 	check("choosing one marks the file as changed", await page.getByTestId("save-config").isEnabled());
 	await shot(page, "shell-4-dropdown");
 	await page.getByTestId("save-config").click();
-	await page.getByText(/saved/i).first().waitFor({ timeout: 10_000 }).catch(() => {});
+	// The screen already says "Unsaved changes" here, so waiting for the word "saved" would not wait at all: watch the file.
+	for (let i = 0; i < 40 && !/^difficulty=easy$/m.test(fs.readFileSync(propertiesFile, "utf8")); i += 1) await page.waitForTimeout(250);
 	check("saving writes the choice into the game's own file", /^difficulty=easy$/m.test(fs.readFileSync(propertiesFile, "utf8")), fs.readFileSync(propertiesFile, "utf8").replace(/\n/g, " | "));
 
 	check("no script errors", errors.length === 0, errors.join(" | "));

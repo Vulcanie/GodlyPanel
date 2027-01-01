@@ -76,8 +76,10 @@ describe("servers", () => {
 
 	describe("control", () => {
 		it("refuses to start a server that is already running", async () => {
+			const seen = (await api.get("/api/status")).json.Running;
 			const r = await api.post("/api/control/Running/start");
-			assert.equal(r.status, 409);
+			// This has answered 200 once on a busy CI machine: if it does again, say what the panel saw.
+			assert.equal(r.status, 409, `status beforehand ${JSON.stringify(seen)}, answer ${JSON.stringify(r.json)}`);
 			assert.match(r.json.error, /already running/);
 		});
 

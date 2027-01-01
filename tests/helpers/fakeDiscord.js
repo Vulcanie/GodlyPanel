@@ -44,7 +44,9 @@ function readFrames(state, chunk, onFrame) {
 	}
 }
 
-export async function startFakeDiscord({ token = "bot-token", applicationId = "111", guildId = "222", heartbeatMs = 300 } = {}) {
+// The bot drops a connection whose last heartbeat is still unanswered when the next is due (Discord allows about 40 s between
+// them). A fraction of a second was short enough for a busy test machine to miss, and the bot then "wasn't connected".
+export async function startFakeDiscord({ token = "bot-token", applicationId = "111", guildId = "222", heartbeatMs = 5000 } = {}) {
 	const registered = [];
 	const answers = [];
 	const sockets = new Set();
