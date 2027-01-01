@@ -80,16 +80,8 @@ fn unpack_inner(
     if kind == APP {
         check_app(stage, version, running)
     } else {
-        for required in [
-            PathBuf::from("GodlyPanel.exe"),
-            Path::new("resources").join("app.asar"),
-        ] {
-            if !stage.join(&required).exists() {
-                return Err(format!(
-                    "The package has no {}, so it was not used.",
-                    required.display()
-                ));
-            }
+        if !stage.join("GodlyPanel.exe").exists() {
+            return Err("The package has no GodlyPanel.exe, so it was not used.".to_owned());
         }
         Ok(())
     }
@@ -241,6 +233,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_full_package_needs_the_program_and_no_electron_archive() {
+        let dir = tempfile::tempdir().unwrap();
+        let zip = make_zip(
+            dir.path(),
+            "full.zip",
+            &[
+                ("GodlyPanel.exe", b"exe"),
+                ("resources/bin/godlyd.exe", b"d"),
+            ],
+        );
+        let stage = dir.path().join("stage-1.2.3");
+        unpack_and_check(&zip, &stage, "full", "1.2.3", None).unwrap();
+    }
+
+    #[test]
     fn names_that_would_leave_the_folder_are_outside() {
         assert!(is_outside("../evil.dll"));
         assert!(is_outside("resources/../../x"));
@@ -378,9 +385,9 @@ mod tests {
     }
 
     #[test]
-    fn a_whole_package_needs_its_exe_and_app_file() {
+    fn a_whole_package_needs_its_program() {
         let dir = tempfile::tempdir().unwrap();
-        let zip = make_zip(dir.path(), "full.zip", &[("GodlyPanel.exe", b"exe")]);
+        let zip = make_zip(dir.path(), "full.zip", &[("resources/bin/godlyd.exe", b"d")]);
         let stage = dir.path().join("stage-f");
         let err = unpack_and_check(&zip, &stage, "full", "1.2.3", None).unwrap_err();
         assert!(err.contains("has no"), "{err}");

@@ -76,6 +76,14 @@
     "label": "Astraeos"
    },
    {
+    "code": "LostColony_WP",
+    "label": "Lost Colony"
+   },
+   {
+    "code": "Dragontopia_WP",
+    "label": "Dragontopia"
+   },
+   {
     "code": "Genesis_WP",
     "label": "Genesis: Part 1"
    },

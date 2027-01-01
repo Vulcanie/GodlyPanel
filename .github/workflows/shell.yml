@@ -50,6 +50,8 @@ jobs:
           New-Item -ItemType Directory $tmp | Out-Null
           Copy-Item rust/shell/target/release/GodlyPanel.exe $tmp
           Copy-Item dist/stage $tmp/resources -Recurse
+          # The 0.x updater takes a package only with this file in it (tests/unit/releaseZip.test.js). Nothing reads it.
+          Set-Content "$tmp/resources/app.asar" "Stand-in for the Electron archive of 0.x; this app has none."
           New-Item -ItemType Directory "$tmp/data" | Out-Null; Copy-Item data/portable.txt "$tmp/data/"
           Compress-Archive -Path "$tmp/*" -DestinationPath "$out/GodlyPanel-$v-win.zip"
           Copy-Item rust/shell/target/release/bundle/nsis/*.exe $out

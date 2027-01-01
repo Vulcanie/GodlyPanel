@@ -51,7 +51,7 @@ label = "Map (official map code, or any other WP map code)"
 type = "text"
 default = "TheIsland_WP"
 pattern = '^[A-Za-z0-9_]+$'
-choices = ["TheIsland_WP", "TheCenter_WP", "ScorchedEarth_WP", "Aberration_WP", "Extinction_WP", "Ragnarok_WP", "Valguero_WP", "CrystalIsles_WP", "LostIsland_WP", "Fjordur_WP", "Astraeos_WP", "Genesis_WP", "Gen2_WP", "BobsMissions_WP"]
+choices = ["TheIsland_WP", "TheCenter_WP", "ScorchedEarth_WP", "Aberration_WP", "Extinction_WP", "Ragnarok_WP", "Valguero_WP", "CrystalIsles_WP", "LostIsland_WP", "Fjordur_WP", "Astraeos_WP", "LostColony_WP", "Dragontopia_WP", "Genesis_WP", "Gen2_WP", "BobsMissions_WP"]
 
 [[field]]
 key = "clusterId"
@@ -179,4 +179,4 @@ note = "CurseForge mod numbers, in the order they load."
 
 [ui]
 fields = ["sessionName", "serverPassword", "rconPassword", "mapCode", "clusterId", "mods"]
-map_choices = [{ code = "TheIsland_WP", label = "The Island" }, { code = "TheCenter_WP", label = "The Center" }, { code = "ScorchedEarth_WP", label = "Scorched Earth" }, { code = "Aberration_WP", label = "Aberration" }, { code = "Extinction_WP", label = "Extinction" }, { code = "Ragnarok_WP", label = "Ragnarok" }, { code = "Valguero_WP", label = "Valguero" }, { code = "CrystalIsles_WP", label = "Crystal Isles" }, { code = "LostIsland_WP", label = "Lost Island" }, { code = "Fjordur_WP", label = "Fjordur" }, { code = "Astraeos_WP", label = "Astraeos" }, { code = "Genesis_WP", label = "Genesis: Part 1" }, { code = "Gen2_WP", label = "Genesis: Part 2" }, { code = "BobsMissions_WP", label = "Club ARK (Bob's Tavern)" }]
+map_choices = [{ code = "TheIsland_WP", label = "The Island" }, { code = "TheCenter_WP", label = "The Center" }, { code = "ScorchedEarth_WP", label = "Scorched Earth" }, { code = "Aberration_WP", label = "Aberration" }, { code = "Extinction_WP", label = "Extinction" }, { code = "Ragnarok_WP", label = "Ragnarok" }, { code = "Valguero_WP", label = "Valguero" }, { code = "CrystalIsles_WP", label = "Crystal Isles" }, { code = "LostIsland_WP", label = "Lost Island" }, { code = "Fjordur_WP", label = "Fjordur" }, { code = "Astraeos_WP", label = "Astraeos" }, { code = "LostColony_WP", label = "Lost Colony" }, { code = "Dragontopia_WP", label = "Dragontopia" }, { code = "Genesis_WP", label = "Genesis: Part 1" }, { code = "Gen2_WP", label = "Genesis: Part 2" }, { code = "BobsMissions_WP", label = "Club ARK (Bob's Tavern)" }]

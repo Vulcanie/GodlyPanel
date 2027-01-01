@@ -37,7 +37,7 @@ Stop the panel, copy the files from the newest `backups-migration/<time>/` folde
 
 These behave differently from 0.x. Each one is small, and none loses data.
 
-- Games that needed custom code in 0.x are kept as data, with a few settings that now need doing by hand: ARK Ascended's per-map config sync, the Windrose first-boot description patch, and the Minecraft modpack upload/CurseForge helpers. Each pack's header comment lists exactly what it leaves out.
+- Games that needed custom code in 0.x are kept as data, with a few settings that now need doing by hand: per-map settings copies for newly created ARK Ascended maps (servers you already have keep theirs), and the Windrose first-boot description patch. Each pack's header comment lists exactly what it leaves out.
 - Window titles and CPU priority classes that 0.x set on some game windows are not set.
 - The "firewall advice" in the ports view is empty on Linux.
 - Self-update on the Tauri shell always replaces the whole package.

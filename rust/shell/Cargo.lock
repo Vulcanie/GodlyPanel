@@ -1578,7 +1578,7 @@ dependencies = [
 
 [[package]]
 name = "godlypanel-shell"
-version = "0.1.0-alpha.25"
+version = "0.1.0-alpha.27"
 dependencies = [
  "auto-launch",
  "gp-shell-core",
@@ -1597,7 +1597,7 @@ dependencies = [
 
 [[package]]
 name = "gp-shell-core"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "serde",
  "serde_json",
@@ -1607,7 +1607,7 @@ dependencies = [
 
 [[package]]
 name = "gp-update"
-version = "0.0.0"
+version = "0.1.0-alpha.27"
 dependencies = [
  "base64 0.22.1",
  "chrono",
