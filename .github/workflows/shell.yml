@@ -6,6 +6,9 @@ on:
   workflow_call:
   push:
     tags: ["v*-shell*"]
+    # Keeps main's build cache current for release tags.
+    branches: [main]
+    paths: ["rust/**", ".github/workflows/shell.yml"]
   pull_request:
     paths: ["rust/shell/**", "rust/crates/gp-shell-core/**", "rust/crates/gp-update/**", "scripts/stage-app.mjs", "scripts/build-stack-tarball.mjs", "packaging/**", ".github/workflows/shell.yml"]
 
@@ -31,15 +34,22 @@ jobs:
             ui/package-lock.json
       - run: npm run setup
       - run: npm run build:ui
+      # Compiled dependencies are kept between runs. A tag can only reuse what main saved, hence the push trigger above.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust
+            rust/shell
       - name: Rust programs
         working-directory: rust
         run: cargo build --release --locked -p godlyd -p gp-shell-core -p gp-update
       - run: node scripts/stage-app.mjs
+      # Prebuilt: compiling the CLI from source took 6 to 10 minutes of every run.
       - name: Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
+        run: npm install --global @tauri-apps/cli@2.13.1
       - name: Build the installer (NSIS) and the shell
         working-directory: rust/shell
-        run: cargo tauri build --bundles nsis
+        run: tauri build --bundles nsis
       # The "full" update zip: GodlyPanel.exe at the top (the updater helper looks for it).
       - name: Portable zip
         shell: pwsh
@@ -82,17 +92,24 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm libssl-dev
       - run: npm run setup
       - run: npm run build:ui
+      # Compiled dependencies are kept between runs. A tag can only reuse what main saved, hence the push trigger above.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            rust
+            rust/shell
       - name: Rust programs
         working-directory: rust
         run: cargo build --release --locked -p godlyd -p gp-shell-core -p gp-update
       - run: node scripts/stage-app.mjs
       - name: Headless tarball
         run: node scripts/build-stack-tarball.mjs
+      # Prebuilt: compiling the CLI from source took 6 to 10 minutes of every run.
       - name: Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
+        run: npm install --global @tauri-apps/cli@2.13.1
       - name: deb, rpm and AppImage
         working-directory: rust/shell
-        run: cargo tauri build --bundles deb,rpm,appimage
+        run: tauri build --bundles deb,rpm,appimage
       - run: |
           mkdir -p dist/shell
           cp dist/godlypanel-*-linux-*.tar.gz dist/shell/
