@@ -73,6 +73,7 @@ describe("creating a modded Minecraft server", () => {
 
 		const entry = JSON.parse(fs.readFileSync(path.join(panel.dir, "servers.json"), "utf8")).servers.find((s) => s.name === "Modded");
 		const file = (...parts) => path.join(entry.installDir, ...parts);
+		assert.ok(fs.existsSync(entry.launch.exe), `the program to start is there: ${entry.launch.exe}`);
 		for (const name of ["start.bat", "start.ps1", "install_java.ps1"]) {
 			assert.equal(fs.readFileSync(file(name), "utf8"), fs.readFileSync(path.join(resources, "templates", "neoforge", name), "utf8"), name);
 		}

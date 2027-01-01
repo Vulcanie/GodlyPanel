@@ -108,7 +108,9 @@ pub fn plan_pack(
     let built = gp_games::build_launch(pack, &values, os).map_err(render)?;
     let cwd = join_rel(install_root, &built.cwd);
     // In a pack, `exe` is relative to `cwd`, not to the install folder. A bare command is looked up on PATH.
-    let exe = if is_bare_command(&built.exe) {
+    let exe = if let Some(name) = system_program(&built.exe) {
+        on_path(name, os).unwrap_or_else(|| built.exe.clone())
+    } else if is_bare_command(&built.exe) {
         on_path(&built.exe, os).unwrap_or_else(|| built.exe.clone())
     } else {
         join_rel(&cwd, &built.exe).to_string_lossy().into_owned()
@@ -163,6 +165,13 @@ fn is_bare_command(exe: &str) -> bool {
         }
         None => true,
     }
+}
+
+/// A program of the operating system that packs name with its extension, as PATH is searched for it. Any other name
+/// with an extension is a file of the server.
+fn system_program(exe: &str) -> Option<&'static str> {
+    exe.eq_ignore_ascii_case("powershell.exe")
+        .then_some("powershell")
 }
 
 /// `onPath`: the full path of `name` on this machine's PATH, or None (also None when `os` is not this OS).
@@ -799,6 +808,19 @@ mod tests {
         assert!(!is_bare_command("bin/java"));
         assert!(!is_bare_command("Server.exe"));
         assert!(!is_bare_command("v1.2"));
+    }
+
+    #[test]
+    fn powershell_is_windows_own_not_a_file_of_the_server() {
+        let pack = serde_json::json!({
+            "schema": 1,
+            "game": {"id": "x", "name": "X", "type": "x", "method": "process"},
+            "launch": {"exe": "PowerShell.exe", "cwd": "", "args": []},
+        });
+        let plan = plan_pack(&pack, &Map::new(), Path::new("/srv/one"), "windows").unwrap();
+        let exe = Path::new(&plan.launch.exe);
+        assert!(!exe.starts_with("/srv/one"), "{}", plan.launch.exe);
+        assert!(plan.launch.exe.to_lowercase().ends_with("powershell.exe"));
     }
 
     #[test]
