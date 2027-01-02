@@ -6,6 +6,12 @@ here=$(cd "$(dirname "$0")" && pwd)
 src=$(cd "$here/../.." && pwd)
 [ -x "$src/bin/godlystack" ] || { echo "Run this from the unpacked GodlyPanel folder (bin/godlystack is missing)." >&2; exit 1; }
 
+# The panel's icon in the applications menu, under the folder given. It opens the panel in the browser.
+add_menu_entry() {
+	install -D -m 644 "$here/godlypanel-web.desktop" "$1/applications/godlypanel-web.desktop"
+	install -D -m 644 "$here/godlypanel.png" "$1/icons/hicolor/256x256/apps/godlypanel-web.png"
+}
+
 if [ "${1:-}" = "--user" ]; then
 	dest="${XDG_DATA_HOME:-$HOME/.local/share}/godlypanel"
 	mkdir -p "$dest" "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
@@ -13,6 +19,7 @@ if [ "${1:-}" = "--user" ]; then
 	install -m 644 "$here/godlypanel-user.service" "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/godlypanel.service"
 	systemctl --user daemon-reload
 	systemctl --user enable --now godlypanel
+	add_menu_entry "${XDG_DATA_HOME:-$HOME/.local/share}"
 	echo "GodlyPanel is running for $USER on http://127.0.0.1:8765. Logs: journalctl --user -u godlypanel -f"
 	exit 0
 fi
@@ -37,4 +44,5 @@ chmod 644 /var/lib/godlypanel-update/ready
 systemctl daemon-reload
 systemctl enable --now godlypanel-update.path
 systemctl enable --now godlypanel
+add_menu_entry /usr/share
 echo "GodlyPanel is running on http://127.0.0.1:8765. Logs: journalctl -u godlypanel -f"

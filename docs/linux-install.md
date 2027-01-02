@@ -10,7 +10,7 @@ cd godlypanel
 sudo ./packaging/linux/install-stack.sh
 ```
 
-This creates a `godlypanel` system user, copies the app to `/opt/godlypanel`, keeps data in `/var/lib/godlypanel` and secrets in `/etc/godlypanel` (both mode 700), and enables the `godlypanel` service.
+This creates a `godlypanel` system user, copies the app to `/opt/godlypanel`, keeps data in `/var/lib/godlypanel` and secrets in `/etc/godlypanel` (both mode 700), and enables the `godlypanel` service. It also adds a **GodlyPanel** icon to the applications menu (with `--user` too), which opens `http://127.0.0.1:8765` in the browser; if you change the port, edit `godlypanel-web.desktop` to match.
 
 ```bash
 systemctl status godlypanel
@@ -84,5 +84,6 @@ The panel does not change firewall rules on Linux; open the ports yourself.
 ```bash
 sudo systemctl disable --now godlypanel godlypanel-update.path
 sudo rm -rf /opt/godlypanel /var/lib/godlypanel-update /etc/systemd/system/godlypanel.service /etc/systemd/system/godlypanel-update.*
+sudo rm -f /usr/share/applications/godlypanel-web.desktop /usr/share/icons/hicolor/256x256/apps/godlypanel-web.png
 # Data is kept; remove it with: sudo rm -rf /var/lib/godlypanel /etc/godlypanel
 ```

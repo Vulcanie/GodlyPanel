@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GodlyPanel
+Comment=Open the GodlyPanel control panel in the browser
+Exec=xdg-open http://127.0.0.1:8765/
+Icon=godlypanel-web
+Terminal=false
+Categories=Network;
