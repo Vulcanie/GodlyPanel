@@ -44,7 +44,12 @@ fn norm(path: &str) -> String {
             Component::ParentDir => {
                 parts.pop();
             }
-            Component::RootDir => parts.push(String::new()),
+            // After a drive (`C:`) the join below already puts the separator in: a second one would never match a command line.
+            Component::RootDir => {
+                if parts.is_empty() {
+                    parts.push(String::new());
+                }
+            }
             other => parts.push(other.as_os_str().to_string_lossy().into_owned()),
         }
     }
@@ -261,6 +266,19 @@ mod tests {
         let found = classify(&[root], vec![java, elsewhere]);
         assert_eq!(found.owned.len(), 1);
         assert_eq!(found.foreign.len(), 1);
+    }
+
+    /// Only Windows reads `C:` as a drive, so only there can the drive spoil the match.
+    #[cfg(windows)]
+    #[test]
+    fn a_java_server_on_a_drive_is_known_by_its_command_line() {
+        let java = proc(
+            1,
+            r"C:\Java\bin\java.exe",
+            Some(r"java -jar C:\Servers\MC\server.jar nogui"),
+        );
+        let found = classify(&[r"C:\Servers\mc".to_string()], vec![java]);
+        assert_eq!(found.owned.len(), 1);
     }
 
     #[test]
