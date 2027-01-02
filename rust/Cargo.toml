@@ -4,7 +4,7 @@ members = ["crates/gp-core", "crates/gp-store", "crates/gp-auth", "crates/gp-gam
 exclude = ["shell"]
 
 [workspace.package]
-version = "0.1.0-alpha.27"
+version = "0.1.0-alpha.28"
 edition = "2021"
 rust-version = "1.100"
 license = "MIT"
