@@ -1573,6 +1573,7 @@ async fn configure_phase(
                 .unwrap_or_default()
                 .to_string();
             let install_root = plan::join_rel(dir, &layout);
+            let pack = &gp_games::for_os(pack, CURRENT_OS);
             let plan =
                 plan::plan_pack(pack, &job.params, &install_root, CURRENT_OS).map_err(failed)?;
             write_config_files(pack, &plan, &layout, dir, job)?;

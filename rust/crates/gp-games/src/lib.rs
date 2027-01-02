@@ -25,9 +25,9 @@ mod script;
 pub use profile::{Broadcast, PlayersParse, Profile, ProfileError, Profiles, RconDialect};
 pub use render::{
     build_config_files, build_entry_fields, build_install_steps, build_launch, build_stop,
-    build_warnings, fill, quote_arg, quote_argv, resolve_values, resolve_values_with, supports_os,
-    EntryFields, OsRandom, PackConfigFile, PackInstallStep, PackLaunch, PackStop, RandomSource,
-    RenderError,
+    build_warnings, fill, for_os, quote_arg, quote_argv, resolve_values, resolve_values_with,
+    supports_os, EntryFields, OsRandom, PackConfigFile, PackInstallStep, PackLaunch, PackStop,
+    RandomSource, RenderError,
 };
 pub use script::{script_args, start_script};
 pub use validate::{validate_pack, BUILTINS, SCHEMA_VERSION, WEB_RESOLVERS};

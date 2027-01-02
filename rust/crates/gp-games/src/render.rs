@@ -980,6 +980,48 @@ fn filled_pairs(
     Ok(pairs)
 }
 
+/// The pack as it reads on this OS. A native server can run under another program name and keep its settings in another
+/// folder: `[launch.<os>]` may give `process_name`, and `paths`, whose keys are replaced by their values in the paths of
+/// the config files and of the entry's settings file.
+pub fn for_os(pack: &Value, os: &str) -> Value {
+    let mut out = pack.clone();
+    let Some(own) = pack.get("launch").and_then(|l| l.get(os)) else {
+        return out;
+    };
+    if let Some(name) = own.get("process_name") {
+        if let Some(game) = out.get_mut("game").and_then(Value::as_object_mut) {
+            game.insert("process_name".to_string(), name.clone());
+        }
+    }
+    let Some(paths) = own.get("paths").and_then(Value::as_object) else {
+        return out;
+    };
+    let moved = |value: &mut Value| {
+        if let Value::String(text) = value {
+            for (from, to) in paths {
+                if let Some(to) = to.as_str() {
+                    *text = text.replace(from, to);
+                }
+            }
+        }
+    };
+    if let Some(files) = out.get_mut("config_file").and_then(Value::as_array_mut) {
+        files
+            .iter_mut()
+            .filter_map(|f| f.get_mut("path"))
+            .for_each(moved);
+    }
+    if let Some(entry) = out.get_mut("entry") {
+        if let Some(path) = entry.get_mut("config_path") {
+            moved(path);
+        }
+        if let Some(named) = entry.get_mut("config_paths").and_then(Value::as_object_mut) {
+            named.values_mut().for_each(moved);
+        }
+    }
+    out
+}
+
 /// Does the pack have a program for this OS (`supportsOs`)?
 pub fn supports_os(pack: &Value, os: &str) -> bool {
     let l = get(Some(pack), "launch");

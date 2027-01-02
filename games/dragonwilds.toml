@@ -56,6 +56,15 @@ args = [
 [launch.windows]
 exe = "RSDragonwildsServer.exe"
 
+# The native server Steam installs on Linux. Its script hands over to the program named below, and it keeps its settings
+# in a folder of its own.
+[launch.linux]
+exe = "./RSDragonwildsServer.sh"
+process_name = "RSDragonwildsServer-Linux-Shipping"
+
+[launch.linux.paths]
+"Config/WindowsServer" = "Config/LinuxServer"
+
 [[config_file]]
 path = "RSDragonwilds/Saved/Config/WindowsServer/DedicatedServer.ini"
 kind = "lines"

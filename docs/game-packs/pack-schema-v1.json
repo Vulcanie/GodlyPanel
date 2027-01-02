@@ -227,6 +227,8 @@
 				"exe": { "$ref": "#/definitions/relPath" },
 				"args": { "$ref": "#/definitions/stringList" },
 				"args_if": { "type": "array", "items": { "$ref": "#/definitions/argsIf" } },
+				"process_name": { "type": "string" },
+				"paths": { "type": "object", "additionalProperties": { "type": "string" } },
 				"env": { "type": "object", "additionalProperties": { "type": "string" } }
 			}
 		},

@@ -112,3 +112,54 @@ fn ark_runs_the_windows_server_under_wine() {
     let entry = gp_install::plan::pack_entry(&pack.value, &plan, &raw, dir, "", "").unwrap();
     assert_eq!(entry["steamPlatform"], "windows");
 }
+
+// Dragonwilds ships a native Linux server: it runs under another name and keeps its settings in another folder.
+#[test]
+fn dragonwilds_runs_natively_with_its_linux_settings_folder() {
+    let games = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../games");
+    let packs = gp_games::load_all_packs(&games).unwrap();
+    let pack = packs
+        .iter()
+        .find(|p| p.id == "dragonwilds")
+        .unwrap()
+        .value
+        .clone();
+    let raw = serde_json::Map::from_iter([
+        ("name".to_string(), "Wilds".into()),
+        ("sessionName".to_string(), "Wilds".into()),
+        ("port".to_string(), 7000.into()),
+    ]);
+
+    for (os, program, folder) in [
+        ("linux", "RSDragonwildsServer-Linux-Shipping", "LinuxServer"),
+        (
+            "windows",
+            "RSDragonwildsServer-Win64-Shipping.exe",
+            "WindowsServer",
+        ),
+    ] {
+        assert!(gp_games::supports_os(&pack, os), "no launch for {os}");
+        let pack = gp_games::for_os(&pack, os);
+        let plan = gp_install::plan::plan_pack(&pack, &raw, Path::new("/srv/s"), os).unwrap();
+        assert!(
+            plan.launch.argv.contains(&"-port=7000".to_string()),
+            "{:?}",
+            plan.launch.argv
+        );
+        assert_eq!(pack["game"]["process_name"], program);
+        let wanted = format!("RSDragonwilds/Saved/Config/{folder}/DedicatedServer.ini");
+        let files = gp_games::build_config_files(&pack, &plan.values).unwrap();
+        assert_eq!(files[0].path, wanted);
+        let fields = gp_games::build_entry_fields(&pack, &plan.values)
+            .unwrap()
+            .unwrap();
+        assert_eq!(fields.config_path.as_deref(), Some(wanted.as_str()));
+    }
+    let linux = gp_games::for_os(&pack, "linux");
+    let plan = gp_install::plan::plan_pack(&linux, &raw, Path::new("/srv/s"), "linux").unwrap();
+    assert!(
+        plan.launch.exe.ends_with("RSDragonwildsServer.sh"),
+        "{}",
+        plan.launch.exe
+    );
+}
