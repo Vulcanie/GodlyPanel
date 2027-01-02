@@ -2,9 +2,9 @@
 //! hosts it trusts, and the release's `update-manifest.json` (`src/server/util/releaseVersions.js`, the release parts of
 //! `services/panelUpdate.js`). Nothing here does I/O; the callers fetch the text and pass it in.
 
-use std::cmp::Ordering;
-
 use serde_json::{json, Map, Value};
+
+pub use gp_update::version::compare_versions;
 
 /// The release asset that holds the manifest (Node's `MANIFEST_ASSET`).
 pub const MANIFEST_ASSET: &str = gp_update::manifest::MANIFEST_ASSET;
@@ -38,91 +38,23 @@ pub fn is_payload_name(name: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
 }
 
+/// The Linux system install's package.
+pub fn is_linux_package(name: &str) -> bool {
+    name.strip_prefix("godlypanel-")
+        .and_then(|rest| rest.strip_suffix("-linux-x64.tar.gz"))
+        .is_some_and(|middle| {
+            !middle.is_empty()
+                && middle
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-')
+        })
+}
+
 /// The asset the release list shows as "the download" (`^GodlyPanel-.+-win\.zip$`).
 pub fn is_windows_zip(name: &str) -> bool {
     name.strip_prefix("GodlyPanel-")
         .and_then(|rest| rest.strip_suffix("-win.zip"))
         .is_some_and(|middle| !middle.is_empty())
-}
-
-/// Semver order with pre-releases: `0.1.0-alpha.2 < 0.1.0-alpha.10 < 0.1.0`. A version that does not parse compares equal.
-pub fn compare_versions(a: &str, b: &str) -> i32 {
-    let (Some((x_core, x_pre)), Some((y_core, y_pre))) = (parse_version(a), parse_version(b))
-    else {
-        return 0;
-    };
-    for (p, q) in x_core.iter().zip(y_core.iter()) {
-        if p != q {
-            return if p < q { -1 } else { 1 };
-        }
-    }
-    match (x_pre, y_pre) {
-        (None, None) => 0,
-        (None, Some(_)) => 1,
-        (Some(_), None) => -1,
-        (Some(x), Some(y)) => compare_pre(&x, &y),
-    }
-}
-
-type Parsed = ([u64; 3], Option<Vec<String>>);
-
-fn parse_version(text: &str) -> Option<Parsed> {
-    let trimmed = text.trim();
-    let mut rest = trimmed.strip_prefix('v').unwrap_or(trimmed);
-    let mut core = [0u64; 3];
-    for (i, slot) in core.iter_mut().enumerate() {
-        if i > 0 {
-            rest = rest.strip_prefix('.')?;
-        }
-        let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
-        if digits == 0 {
-            return None;
-        }
-        *slot = rest[..digits].parse().ok()?;
-        rest = &rest[digits..];
-    }
-    let pre = rest.strip_prefix('-').and_then(|after| {
-        let n = after
-            .bytes()
-            .take_while(|b| b.is_ascii_alphanumeric() || *b == b'.' || *b == b'-')
-            .count();
-        (n > 0).then(|| after[..n].split('.').map(str::to_owned).collect())
-    });
-    Some((core, pre))
-}
-
-fn compare_pre(x: &[String], y: &[String]) -> i32 {
-    for i in 0..x.len().max(y.len()) {
-        let (p, q) = match (x.get(i), y.get(i)) {
-            (None, _) => return -1,
-            (_, None) => return 1,
-            (Some(p), Some(q)) => (p, q),
-        };
-        let (pn, qn) = (is_digits(p), is_digits(q));
-        if pn && qn {
-            match compare_numbers(p, q) {
-                Ordering::Less => return -1,
-                Ordering::Greater => return 1,
-                Ordering::Equal => {}
-            }
-        } else if pn != qn {
-            return if pn { -1 } else { 1 };
-        } else if p != q {
-            return if p < q { -1 } else { 1 };
-        }
-    }
-    0
-}
-
-fn is_digits(text: &str) -> bool {
-    !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
-}
-
-/// Numeric order of two digit strings of any length.
-fn compare_numbers(a: &str, b: &str) -> Ordering {
-    let a = a.trim_start_matches('0');
-    let b = b.trim_start_matches('0');
-    a.len().cmp(&b.len()).then_with(|| a.cmp(b))
 }
 
 fn is_word(byte: u8) -> bool {
@@ -225,8 +157,12 @@ pub fn describe_release(release: &Value) -> Value {
     let listed: Vec<Value> = assets
         .iter()
         .filter(|a| {
-            asset_name(a)
-                .is_some_and(|n| is_payload_name(n) || n == MANIFEST_ASSET || n == SIGNATURE_ASSET)
+            asset_name(a).is_some_and(|n| {
+                is_payload_name(n)
+                    || is_linux_package(n)
+                    || n == MANIFEST_ASSET
+                    || n == SIGNATURE_ASSET
+            })
         })
         .map(|a| {
             json!({
@@ -278,7 +214,7 @@ fn truthy(value: Option<&Value>) -> bool {
 }
 
 /// One download named by the manifest, checked against the release's own assets (`payloadOf`).
-fn payload_of(entry: Option<&Value>, assets: &[Value]) -> Value {
+fn payload_of(entry: Option<&Value>, assets: &[Value], named: fn(&str) -> bool) -> Value {
     let Some(p) = entry.filter(|v| v.is_object()) else {
         return Value::Null;
     };
@@ -286,7 +222,7 @@ fn payload_of(entry: Option<&Value>, assets: &[Value]) -> Value {
     let sha = js_text(p.get("sha256"));
     let size = p.get("size").and_then(Value::as_f64);
     let size_ok = size.is_some_and(|n| n.fract() == 0.0 && n > 0.0 && n <= MAX_SAFE);
-    if !is_payload_name(&name) || !is_sha256(&sha) || !size_ok {
+    if !named(&name) || !is_sha256(&sha) || !size_ok {
         return Value::Null;
     }
     let Some(asset) = assets.iter().find(|a| asset_name(a) == Some(name.as_str())) else {
@@ -321,9 +257,10 @@ pub fn read_manifest(release: &Value, text: &str) -> Value {
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
-    let full = payload_of(manifest.get("full"), &assets);
-    let app = payload_of(manifest.get("app"), &assets);
-    if full.is_null() && app.is_null() {
+    let full = payload_of(manifest.get("full"), &assets, is_payload_name);
+    let app = payload_of(manifest.get("app"), &assets, is_payload_name);
+    let linux = payload_of(manifest.get("linux"), &assets, is_linux_package);
+    if full.is_null() && app.is_null() && linux.is_null() {
         return Value::Null;
     }
     let mut out = Map::new();
@@ -331,6 +268,7 @@ pub fn read_manifest(release: &Value, text: &str) -> Value {
     out.insert("electron".into(), json!(electron));
     out.insert("full".into(), full);
     out.insert("app".into(), app);
+    out.insert("linux".into(), linux);
     Value::Object(out)
 }
 

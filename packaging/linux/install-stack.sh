@@ -28,6 +28,13 @@ chown -R root:root "$dest"
 chown -R godlypanel:godlypanel /var/lib/godlypanel /etc/godlypanel
 chmod 700 /var/lib/godlypanel /etc/godlypanel
 install -m 644 "$here/godlypanel-stack.service" /etc/systemd/system/godlypanel.service
+# The updater behind the panel's "Update now": root's own folder says it is there, and for which install.
+install -m 644 "$here/godlypanel-update.path" /etc/systemd/system/godlypanel-update.path
+install -m 644 "$here/godlypanel-update.service" /etc/systemd/system/godlypanel-update.service
+install -d -m 755 /var/lib/godlypanel-update
+echo "$dest" > /var/lib/godlypanel-update/ready
+chmod 644 /var/lib/godlypanel-update/ready
 systemctl daemon-reload
+systemctl enable --now godlypanel-update.path
 systemctl enable --now godlypanel
 echo "GodlyPanel is running on http://127.0.0.1:8765. Logs: journalctl -u godlypanel -f"

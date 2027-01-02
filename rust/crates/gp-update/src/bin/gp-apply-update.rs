@@ -96,10 +96,113 @@ fn read_plan(path: &Path) -> Result<Plan, String> {
     serde_json::from_slice(body).map_err(|e| e.to_string())
 }
 
+/// The Linux system install: run by systemd as root when the panel leaves a request (`gp_update::linux`). The environment is
+/// the root-owned unit's, never the panel's.
+#[cfg(unix)]
+mod system {
+    use super::{apply, ExitCode, SystemHooks};
+    use chrono::{DateTime, Local};
+    use gp_update::apply::Hooks;
+    use gp_update::{linux, manifest};
+    use std::io;
+    use std::path::{Path, PathBuf};
+    use std::process::Command;
+    use std::time::{Duration, Instant};
+
+    /// Stands for "the panel's service" where the swap asks for a process id.
+    const SERVICE: u32 = u32::MAX - 1;
+
+    struct ServiceHooks(String);
+
+    impl ServiceHooks {
+        fn systemctl(&self, verb: &str) -> bool {
+            Command::new("systemctl")
+                .args([verb, "--quiet", &self.0])
+                .status()
+                .is_ok_and(|s| s.success())
+        }
+    }
+
+    impl Hooks for ServiceHooks {
+        fn now(&self) -> Instant {
+            SystemHooks.now()
+        }
+        fn local_time(&self) -> DateTime<Local> {
+            SystemHooks.local_time()
+        }
+        fn sleep(&mut self, duration: Duration) {
+            SystemHooks.sleep(duration);
+        }
+        fn is_running(&self, pid: u32) -> bool {
+            pid == SERVICE && self.systemctl("is-active")
+        }
+        fn app_pids(&self, _exe: &Path) -> Vec<u32> {
+            if self.systemctl("is-active") {
+                vec![SERVICE]
+            } else {
+                Vec::new()
+            }
+        }
+        fn kill(&mut self, _pid: u32) {
+            self.systemctl("stop");
+        }
+        fn start(&mut self, _exe: &Path, _args: &[String], _cwd: &Path) -> io::Result<u32> {
+            if self.systemctl("start") {
+                Ok(SERVICE)
+            } else {
+                Err(io::Error::other("the service didn't start"))
+            }
+        }
+    }
+
+    fn setting(name: &str, default: &str) -> String {
+        std::env::var(name)
+            .ok()
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| default.to_owned())
+    }
+
+    pub fn run() -> ExitCode {
+        let paths = linux::Paths {
+            app_dir: PathBuf::from(setting("GP_UPDATE_APP_DIR", "/opt/godlypanel")),
+            data_dir: PathBuf::from(setting("GP_UPDATE_DATA_DIR", "/var/lib/godlypanel")),
+            state_dir: PathBuf::from(setting("GP_UPDATE_STATE_DIR", "/var/lib/godlypanel-update")),
+        };
+        // First of all, or systemd would start this again for the same request.
+        if std::fs::remove_file(paths.inbox().join(gp_update::REQUEST)).is_err() {
+            return ExitCode::from(1);
+        }
+        let keys = manifest::trusted_keys(std::env::var("GHP_UPDATE_PUBLIC_KEY").ok().as_deref());
+        let mut hooks = ServiceHooks(setting("GP_UPDATE_SERVICE", "godlypanel"));
+        let plan = match linux::prepare(&paths, &keys) {
+            Ok(plan) => plan,
+            Err(why) => {
+                let _ = std::fs::remove_dir_all(paths.work_dir());
+                let result = serde_json::json!({
+                    "ok": false, "version": "", "from": "", "message": why, "rolledBack": false,
+                    "at": hooks.local_time().to_rfc3339(),
+                });
+                let _ = std::fs::write(
+                    paths.state_dir.join("update-result.json"),
+                    result.to_string(),
+                );
+                eprintln!("{why}");
+                return ExitCode::from(1);
+            }
+        };
+        hooks.systemctl("stop");
+        ExitCode::from(apply::run(&plan, &mut hooks).exit_code())
+    }
+}
+
 fn main() -> ExitCode {
     let Some(path) = std::env::args_os().nth(1) else {
         return ExitCode::from(1);
     };
+    #[cfg(unix)]
+    if path == "--linux-system" {
+        return system::run();
+    }
     let Ok(plan) = read_plan(Path::new(&path)) else {
         return ExitCode::from(1);
     };

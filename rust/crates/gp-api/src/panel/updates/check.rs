@@ -287,7 +287,7 @@ impl UpdatesHost {
 
     /// A small text file from a trusted address. `Ok(None)` when it is too big, not found, or redirected somewhere untrusted
     /// (Node's `fetchText` returns null for those); `Err` when the request itself failed.
-    async fn fetch_text(&self, url: &str, limit: u64) -> Result<Option<String>, ()> {
+    pub(super) async fn fetch_text(&self, url: &str, limit: u64) -> Result<Option<String>, ()> {
         let dir = self.updates_dir();
         let stamp = now_ms();
         let dest = dir.join(format!(".fetch-{stamp}.tmp"));
@@ -322,6 +322,11 @@ impl UpdatesHost {
             }
         }
         self.pick_up_result();
+        // A package left for the system updater, once it is no longer waiting for one.
+        let inbox = self.updates_dir().join(gp_update::INBOX);
+        if !inbox.join(gp_update::REQUEST).exists() {
+            let _ = std::fs::remove_dir_all(inbox);
+        }
         if let Ok(entries) = std::fs::read_dir(self.updates_dir()) {
             for entry in entries.flatten() {
                 let name = entry.file_name().to_string_lossy().into_owned();
@@ -350,6 +355,7 @@ impl UpdatesHost {
 
     /// Takes in the update script's verdict if it has left one: remembers it, logs it, deletes the file (Node's `pickUpResult`).
     pub(super) fn pick_up_result(&self) {
+        self.pick_up_system_result();
         let path = self.state_file("update-result.json");
         let Some(Value::Object(result)) = gp_store::atomic::read_json(&path).ok().flatten() else {
             return;

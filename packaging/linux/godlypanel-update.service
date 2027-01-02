@@ -1,0 +1,11 @@
+[Unit]
+Description=Install a signed GodlyPanel update
+
+[Service]
+Type=oneshot
+# Runs as root: it checks the release's signature itself and trusts nothing the panel left beyond that.
+ExecStart=/opt/godlypanel/bin/gp-apply-update --linux-system
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
+TimeoutStartSec=15min

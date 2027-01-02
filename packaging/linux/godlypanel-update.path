@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for a GodlyPanel update request
+
+[Path]
+PathExists=/var/lib/godlypanel/updates/linux/request
+
+[Install]
+WantedBy=multi-user.target

@@ -3,7 +3,7 @@
 //! helper); this side only decides what may be installed and hands it over.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -21,6 +21,8 @@ use crate::routes::js_string;
 
 /// How long the desktop app gets to take over after it is handed the update (Node's `HANDOVER_TIMEOUT_MS`).
 const HANDOVER_TIMEOUT: Duration = Duration::from_secs(60);
+/// How long the system updater gets in all: its own health wait and a rollback fit well inside it.
+const SYSTEM_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 /// How long a successful support check is trusted before the folder is probed again (Node: one minute).
 const WRITABLE_TTL: Duration = Duration::from_secs(60);
 /// The slack a download may have over its declared size (Node's 1 MB).
@@ -28,6 +30,48 @@ const SIZE_SLACK: u64 = 1024 * 1024;
 const PHASES_IN_PROGRESS: [&str; 3] = ["downloading", "verifying", "restarting"];
 const TAKE_OVER_LATE: &str = "The desktop app didn't take over, so nothing was changed.";
 const REFUSED_BY_APP: &str = "The desktop app refused.";
+
+/// Where the Linux system updater keeps its marker and verdict (a test points this elsewhere).
+fn system_state_dir() -> PathBuf {
+    std::env::var_os("GHP_UPDATE_STATE_DIR")
+        .filter(|v| !v.is_empty())
+        .map_or_else(
+            || PathBuf::from("/var/lib/godlypanel-update"),
+            PathBuf::from,
+        )
+}
+
+/// A Linux copy can update itself only when the system updater was installed for the folder it runs from.
+fn system_updater() -> Result<(), String> {
+    let installed = fs::read_to_string(system_state_dir().join(gp_update::READY))
+        .ok()
+        .map(|text| PathBuf::from(text.trim()));
+    let running = std::env::current_exe().ok();
+    match (installed, running) {
+        (Some(folder), Some(exe)) if !folder.as_os_str().is_empty() && exe.starts_with(&folder) => {
+            Ok(())
+        }
+        _ => Err("This copy has no system updater, so it can't replace itself. Install the release's Linux package once with sudo packaging/linux/install-stack.sh; after that it updates from here.".to_owned()),
+    }
+}
+
+/// The Linux package of a release. The updater refuses anything unsigned, so there is no fallback.
+pub fn linux_payload(latest: &Value) -> Option<Payload> {
+    if latest.get("signature").and_then(Value::as_str) != Some("valid") {
+        return None;
+    }
+    let entry = latest.get("manifest")?.get("linux")?;
+    payload_of(entry, "linux", "release's update manifest")
+}
+
+/// The download that updates this install, for the system it runs on.
+fn payload_here(latest: &Value) -> Option<Payload> {
+    if cfg!(windows) {
+        choose_payload(latest, running_electron().as_deref(), signature_required())
+    } else {
+        linux_payload(latest)
+    }
+}
 
 /// The download that updates this install (Node's `choosePayload`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,7 +204,7 @@ impl UpdatesHost {
     /// Node's `selfUpdateSupport`: `Ok` when this copy is the installed app and can be restarted by the shell, else the reason.
     pub(super) fn support(&self) -> Result<(), String> {
         if !cfg!(windows) {
-            return Err("On Linux the panel is updated through its package (apt or the release tarball), not by itself.".to_owned());
+            return system_updater();
         }
         let app_dir = std::env::var("GHP_APP_DIR").unwrap_or_default();
         let exe = std::env::var("GHP_APP_EXE").unwrap_or_default();
@@ -181,10 +225,9 @@ impl UpdatesHost {
 
     /// The newest release's payload, as the status shows it: `{kind, name, size}`, or null.
     fn plan_of(&self) -> Value {
-        let electron = running_electron();
         match self
             .latest_release()
-            .and_then(|latest| choose_payload(&latest, electron.as_deref(), signature_required()))
+            .and_then(|latest| payload_here(&latest))
         {
             Some(p) => json!({"kind": p.kind, "name": p.name, "size": p.size}),
             None => Value::Null,
@@ -260,9 +303,7 @@ impl UpdatesHost {
                 "There is no newer version to install. Check for updates first.",
             )
         })?;
-        let electron = running_electron();
-        let Some(payload) = choose_payload(&latest, electron.as_deref(), signature_required())
-        else {
+        let Some(payload) = payload_here(&latest) else {
             return Err(self.no_payload_refusal(&latest));
         };
         if !trusted_url(&payload.url, overridden()) {
@@ -310,6 +351,12 @@ impl UpdatesHost {
                 refuse(400, "This release isn't signed by the project, so the panel won't install it by itself. Download it from the releases page only if you trust where it came from.")
             };
         }
+        if !cfg!(windows) {
+            return refuse(
+                400,
+                "This release has no signed Linux package, so the panel can't install it.",
+            );
+        }
         refuse(400, "This release gives no checksum the panel can verify, so it won't install it by itself. Download the package and unzip it instead.")
     }
 
@@ -328,6 +375,13 @@ impl UpdatesHost {
 
     /// The background part: download, check, unpack, and hand over. Any failure removes the unpacked folder and says why.
     async fn run_install(self: Arc<Self>, payload: Payload, version: String) {
+        if payload.kind == "linux" {
+            if let Err(message) = self.hand_to_system(&payload, &version).await {
+                let _ = fs::remove_dir_all(self.updates_dir().join(gp_update::INBOX));
+                self.fail(message);
+            }
+            return;
+        }
         let dir = self.updates_dir();
         let zip = dir.join(&payload.name);
         let stage = dir.join(format!("stage-{version}"));
@@ -396,6 +450,112 @@ impl UpdatesHost {
             "files": [zip.to_string_lossy()],
         }));
         Ok(())
+    }
+
+    /// The Linux system install: leave the package, its signed manifest and a request in the inbox, and wait for the updater.
+    async fn hand_to_system(
+        self: &Arc<Self>,
+        payload: &Payload,
+        version: &str,
+    ) -> Result<(), String> {
+        const FAILED: &str = "The update couldn't be handed to the system updater.";
+        if payload.name.contains(['/', '\\']) {
+            return Err(FAILED.to_owned());
+        }
+        let inbox = self.updates_dir().join(gp_update::INBOX);
+        let _ = fs::remove_dir_all(&inbox);
+        fs::create_dir_all(&inbox).map_err(|_| FAILED.to_owned())?;
+        self.download_for_install(payload, &inbox.join(&payload.name))
+            .await?;
+        self.set_phase("verifying");
+        let assets = self
+            .latest_release()
+            .and_then(|l| l.get("assets").and_then(Value::as_array).cloned())
+            .unwrap_or_default();
+        for wanted in [signed::MANIFEST_ASSET, signed::SIGNATURE_ASSET] {
+            let url = assets
+                .iter()
+                .find(|a| a.get("name").and_then(Value::as_str) == Some(wanted))
+                .and_then(|a| a.get("url").and_then(Value::as_str))
+                .filter(|u| trusted_url(u, overridden()))
+                .ok_or_else(|| FAILED.to_owned())?;
+            let text = self
+                .fetch_text(url, 64 * 1024)
+                .await
+                .ok()
+                .flatten()
+                .ok_or_else(|| FAILED.to_owned())?;
+            fs::write(inbox.join(wanted), text).map_err(|_| FAILED.to_owned())?;
+        }
+        let busy = self.busy_with();
+        if !busy.is_empty() {
+            return Err(format!(
+                "{} (The update was downloaded; press Update again when they are done.)",
+                busy_message(&busy)
+            ));
+        }
+        self.set_phase("restarting");
+        self.log(
+            "panel.updating",
+            Level::Info,
+            format!(
+                "Updating GodlyPanel from {} to {version}. The panel restarts; game servers keep running.",
+                current_version()
+            ),
+            None,
+        );
+        let request = inbox.join(gp_update::REQUEST);
+        fs::write(&request, version).map_err(|_| FAILED.to_owned())?;
+
+        // The updater takes the request away as it starts, and restarts the panel unless it refuses the release.
+        let started = Instant::now();
+        while started.elapsed() < SYSTEM_TIMEOUT {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            // Whoever reads the verdict first (this, or a status request) ends the install.
+            self.pick_up_system_result();
+            if js_string(self.cell(&self.install).get("phase")) != "restarting" {
+                return Ok(());
+            }
+            if request.exists() && started.elapsed() > HANDOVER_TIMEOUT {
+                return Err("The system updater didn't start, so nothing was changed.".to_owned());
+            }
+        }
+        Err(
+            "The system updater didn't finish. Look at /var/lib/godlypanel-update/update.log."
+                .to_owned(),
+        )
+    }
+
+    /// Takes in the system updater's verdict once. The file is root's, so it stays; its time says whether it is new.
+    pub(super) fn pick_up_system_result(&self) {
+        if cfg!(windows) {
+            return;
+        }
+        let path = system_state_dir().join("update-result.json");
+        let Some(result) = gp_store::atomic::read_json(&path).ok().flatten() else {
+            return;
+        };
+        let Some(at) = result.get("at").and_then(Value::as_str).map(str::to_owned) else {
+            return;
+        };
+        if self.cell(&self.remembered).get("seenSystemResult") == Some(&json!(at)) {
+            return;
+        }
+        let ok = result.get("ok") == Some(&Value::Bool(true));
+        let message = js_string(result.get("message"));
+        {
+            let mut remembered = self.cell(&self.remembered);
+            remembered.insert("seenSystemResult".into(), json!(at));
+            remembered.insert("lastUpdate".into(), result);
+        }
+        self.save_remembered();
+        if ok {
+            self.log("panel.updated", Level::Info, message, None);
+        } else if js_string(self.cell(&self.install).get("phase")) == "restarting" {
+            self.fail(message);
+        } else {
+            self.log("panel.update_failed", Level::Error, message, None);
+        }
     }
 
     /// The download of the install's zip, with the size and checksum the release gave (Node's `downloadVerified` for the install).

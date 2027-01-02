@@ -57,6 +57,9 @@ pub struct Manifest {
     pub full: Option<Entry>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub app: Option<Entry>,
+    /// The Linux system install's package. Older panels ignore it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linux: Option<Entry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<FileEntry>,
 }

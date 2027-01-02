@@ -20,7 +20,7 @@ fs.rmSync(work, { recursive: true, force: true });
 fs.mkdirSync(top, { recursive: true });
 fs.cpSync(stage, top, { recursive: true });
 fs.mkdirSync(path.join(top, "packaging", "linux"), { recursive: true });
-for (const f of ["godlypanel-stack.service", "godlypanel-user.service", "install-stack.sh", "godlypanel.desktop"]) {
+for (const f of ["godlypanel-stack.service", "godlypanel-user.service", "install-stack.sh", "godlypanel.desktop", "godlypanel-update.path", "godlypanel-update.service"]) {
 	fs.copyFileSync(path.join(root, "packaging", "linux", f), path.join(top, "packaging", "linux", f));
 }
 fs.chmodSync(path.join(top, "packaging", "linux", "install-stack.sh"), 0o755);
