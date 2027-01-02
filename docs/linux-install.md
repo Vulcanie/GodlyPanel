@@ -5,7 +5,7 @@ Supported: Ubuntu 22.04 / 24.04 and Debian 12, x86_64. GodlyPanel is one native 
 ## Install (headless server: tarball)
 
 ```bash
-tar -xzf godlypanel-*-linux-x86_64.tar.gz
+tar -xzf godlypanel-*-linux-x64.tar.gz
 cd godlypanel
 sudo ./packaging/linux/install-stack.sh
 ```
@@ -20,6 +20,14 @@ journalctl -u godlypanel -f
 The panel listens on `127.0.0.1:8765`. Change `GHP_PORT`, `GHP_DATA_DIR` or `GHP_SECRETS_DIR` with `sudo systemctl edit godlypanel` (add a `[Service]` section with `Environment=...`), then `sudo systemctl restart godlypanel`. Put the panel behind a reverse proxy with TLS if it is reachable from outside your network (see [REMOTE_ACCESS.md](REMOTE_ACCESS.md)).
 
 For one user with no root: `./packaging/linux/install-stack.sh --user` (a systemd user service, data under `~/.local/share`).
+
+## Updating
+
+A headless system install (the tarball with `install-stack.sh`, run as root) updates from the panel: Settings, then Updates, then **Update now**. Data stays, and running game servers keep running.
+
+The panel only downloads the release. A small root-owned service (`godlypanel-update.path` starts `godlypanel-update.service`) checks the release's signature again, swaps the new files into `/opt/godlypanel`, and puts the old version back if the new one doesn't come up. Its log is `/var/lib/godlypanel-update/update.log`. Changes to the systemd units themselves need `install-stack.sh` to be run again.
+
+`--user`, `.deb`, `.rpm` and Docker installs are updated the way they were installed.
 
 ## Install (desktop: .deb / .rpm)
 
@@ -68,13 +76,13 @@ The panel does not change firewall rules on Linux; open the ports yourself.
 
 - Servers are started directly as background processes (own process group); Stop sends SIGTERM, then SIGKILL after the grace period. They are not children of the panel: restarting the panel does not stop them.
 - No server windows and no firewall-rule button. Use the console and log views.
-- Updates are verified (signed) and applied by the panel: a new tarball is unpacked next to the old one and swapped in on restart. Your data stays.
+- Updates: see [Updating](#updating) below.
 - Games whose server only runs on Windows are hidden from the Create list, except those run under Wine (ARK).
 
 ## Uninstall
 
 ```bash
-sudo systemctl disable --now godlypanel
-sudo rm -rf /opt/godlypanel /etc/systemd/system/godlypanel.service
+sudo systemctl disable --now godlypanel godlypanel-update.path
+sudo rm -rf /opt/godlypanel /var/lib/godlypanel-update /etc/systemd/system/godlypanel.service /etc/systemd/system/godlypanel-update.*
 # Data is kept; remove it with: sudo rm -rf /var/lib/godlypanel /etc/godlypanel
 ```

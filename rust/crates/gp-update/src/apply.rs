@@ -300,7 +300,13 @@ impl<H: Hooks> Updater<'_, H> {
     }
 
     fn health_says_up(&self) -> bool {
-        let Ok(text) = fs::read_to_string(&self.plan.health_file) else {
+        // A small ordinary file only: on Linux root reads this from a folder the panel's user can write.
+        let small = fs::symlink_metadata(&self.plan.health_file)
+            .is_ok_and(|m| m.is_file() && m.len() < 4096);
+        let Some(text) = small
+            .then(|| fs::read_to_string(&self.plan.health_file).ok())
+            .flatten()
+        else {
             return false;
         };
         let body = text.trim_start_matches('\u{feff}');
